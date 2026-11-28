@@ -38,6 +38,7 @@ Avoid it for body copy, long headings and anything the visitor needs to read ins
 
 - Only `transform`, `opacity` and `filter` animate; characters are inline-block spans, so there is no layout thrash after the split.
 - The split happens once on load; hover replays touch one word only.
+- Characters are split by grapheme cluster (`Intl.Segmenter`, fallback `Array.from`), so Hindi conjuncts, matras and emoji stay whole. For Devanagari headlines prefer `data-split-words`.
 - No observers, no scroll listeners, no libraries.
 
 ## Files

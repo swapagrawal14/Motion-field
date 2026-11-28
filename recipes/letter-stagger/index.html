@@ -167,6 +167,9 @@ html.reduce-motion .ls-words .w { animation: none !important; }
 <script>
 
 (() => {
+  // Split by grapheme cluster, never by code unit/point: "क्षि" or "👩🏽‍🚀" must stay one glyph.
+  const seg = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+  const graphemes = (str) => seg ? Array.from(seg.segment(str), (s) => s.segment) : Array.from(str);
   const splitChars = (el) => {
     const label = el.textContent.trim();
     el.setAttribute("aria-label", label);
@@ -175,7 +178,7 @@ html.reduce-motion .ls-words .w { animation: none !important; }
     label.split(/\s+/).forEach((word, wi, arr) => {
       const w = document.createElement("span");
       w.className = "w"; w.setAttribute("aria-hidden", "true");
-      [...word].forEach((ch, j) => {
+      graphemes(word).forEach((ch, j) => {
         const s = document.createElement("span");
         s.className = "ch"; s.textContent = ch;
         s.style.setProperty("--i", ci++); s.style.setProperty("--j", j);

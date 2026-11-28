@@ -162,6 +162,9 @@ html.reduce-motion .scr-link::after { transition: none; }
 (() => {
   const GLYPHS = "!<>-_\/[]{}—=+*^?#";
   const reduced = () => MotionPref.reduced;
+  // Work in grapheme clusters, not code units: "नमस्ते" is 6 UTF-16 units but far fewer visible glyphs.
+  const seg = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+  const graphemes = (str) => seg ? Array.from(seg.segment(str), (s) => s.segment) : Array.from(str);
   const scramble = (el, duration = 620) => {
     if (reduced()) return;
     const text = el.dataset.text || el.textContent;
@@ -170,11 +173,12 @@ html.reduce-motion .scr-link::after { transition: none; }
     let raf = 0;
     const tick = (now) => {
       const p = Math.min(1, (now - start) / duration);
-      const solved = Math.floor(p * text.length);
+      const parts = el._parts || (el._parts = graphemes(text));
+      const solved = Math.floor(p * parts.length);
       let out = "";
-      for (let i = 0; i < text.length; i++) {
-        const c = text[i];
-        out += c === " " ? " " : i < solved ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      for (let i = 0; i < parts.length; i++) {
+        const c = parts[i];
+        out += /^\s+$/.test(c) ? c : i < solved ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0];
       }
       el.textContent = out;
       if (p < 1) raf = requestAnimationFrame(tick); else { el.textContent = text; raf = 0; }

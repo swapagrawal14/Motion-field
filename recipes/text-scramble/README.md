@@ -15,7 +15,7 @@ Never use it on body copy, prices, dates or anything someone needs to read at a 
 ## How it works
 
 1. Each element stores its real text in `data-text` on first run.
-2. Every frame computes `solved = floor(progress * length)`; characters before that index are real, the rest are random glyphs (spaces stay spaces).
+2. The text is split once into **grapheme clusters** with `Intl.Segmenter` (fallback `Array.from`), so Devanagari conjuncts, matras and emoji never break. Every frame computes `solved = floor(progress * graphemes.length)`; clusters before that index are real, the rest are random glyphs (spaces stay spaces).
 3. The loop runs with `requestAnimationFrame` and writes `textContent` — cheap for short strings.
 4. `pointerenter` and `focus` trigger a faster 420 ms run; the heading runs once when it enters view.
 
