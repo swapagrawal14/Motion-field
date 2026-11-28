@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingredient ballet · Motion Field recipe</title>
+<meta name="description" content="A pinned scroll story: a photoreal masala chai unravels into a spiral of spices with leader-line labels, then reassembles into the served cup.">
+<link rel="preload" href="art/hero.webp" as="image">
+<style>
+/* ---------- fonts (OFL, self-hosted) ---------- */
+@font-face{font-family:"Playfair Display";src:url(fonts/playfair-display-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url(fonts/playfair-display-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url(fonts/playfair-display-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Archivo";src:url(fonts/archivo-latin-wdth-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+
+/* ---------- tokens ---------- */
+:root{
+  --dark:#3a1915;        /* hero: chai-brown maroon */
+  --dark-2:#57261f;      /* hero glow */
+  --cream:#f2e9dc;       /* ballet + serve background */
+  --ink:#3a1915;         /* text on cream */
+  --paper:#f6eee3;       /* text on dark */
+  --muted:rgba(58,25,21,.62);
+  --line:rgba(58,25,21,.55);
+  --accent:#c98a3d;      /* saffron-gold: rules, dots, focus ring only */
+  --serif:"Playfair Display", "Times New Roman", serif;
+  --sans:"Archivo", "Helvetica Neue", Arial, sans-serif;
+  --fg:var(--paper);     /* switched by JS as the page turns cream */
+  --scrim:rgba(58,25,21,.55); /* soft top scrim keeps the nav legible over art */
+  --stage:560vh;         /* scroll length of the pinned story (knob) */
+  --pill:999px;
+  --ease:cubic-bezier(.22,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--dark);-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);color:var(--fg);background:var(--dark);overflow-x:clip}
+body.is-cream{--fg:var(--ink);--scrim:rgba(242,233,220,.9)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;gap:28px;padding:22px clamp(18px,3.4vw,48px);color:var(--fg);transition:color .5s var(--ease),transform .45s var(--ease);background-image:linear-gradient(var(--scrim),rgba(0,0,0,0))}
+.nav.tuck{transform:translateY(-110%)}
+.brand{display:flex;flex-direction:column;line-height:1}
+.brand b{font-family:var(--serif);font-weight:500;font-size:22px;letter-spacing:.04em}
+.brand small{font-size:9px;letter-spacing:.24em;text-transform:uppercase;opacity:.7;margin-top:5px}
+.links{display:flex;gap:26px;margin-left:auto;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-stretch:112%}
+.links a{opacity:.78;position:relative;padding:4px 0;transition:opacity .3s}
+.links a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
+.links a:hover{opacity:1}.links a:hover::after{transform:scaleX(1)}
+.pill{display:inline-flex;align-items:center;gap:10px;border:1px solid currentColor;border-radius:var(--pill);padding:10px 18px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-stretch:112%;transition:background-color .35s var(--ease),color .35s var(--ease),transform .35s var(--ease)}
+.pill:hover{background:var(--fg);color:var(--dark);transform:translateY(-1px)}
+body.is-cream .pill:hover{color:var(--cream)}
+.burger{width:34px;height:34px;display:grid;place-content:center;gap:5px;border:0;background:none;color:inherit;cursor:pointer}
+.burger i{display:block;width:18px;height:1px;background:currentColor}
+
+/* ---------- pinned stage ---------- */
+.stage{position:relative;height:var(--stage)}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 .08 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.layer{position:absolute;inset:0;pointer-events:none;color:var(--fg)}
+.layer a,.layer button{pointer-events:auto}
+
+/* hero copy */
+.hero-copy{position:absolute;left:clamp(20px,7vw,104px);top:50%;transform:translateY(-46%);max-width:560px}
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-stretch:112%}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--accent)}
+h1,h2{font-family:var(--serif);font-weight:400;text-transform:uppercase;letter-spacing:-.005em;line-height:.98}
+h1{font-size:clamp(46px,7.4vw,112px);margin:22px 0 24px}
+h1 em,h2 em{font-style:italic;text-transform:none;letter-spacing:0}
+.lede{font-size:15px;line-height:1.6;max-width:30ch;opacity:.82}
+.hero-copy .pill{margin-top:30px}
+.rail{position:absolute;left:clamp(14px,2.2vw,30px);top:50%;transform:translate(-50%,-50%) rotate(-90deg);font-size:9px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;white-space:nowrap}
+.dots{position:absolute;right:clamp(16px,2.6vw,36px);top:50%;transform:translateY(-50%);display:grid;gap:12px}
+.dots i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.28;transition:opacity .4s,transform .4s var(--ease)}
+.dots i.on{opacity:1;transform:scale(1.5)}
+.cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.7;display:flex;flex-direction:column;align-items:center;gap:10px}
+.cue::after{content:"";width:1px;height:34px;background:linear-gradient(currentColor,transparent);animation:drip 1.3s var(--ease) infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ballet copy */
+.ballet-copy{position:absolute;left:clamp(20px,5vw,72px);top:clamp(92px,15vh,140px)}
+.ballet-copy h2{font-size:clamp(28px,3.4vw,50px);margin-top:14px}
+.chapter{position:absolute;left:50%;top:clamp(78px,11vh,104px);transform:translateX(-50%);font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.7}
+.label{position:absolute;left:0;top:0;width:max-content;max-width:260px;color:var(--ink)}
+.label b{display:block;font-family:var(--serif);font-weight:400;font-style:italic;font-size:19px;line-height:1.1}
+.label span{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-top:5px;opacity:.62;font-stretch:108%}
+.label{text-shadow:0 0 8px var(--cream),0 0 2px var(--cream)}
+.label.r{text-align:left}.label.l{text-align:right}
+
+/* serve copy */
+.serve-copy{position:absolute;left:0;right:0;top:clamp(88px,14vh,140px);text-align:center}
+.serve-copy .num{font-family:var(--serif);font-size:18px;font-style:italic;opacity:.7}
+.serve-copy .eyebrow{justify-content:center;margin-top:6px}
+.serve-copy .eyebrow::before{display:none}
+.serve-copy h2{font-size:clamp(34px,4.6vw,66px);margin-top:12px}
+.cta{position:absolute;left:50%;bottom:clamp(28px,7vh,64px);transform:translateX(-50%)}
+.cta .pill{padding:15px 30px;font-size:12px;background:transparent;font-family:var(--serif);font-stretch:normal;letter-spacing:.14em}
+
+/* footer */
+.foot{background:var(--cream);color:var(--ink);padding:56px clamp(20px,5vw,72px) 44px;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px;border-top:1px solid rgba(58,25,21,.12)}
+.foot h3{font-family:var(--serif);font-weight:400;font-size:26px}
+.foot p{font-size:13px;line-height:1.7;color:var(--muted)}
+.foot .k{font-size:10px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:8px;color:var(--ink)}
+
+/* ---------- mobile ---------- */
+@media (max-width:720px){
+  .links,.nav .pill{display:none}
+  .nav{justify-content:space-between}
+  .hero-copy{left:22px;right:22px;top:104px;transform:none;max-width:none}
+  h1{font-size:clamp(40px,12.4vw,58px);margin:14px 0 14px}
+  .lede{font-size:14px;max-width:34ch}
+  .hero-copy .pill{margin-top:16px;padding:9px 16px}
+  .rail,.dots{display:none}
+  .chapter{display:none}
+  .ballet-copy{left:22px;top:92px}
+  .label{max-width:130px;text-align:center!important}
+  .label b{font-size:13.5px}.label span{display:none}
+  .foot{grid-template-columns:1fr}
+  .cue{display:none}
+  .cta{bottom:16vh}
+}
+/* reduced motion: JS shows three still frames; CSS just stops the cue */
+@media (prefers-reduced-motion:reduce){.cue::after{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="sr" href="#serve">Skip to the order button</a>
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Chai Sutra home"><b>CHAI SUTRA</b><small>Masala chai house</small></a>
+  <nav class="links" aria-label="Primary"><a href="#top">The brew</a><a href="#ballet">Ingredients</a><a href="#serve">Flasks</a><a href="#visit">Visit</a></nav>
+  <a class="pill" href="#serve">Order</a>
+  <button class="burger" aria-label="Menu"><i></i><i></i><i></i></button>
+</header>
+
+<main id="top">
+  <section class="stage" id="stage" aria-label="Masala chai, from pour to cup">
+    <div class="pin">
+      <canvas id="cv" role="img" aria-label="A kulhad of masala chai being poured; on scroll it unravels into a spiral of chai with cinnamon, star anise, ginger, cardamom, cloves, tulsi and Assam tea leaves around it, then settles into a served cup on a brass plate."></canvas>
+      <div class="grain" aria-hidden="true"></div>
+
+      <div class="layer" id="heroL">
+        <div class="rail" aria-hidden="true">Section 01 · The pour</div>
+        <div class="hero-copy">
+          <p class="eyebrow">The pour</p>
+          <h1>Seven spices.<br>One <em>sip.</em></h1>
+          <p class="lede">Pounded fresh at dawn, boiled twice, poured from a height. Straight from the kettle to your kulhad.</p>
+          <a class="pill" href="#ballet" data-jump="0.45">Explore the blend <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="cue" aria-hidden="true">Scroll</div>
+      </div>
+
+      <div class="layer" id="balletL">
+        <p class="chapter" aria-hidden="true">The ingredient ballet</p>
+        <div class="ballet-copy">
+          <p class="eyebrow">02 · What's inside</p>
+          <h2>A little bit<br>of <em>everything.</em></h2>
+        </div>
+        <ul id="labels" style="list-style:none"></ul>
+      </div>
+
+      <div class="layer" id="serveL">
+        <div class="serve-copy">
+          <p class="num">03</p>
+          <p class="eyebrow">The serve</p>
+          <h2>Your cup is <em>waiting.</em></h2>
+        </div>
+        <div class="cta" id="serve"><a class="pill" href="#visit">Order a flask</a></div>
+      </div>
+
+      <div class="dots layer" aria-hidden="true" style="inset:auto;right:clamp(16px,2.6vw,36px);left:auto;top:50%"><i></i><i></i><i></i></div>
+    </div>
+    <span id="ballet" style="position:absolute;top:45%"></span>
+  </section>
+</main>
+
+<footer class="foot" id="visit">
+  <div><h3>Chai Sutra</h3><p>A Motion Field recipe: one photoreal hero that unravels into its ingredients and comes back together, scrubbed by scroll.</p></div>
+  <div><p class="k">The house blend</p><p>Assam leaf, green cardamom, ginger, cinnamon, cloves, star anise, tulsi.</p></div>
+  <div><p class="k">Flasks</p><p>500 ml and 1 litre, poured to order, sealed hot.</p></div>
+</footer>
+
+<script>
+(() => {
+  /* ===================== knobs ===================== */
+  const ART = 'art/';
+  const BG_DARK = [58,25,21], BG_GLOW = [96,42,32], BG_CREAM = [242,233,220];
+  // ingredients: x,y = offset from ribbon centre in ribbon-heights; s = width in ribbon-heights;
+  // z = depth (-1 behind ribbon .. 1 in front); side = where the label goes
+  const ITEMS = [
+    {k:'cardamom', name:'Green cardamom', note:'the soul of the cup',   x:-.31, y:-.19, s:.17, z: .4, rot:-12, side:'l'},
+    {k:'tealeaf',  name:'Assam leaf',     note:'malty, bold, boiled twice', x: .15, y:-.47, s:.15, z:-.6, rot:  0, side:'r'},
+    {k:'anise',    name:'Star anise',     note:'a licorice whisper',    x: .30, y:-.25, s:.15, z: .5, rot: 14, side:'r'},
+    {k:'cinnamon', name:'Ceylon cinnamon',note:'sweet bark, warm finish',x:-.42, y: .11, s:.25, z: .7, rot: 18, side:'l'},
+    {k:'ginger',   name:'Fresh ginger',   note:'pounded, never powdered',x: .33, y: .05, s:.23, z: .6, rot: -8, side:'r'},
+    {k:'tulsi',    name:'Holy basil',     note:'tulsi from the courtyard',x:-.27, y: .37, s:.22, z:-.2, rot:-16, side:'l'},
+    {k:'cloves',   name:'Cloves',         note:'two, and no more',      x: .27, y: .38, s:.15, z: .3, rot: 10, side:'r'},
+  ];
+  // unlabelled depth props: near = big + blurred, far = small + sharp
+  const PROPS = [
+    {k:'anise',    x:-.74, y: .52, s:.21, blur:7, rot:30},
+    {k:'cardamom', x: .80, y:-.47, s:.15, blur:6, rot:40},
+    {k:'cloves',   x: .58, y: .52, s:.07, blur:0, rot:-20},
+  ];
+  // timeline (0..1 of the pinned scroll)
+  const T = { burst:[.10,.32], labels:[.31,.44], hold:.61, gather:[.65,.88], serve:[.82,.94] };
+
+  /* ===================== setup ===================== */
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const stage = document.getElementById('stage'), nav = document.getElementById('nav');
+  const heroL = document.getElementById('heroL'), balletL = document.getElementById('balletL'), serveL = document.getElementById('serveL');
+  const dots = [...document.querySelectorAll('.dots i')];
+  const ul = document.getElementById('labels');
+  const labels = ITEMS.map(it => { const li = document.createElement('li'); li.className = 'label ' + it.side;
+    li.innerHTML = `<b>${it.name}</b><span>${it.note}</span>`; ul.appendChild(li); return li; });
+
+  const img = {};
+  const names = ['hero','ribbon','served', ...new Set(ITEMS.map(i=>i.k))];
+  let loaded = 0;
+  names.forEach(n => { const im = new Image(); im.decoding = 'async'; im.src = ART + n + '.webp';
+    im.onload = () => { if (++loaded === names.length) { buildBlur(); warm(); resize(); } }; img[n] = im; });
+  const blurred = {};
+  function warm(){ // force-decode every bitmap now so the first scrub frame does not hitch
+    const c = document.createElement('canvas').getContext('2d'); names.forEach(n => c.drawImage(img[n], 0, 0, 1, 1)); }
+  function buildBlur(){ // pre-blur once: ctx.filter per frame is too slow
+    PROPS.filter(p=>p.blur).forEach(p => { const im = img[p.k], pad = p.blur*3, c = document.createElement('canvas');
+      c.width = im.width + pad*2; c.height = im.height + pad*2; const x = c.getContext('2d');
+      x.filter = `blur(${p.blur}px)`; x.drawImage(im, pad, pad); blurred[p.k+p.blur] = c; });
+  }
+
+  let W=0, H=0, DPR=1, M=false, L={};
+  function resize(){
+    DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = cv.parentElement.clientHeight; M = W < 720;
+    cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+    const heroH = M ? H*.46 : Math.min(H*.80, W*.62);
+    const rh = M ? H*.54 : H*.80;
+    L = {
+      hero:{ x: M ? W*.52 : W*.66, y: M ? H*.70 : H*.55, h: heroH },
+      rib: { x: M ? W*.5 : W*.56, y: M ? H*.6 : H*.555, h: rh },
+      xs: M ? .62 : 1,                                   // horizontal squeeze for narrow screens
+      serve:{ x: W*.5, y: M ? H*.56 : H*.63, w: M ? W*.94 : Math.min(W*.50, H*.95) },
+    };
+    // cache the hero background (dark fill + warm radial glow) once per size
+    heroBg.width = cv.width; heroBg.height = cv.height; const hb = heroBg.getContext('2d'); hb.setTransform(DPR,0,0,DPR,0,0);
+    hb.fillStyle = mix(BG_DARK, BG_DARK, 0); hb.fillRect(0,0,W,H);
+    const g = hb.createRadialGradient(L.hero.x, L.hero.y, 0, L.hero.x, L.hero.y, Math.max(W,H)*.6);
+    g.addColorStop(0, `rgba(${BG_GLOW},.9)`); g.addColorStop(1, 'rgba(0,0,0,0)'); hb.fillStyle = g; hb.fillRect(0,0,W,H);
+    if (loaded === names.length) draw(true);
+  }
+  const heroBg = document.createElement('canvas'), CREAM = `rgb(${BG_CREAM})`;
+  addEventListener('resize', resize);
+
+  /* ===================== helpers ===================== */
+  const clamp = (v,a=0,b=1) => Math.max(a, Math.min(b, v));
+  const seg = (p,a,b) => clamp((p-a)/(b-a));
+  const lerp = (a,b,t) => a + (b-a)*t;
+  const eio = t => t<.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
+  const eout = t => 1 - Math.pow(1-t,3);
+  const mix = (A,B,t) => `rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')})`;
+  function put(im, x, y, w, rot=0, a=1, sy=1){ // draw centred
+    if (a <= .002 || !im) return; const h = w * im.height / im.width;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(x,y); if (rot) ctx.rotate(rot*Math.PI/180); ctx.scale(1, sy);
+    ctx.drawImage(im, -w/2, -h/2, w, h); ctx.restore();
+  }
+
+  /* ===================== one frame = pure function of p ===================== */
+  function frame(p){
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    const turn = eio(seg(p,.08,.26));                         // dark -> cream
+    // background: dark with a warm glow behind the cup, cross-faded to cream
+    // background: dark with a warm glow behind the cup; cream opens as a circle out of the cup (no muddy mid-tones)
+    if (turn < 1){ ctx.drawImage(heroBg, 0, 0, W, H);                // cached dark + glow, built on resize
+      if (turn > 0){ ctx.fillStyle = CREAM; ctx.beginPath(); ctx.arc(L.hero.x, L.hero.y - L.hero.h*.1, turn*Math.hypot(W,H)*1.05, 0, 7); ctx.fill(); } }
+    else { ctx.fillStyle = CREAM; ctx.fillRect(0,0,W,H); }
+
+    const R = L.rib, rh = R.h;
+    const burst = seg(p, T.burst[0], T.burst[1]);
+    const gather = eio(seg(p, T.gather[0], T.gather[1]));
+    const swirl = seg(p, .2, .8);                                // slow orbit through the ballet
+    const S = L.serve, sIm = img.served, sw = S.w, sh = sw * sIm.height / sIm.width;
+    const cupX = S.x - sw*.07, rimY = S.y - sh*.27;               // mouth of the kulhad on the plate
+
+    // ---- hero kulhad: bobs, then drifts to centre, shrinks and dissolves into the ribbon
+    const hm = eio(seg(p, .10, .27));
+    const hx = lerp(L.hero.x, R.x, hm), hy = lerp(L.hero.y, R.y + rh*.18, hm) + Math.sin(p*40)*2*(1-hm);
+    const hw = L.hero.h * img.hero.width / img.hero.height * lerp(1, .55, hm);
+    // ---- served plate rises in
+    const sv = eout(seg(p, T.gather[0]+.01, T.gather[0]+.11));
+    // plate contact shadow
+    if (sv > 0){ ctx.save(); ctx.globalAlpha = .38*sv; const g = ctx.createRadialGradient(S.x, S.y+sh*.36, 0, S.x, S.y+sh*.36, sw*.55);
+      g.addColorStop(0,'rgba(70,35,20,.55)'); g.addColorStop(1,'rgba(70,35,20,0)'); ctx.fillStyle = g;
+      ctx.translate(0, S.y+sh*.36); ctx.scale(1,.16); ctx.translate(0, -(S.y+sh*.36)); ctx.beginPath(); ctx.arc(S.x, S.y+sh*.36, sw*.55, 0, 7); ctx.fill(); ctx.restore(); }
+    put(sIm, S.x, lerp(S.y + H*.16, S.y, sv), sw*lerp(.92,1,sv), 0, clamp(sv*1.3));
+
+    // ---- items: positions on the ballet, plus a burst path out of the cup and a gather path into the plate
+    const live = [];
+    ITEMS.forEach((it,i) => {
+      const st = clamp((burst - i*.06) / .58);                    // staggered burst
+      const b = eout(st);
+      const ang = swirl*.5 + i;                                    // tiny orbit wobble
+      let tx = R.x + (it.x*L.xs + Math.sin(ang)*.015)*rh, ty = R.y + (it.y + Math.cos(ang)*.012 - swirl*.02*it.z)*rh;
+      const fx = lerp(L.hero.x, R.x, hm), fy = hy - rh*.1;       // burst origin: the cup rim
+      // arc: control point pushed outward
+      const cx = (fx+tx)/2 + (it.x>0?1:-1)*rh*.22, cy = Math.min(fy,ty) - rh*.18;
+      let x = (1-b)*(1-b)*fx + 2*(1-b)*b*cx + b*b*tx, y = (1-b)*(1-b)*fy + 2*(1-b)*b*cy + b*b*ty;
+      let w = it.s*rh*lerp(.25,1,b)*(M?.86:1), a = clamp(st*3), rot = it.rot + (1-b)*160*(i%2?1:-1) + swirl*18*(i%2?1:-1);
+      // gather: fall into the plate, staggered
+      const gt = clamp((gather - i*.04)/.72), g = eio(gt);
+      if (gt > 0){ const ex = cupX + (i-3)*sw*.018, ey = rimY + sh*.02;   // drop into the cup mouth
+        x = lerp(x, ex, g); y = lerp(y, ey, g*g) - Math.sin(g*Math.PI)*rh*.06; w *= lerp(1,.3,g); a *= 1 - seg(g,.8,1); rot += g*120*(i%2?1:-1); }
+      live.push({it, i, x, y, w, a, rot, z: it.z});
+    });
+
+    // props (depth): far ones first
+    const pIn = eout(seg(p, .16, .36)) * (1 - eio(seg(p, T.gather[0], T.gather[0]+.12)));
+    PROPS.forEach((pr,i) => { if (pr.blur) return; put(img[pr.k], R.x + pr.x*L.xs*rh*lerp(.6,1,pIn), R.y + pr.y*rh, pr.s*rh, pr.rot + swirl*30, pIn*.9); });
+
+    // items behind the ribbon
+    live.filter(o => o.z < 0).forEach(o => put(img[o.it.k], o.x, o.y, o.w, o.rot, o.a));
+
+    // ---- ribbon: grows up out of the cup (clip), then pours down into the served cup
+    const grow = eout(seg(p, .13, .34));
+    if (grow > 0){
+      const rIm = img.ribbon, rw = rh * rIm.width / rIm.height;
+      // gather: the spiral shrinks onto the cup, then drains into it (clipped at the rim)
+      const g1 = eio(seg(gather, 0, .42)), g2 = seg(gather, .38, 1), k = lerp(1, .62, g1);
+      const rx = lerp(R.x, cupX, g1), bottom = lerp(R.y + rh/2, rimY + rh*.02, g1) + rh*k*1.02*eio(g2);
+      const ry = bottom - rh*k/2, sy = 1;
+      const a = (1 - seg(gather, .9, 1)) * clamp(grow*2);
+      if (gather > .38){ ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, rimY + sh*.015); ctx.clip(); }
+      ctx.save();
+      const top = R.y + rh/2 - rh*grow*1.05;                         // reveal from the bottom up
+      if (grow < 1){ ctx.beginPath(); ctx.rect(0, top, W, H); ctx.clip(); }
+      put(rIm, rx, ry, rw*lerp(.85,1,grow)*k, (1-grow)*-8 + swirl*3*(1-g1), a, sy);
+      ctx.restore(); if (gather > .38) ctx.restore();
+    }
+    put(img.hero, hx, hy, hw, 0, 1 - seg(p, .16, .27));
+
+    // items in front
+    live.filter(o => o.z >= 0).forEach(o => put(img[o.it.k], o.x, o.y, o.w, o.rot, o.a));
+    // near, blurred props last (in front of everything)
+    PROPS.forEach(pr => { if (!pr.blur) return; const c = blurred[pr.k+pr.blur]; if (!c) return;
+      const im = img[pr.k], w = pr.s*rh*(M?1.2:1), sc = w / im.width;
+      ctx.save(); ctx.globalAlpha = pIn; ctx.translate(R.x + pr.x*L.xs*rh*lerp(1.4,1,pIn), R.y + pr.y*rh - swirl*rh*.06); ctx.rotate((pr.rot - swirl*40)*Math.PI/180);
+      ctx.drawImage(c, -c.width*sc/2, -c.height*sc/2, c.width*sc, c.height*sc); ctx.restore(); });
+
+    // ---- leader lines + DOM labels
+    const lab = seg(p, T.labels[0], T.labels[1]), labOut = 1 - seg(p, T.hold, T.hold + .05);
+    ctx.strokeStyle = 'rgba(58,25,21,.55)'; ctx.fillStyle = 'rgba(58,25,21,.8)'; ctx.lineWidth = 1;
+    live.forEach(o => {
+      const el = labels[o.i]; const t = eout(clamp((lab - o.i*.07)/.5)) * labOut;
+      if (t <= 0.001){ el.style.opacity = 0; return; }
+      const dir = o.it.side === 'r' ? 1 : -1;
+      let ax, ay, kx, ky, ex, ey;
+      if (!M){
+        ax = o.x + dir*o.w*.42; ay = o.y - o.w*.08;
+        kx = ax + dir*rh*.05; ky = ay - rh*.035;
+        ex = kx + dir*rh*.09; ey = ky;
+      } else { // mobile: short drop line, caption centred under (or above, for the top item) the item
+        const ih = o.w * img[o.it.k].height / img[o.it.k].width, up = o.it.y < -.4 ? -1 : 1;
+        ax = o.x; ay = o.y + up*(ih*.5 + 2); kx = ax; ky = ay + up*9; ex = ax; ey = ky + up*4;
+      }
+      // draw-on: dot, kink, run
+      ctx.globalAlpha = t; ctx.beginPath(); ctx.arc(ax, ay, 2.2, 0, 7); ctx.fill();
+      const t1 = clamp(t*2), t2 = clamp(t*2-1);
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(lerp(ax,kx,t1), lerp(ay,ky,t1)); if (t2>0) ctx.lineTo(lerp(kx,ex,t2), ey); ctx.stroke();
+      ctx.globalAlpha = 1;
+      const lw = el.offsetWidth, lh = el.offsetHeight;
+      let lx = M ? ex - lw/2 : (dir > 0 ? ex + 8 : ex - 8 - lw), ly = M ? (o.it.y < -.4 ? ey - lh - 2 : ey + 2) : ey - 11;
+      lx = clamp(lx, 8, W - lw - 8);
+      el.style.opacity = t2; el.style.transform = `translate(${lx + (M?0:dir*(1-t2)*10)}px,${ly + (M?(1-t2)*6:0)}px)`;
+    });
+    return {turn, sv};
+  }
+
+  /* ===================== DOM copy driven by the same p ===================== */
+  function copy(p, turn){
+    const hOut = seg(p, .06, .18);
+    heroL.style.opacity = 1 - hOut; heroL.style.transform = `translate3d(0,${-hOut*60}px,0)`;
+    const bIn = seg(p, .26, .36) * (1 - seg(p, T.hold, T.hold+.06));
+    balletL.style.opacity = bIn > 0 ? 1 : 0;
+    balletL.querySelector('.ballet-copy').style.opacity = bIn;
+    balletL.querySelector('.ballet-copy').style.transform = `translate3d(0,${(1-bIn)*24}px,0)`;
+    balletL.querySelector('.chapter').style.opacity = bIn*.7;
+    const sIn = seg(p, T.serve[0], T.serve[1]);
+    serveL.style.opacity = sIn; serveL.style.transform = `translate3d(0,${(1-sIn)*28}px,0)`;
+    serveL.style.visibility = sIn > 0 ? 'visible' : 'hidden';
+    heroL.style.visibility = hOut < 1 ? 'visible' : 'hidden';
+    document.body.classList.toggle('is-cream', turn > .5);
+    nav.classList.toggle('tuck', stage.getBoundingClientRect().bottom < H - 40); // slide the nav away once the story scrolls off
+    const ch = p < .22 ? 0 : p < .7 ? 1 : 2; dots.forEach((d,i) => d.classList.toggle('on', i === ch));
+  }
+
+  /* ===================== scroll -> p (lerped), render only while moving ===================== */
+  let target = 0, cur = 0, raf = 0, visible = true;
+  const STILLS = [0, .5, 1];                              // reduced motion: three still frames
+  function progress(){ const r = stage.getBoundingClientRect(), span = stage.offsetHeight - H; return clamp(-r.top / Math.max(1, span)); }
+  function stepped(p){ return p < .3 ? .0 : p < .7 ? .5 : 1; }
+  function draw(force){
+    target = progress();
+    if (RM.matches){ cur = stepped(target); } 
+    else if (force) cur = target;
+    const st = frame(cur); copy(cur, st.turn);
+  }
+  function tick(){
+    raf = 0; target = progress();
+    if (RM.matches){ draw(); return; }
+    cur += (target - cur) * .14; if (Math.abs(target - cur) < .0004) cur = target;
+    const st = frame(cur); copy(cur, st.turn);
+    if (cur !== target && visible) raf = requestAnimationFrame(tick);
+  }
+  const kick = () => { if (!raf && loaded === names.length) raf = requestAnimationFrame(tick); };
+  addEventListener('scroll', kick, {passive:true});
+  RM.addEventListener?.('change', () => draw(true));
+  new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) kick(); }).observe(stage);
+
+  // in-page jumps land on the right moment of the story
+  document.querySelectorAll('[data-jump]').forEach(a => a.addEventListener('click', e => { e.preventDefault();
+    const y = stage.offsetTop + (stage.offsetHeight - H) * +a.dataset.jump; scrollTo({top:y, behavior: RM.matches ? 'auto' : 'smooth'}); }));
+  document.querySelectorAll('a[href="#ballet"]:not([data-jump])').forEach(a => a.addEventListener('click', e => { e.preventDefault();
+    scrollTo({top: stage.offsetTop + (stage.offsetHeight - H)*.45, behavior: RM.matches ? 'auto' : 'smooth'}); }));
+  document.querySelectorAll('a[href="#serve"]').forEach(a => a.addEventListener('click', e => { e.preventDefault();
+    scrollTo({top: stage.offsetTop + stage.offsetHeight - H, behavior: RM.matches ? 'auto' : 'smooth'}); }));
+
+  // test hook: render a given progress synchronously (used by contact sheets / QA)
+  window.__ballet = p => { cur = target = p; const st = frame(p); copy(p, st.turn); };
+  window.__balletReady = () => loaded === names.length;
+})();
+</script>
+</body>
+</html>
