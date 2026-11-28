@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruhaani — heirloom jewellery (Motion Field store template)</title>
+<meta name="description" content="Motion Field store template: a jewellery storefront with filters, quick view, a cart drawer that remembers your bag, add-to-bag fly animation and a checkout stub.">
+<meta name="theme-color" content="#f3eee4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%231d5b4b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%23d9b46a' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/cormorant-garamond-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="assets/choker.webp" fetchpriority="high">
+<script>(() => {
+  const root = document.documentElement, mq = matchMedia("(prefers-reduced-motion: reduce)");
+  const apply = () => { root.classList.toggle("reduce-motion", mq.matches); document.dispatchEvent(new CustomEvent("motionchange")); };
+  mq.addEventListener ? mq.addEventListener("change", apply) : mq.addListener(apply);
+  window.MotionPref = { get reduced() { return root.classList.contains("reduce-motion"); } };
+  root.classList.toggle("reduce-motion", mq.matches); root.classList.add("js");
+})();</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#shop">Skip to the collection</a>
+
+<p class="strip" data-swap="strip.text">Free insured shipping across India on orders over ₹25,000 · Sample policy — replace before launch</p>
+
+<header class="nav" data-nav>
+  <a class="brand" href="#top" data-swap="brand.name">Ruhaani<span>heirloom jewellery</span></a>
+  <nav class="nav__links" aria-label="Main">
+    <a href="#shop">Collection</a>
+    <a href="#craft">Craft</a>
+    <a href="#care">Care</a>
+  </nav>
+  <button class="bag-btn" type="button" data-open-cart aria-haspopup="dialog" aria-controls="cart">
+    <img class="bag-btn__icon" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1712' stroke-width='1.6'%3E%3Cpath d='M5 8h14l-1.2 12H6.2L5 8z'/%3E%3Cpath d='M9 8V6.5a3 3 0 016 0V8'/%3E%3C/svg%3E" width="22" height="22" alt="">
+    <span>Bag</span>
+    <span class="bag-btn__count" data-count aria-live="polite">0</span>
+  </button>
+</header>
+
+<main id="top">
+  <!-- ================= hero ================= -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow" data-reveal data-swap="hero.eyebrow">The Sajjan edit · Autumn 2026</p>
+        <h1 class="hero__title" id="hero-title" data-reveal data-swap="hero.title">Heirlooms, <em>made this year.</em></h1>
+        <p class="hero__lede" data-reveal data-swap="hero.lede">Kundan, polki and oxidised silver, set by hand by three families of karigars. Pieces you will be asked about at every wedding.</p>
+        <div class="hero__actions" data-reveal>
+          <a class="btn btn--solid" href="#shop">Shop the collection</a>
+          <a class="btn" href="#craft">How it is made</a>
+        </div>
+      </div>
+      <figure class="hero__media" data-drift>
+        <img src="assets/choker.webp" width="800" height="800" fetchpriority="high" decoding="async"
+             alt="An antique gold kundan choker with polki stones, pearls and emerald drops on ivory linen.">
+        <figcaption><span data-swap="hero.caption">Meher choker · kundan, polki, emerald</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ================= shop ================= -->
+  <section class="shop" id="shop" aria-labelledby="shop-title">
+    <div class="wrap">
+      <div class="shop__head">
+        <div>
+          <p class="eyebrow" data-reveal>The collection</p>
+          <h2 class="h2" id="shop-title" data-reveal>Six pieces, <em>one story.</em></h2>
+        </div>
+        <p class="shop__note" data-reveal>Sample products and prices — replace with your catalogue before launch.</p>
+      </div>
+
+      <div class="filters" role="group" aria-label="Filter and sort">
+        <div class="chips" role="radiogroup" aria-label="Category" data-chips>
+          <button type="button" class="chip" role="radio" aria-checked="true" data-cat="all">All</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-cat="earrings">Earrings</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-cat="necklaces">Necklaces</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-cat="bangles">Bangles</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-cat="rings">Rings</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-cat="anklets">Anklets</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-cat="nath">Nath</button>
+        </div>
+        <div class="selects">
+          <label class="select"><span>Metal</span>
+            <select data-metal>
+              <option value="all">All metals</option>
+              <option value="gold">Gold-plated</option>
+              <option value="silver">Sterling silver</option>
+            </select>
+          </label>
+          <label class="select"><span>Sort</span>
+            <select data-sort>
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price, low to high</option>
+              <option value="price-desc">Price, high to low</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <p class="results" aria-live="polite" data-results>Showing 6 pieces</p>
+
+      <ul class="grid" data-grid>
+        <li class="card card--feature" data-product data-id="meher-choker" data-cat="necklaces" data-metal="gold" data-price="48500" data-order="1">
+          <div class="card__media" data-tilt>
+            <img src="assets/choker.webp" width="800" height="800" loading="lazy" decoding="async" alt="Kundan choker with emerald drops.">
+            <span class="card__tag">Bridal</span>
+          </div>
+          <div class="card__body">
+            <h3 class="card__name" data-swap="p1.name">Meher choker</h3>
+            <p class="card__meta" data-swap="p1.meta">Kundan · polki · emerald drops</p>
+            <p class="card__price" data-swap="p1.price">₹48,500</p>
+          </div>
+          <div class="card__actions">
+            <button type="button" class="btn btn--small btn--solid" data-add>Add to bag</button>
+            <button type="button" class="btn btn--small" data-quick>Quick view</button>
+          </div>
+          <p class="card__desc" hidden data-swap="p1.desc">A close-fitting choker of uncut polki set in kundan, finished with seed pearls and twenty-one emerald-glass drops. Adjustable silk dori.</p>
+        </li>
+        <li class="card" data-product data-id="noor-jhumka" data-cat="earrings" data-metal="gold" data-price="12800" data-order="2">
+          <div class="card__media" data-tilt>
+            <img src="assets/jhumka.webp" width="800" height="800" loading="lazy" decoding="async" alt="Gold kundan jhumka earrings with pearl drops.">
+          </div>
+          <div class="card__body">
+            <h3 class="card__name" data-swap="p2.name">Noor jhumka</h3>
+            <p class="card__meta" data-swap="p2.meta">Kundan · green enamel · pearl</p>
+            <p class="card__price" data-swap="p2.price">₹12,800</p>
+          </div>
+          <div class="card__actions">
+            <button type="button" class="btn btn--small btn--solid" data-add>Add to bag</button>
+            <button type="button" class="btn btn--small" data-quick>Quick view</button>
+          </div>
+          <p class="card__desc" hidden data-swap="p2.desc">Domed jhumkas with a kundan stud and a fringe of seed pearls. The back of each stud carries a hand-painted meenakari vine.</p>
+        </li>
+        <li class="card" data-product data-id="rekha-kada" data-cat="bangles" data-metal="gold" data-price="21400" data-order="3">
+          <div class="card__media" data-tilt>
+            <img src="assets/bangles.webp" width="800" height="800" loading="lazy" decoding="async" alt="A stack of engraved gold bangles.">
+            <span class="card__tag">Set of four</span>
+          </div>
+          <div class="card__body">
+            <h3 class="card__name" data-swap="p3.name">Rekha kada set</h3>
+            <p class="card__meta" data-swap="p3.meta">Hand-engraved · set of four</p>
+            <p class="card__price" data-swap="p3.price">₹21,400</p>
+          </div>
+          <div class="card__actions">
+            <button type="button" class="btn btn--small btn--solid" data-add>Add to bag</button>
+            <button type="button" class="btn btn--small" data-quick>Quick view</button>
+          </div>
+          <p class="card__desc" hidden data-swap="p3.desc">Four slim kadas, each engraved by hand with a different border from the same haveli ceiling. Wear one or all four.</p>
+        </li>
+        <li class="card" data-product data-id="gulnaar-ring" data-cat="rings" data-metal="gold" data-price="9600" data-order="4">
+          <div class="card__media" data-tilt>
+            <img src="assets/ring.webp" width="800" height="800" loading="lazy" decoding="async" alt="A gold polki cocktail ring ringed with emeralds.">
+          </div>
+          <div class="card__body">
+            <h3 class="card__name" data-swap="p4.name">Gulnaar ring</h3>
+            <p class="card__meta" data-swap="p4.meta">Polki · emerald halo</p>
+            <p class="card__price" data-swap="p4.price">₹9,600</p>
+          </div>
+          <div class="card__actions">
+            <button type="button" class="btn btn--small btn--solid" data-add>Add to bag</button>
+            <button type="button" class="btn btn--small" data-quick>Quick view</button>
+          </div>
+          <p class="card__desc" hidden data-swap="p4.desc">One large uncut polki in a halo of emerald-glass petals. Open-back band, adjustable from size 10 to 16.</p>
+        </li>
+        <li class="card" data-product data-id="chhanak-payal" data-cat="anklets" data-metal="silver" data-price="6200" data-order="5">
+          <div class="card__media" data-tilt>
+            <img src="assets/payal.webp" width="800" height="800" loading="lazy" decoding="async" alt="A pair of oxidised silver anklets with tiny bells.">
+            <span class="card__tag">Pair</span>
+          </div>
+          <div class="card__body">
+            <h3 class="card__name" data-swap="p5.name">Chhanak payal</h3>
+            <p class="card__meta" data-swap="p5.meta">Oxidised sterling silver · ghungroo</p>
+            <p class="card__price" data-swap="p5.price">₹6,200</p>
+          </div>
+          <div class="card__actions">
+            <button type="button" class="btn btn--small btn--solid" data-add>Add to bag</button>
+            <button type="button" class="btn btn--small" data-quick>Quick view</button>
+          </div>
+          <p class="card__desc" hidden data-swap="p5.desc">A pair of fine oxidised payal with thirty-two ghungroo each — quiet enough for the office, loud enough for the sangeet.</p>
+        </li>
+        <li class="card" data-product data-id="taara-nath" data-cat="nath" data-metal="gold" data-price="7400" data-order="6">
+          <div class="card__media" data-tilt>
+            <img src="assets/nath.webp" width="800" height="800" loading="lazy" decoding="async" alt="A thin gold bridal nose ring with pearls, a ruby bead and a pearl chain.">
+          </div>
+          <div class="card__body">
+            <h3 class="card__name" data-swap="p6.name">Taara nath</h3>
+            <p class="card__meta" data-swap="p6.meta">Gold · pearl chain · ruby bead</p>
+            <p class="card__price" data-swap="p6.price">₹7,400</p>
+          </div>
+          <div class="card__actions">
+            <button type="button" class="btn btn--small btn--solid" data-add>Add to bag</button>
+            <button type="button" class="btn btn--small" data-quick>Quick view</button>
+          </div>
+          <p class="card__desc" hidden data-swap="p6.desc">A Rajasthani bridal nath with a pearl cluster and a single ruby-glass bead. Clip-on fitting; no piercing needed.</p>
+        </li>
+      </ul>
+      <p class="empty" hidden data-empty>Nothing in that combination yet. <button type="button" class="linkish" data-reset>Clear filters</button></p>
+    </div>
+  </section>
+
+  <!-- ================= craft ================= -->
+  <section class="craft" id="craft" aria-labelledby="craft-title">
+    <div class="wrap craft__grid">
+      <div>
+        <p class="eyebrow" data-reveal>Craft</p>
+        <h2 class="h2" id="craft-title" data-reveal>Three families, <em>one bench.</em></h2>
+      </div>
+      <ol class="steps">
+        <li data-reveal><span class="steps__n">01</span><h3>Ghaat</h3><p data-swap="craft.1">The frame is cut and shaped in Jaipur, the way the Soni family has done since their grandfather's shop.</p></li>
+        <li data-reveal><span class="steps__n">02</span><h3>Jadai</h3><p data-swap="craft.2">Each polki is pressed into pure-gold foil by hand. No glue, no shortcuts, no two pieces alike.</p></li>
+        <li data-reveal><span class="steps__n">03</span><h3>Meena</h3><p data-swap="craft.3">The reverse is enamelled in Udaipur — the side only you see, painted like the front.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="care" id="care" aria-labelledby="care-title">
+    <div class="wrap care__grid">
+      <h2 class="h2" id="care-title" data-reveal>Before you <em>check out.</em></h2>
+      <dl class="care__list">
+        <div data-reveal><dt>Shipping</dt><dd data-swap="care.shipping">Insured, tracked, 3–6 working days. Placeholder — confirm with your courier.</dd></div>
+        <div data-reveal><dt>Returns</dt><dd data-swap="care.returns">Write your real returns window here. Never ship a policy you have not checked.</dd></div>
+        <div data-reveal><dt>Care</dt><dd data-swap="care.care">Store each piece in its pouch, away from perfume and water. Wipe with soft cotton.</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__row">
+    <p class="foot__word" aria-hidden="true">Ruhaani</p>
+    <p data-swap="footer.credit">Crafted by Swapnil Agrawal (BDS intern)</p>
+    <p class="foot__small">Built with the Motion Field skill · Sample store — no real orders are taken.</p>
+  </div>
+</footer>
+
+<!-- ================= quick view ================= -->
+<dialog class="qv" id="quick-view" aria-labelledby="qv-name" data-qv>
+  <div class="qv__inner">
+    <button type="button" class="icon-btn qv__close" data-close aria-label="Close quick view">×</button>
+    <div class="qv__media"><img data-qv-img src="assets/jhumka.webp" width="800" height="800" alt=""></div>
+    <div class="qv__body">
+      <p class="eyebrow" data-qv-meta></p>
+      <h2 class="qv__name" id="qv-name" data-qv-name></h2>
+      <p class="qv__price" data-qv-price></p>
+      <p class="qv__desc" data-qv-desc></p>
+      <div class="qty" role="group" aria-label="Quantity">
+        <button type="button" class="icon-btn" data-qv-dec aria-label="One fewer">−</button>
+        <output data-qv-qty aria-live="polite">1</output>
+        <button type="button" class="icon-btn" data-qv-inc aria-label="One more">+</button>
+      </div>
+      <button type="button" class="btn btn--solid btn--wide" data-qv-add>Add to bag</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ================= cart drawer ================= -->
+<dialog class="drawer" id="cart" aria-labelledby="cart-title" data-cart>
+  <div class="drawer__panel">
+    <div class="drawer__head">
+      <h2 id="cart-title">Your bag</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close bag">×</button>
+    </div>
+    <ul class="lines" data-lines></ul>
+    <div class="drawer__empty" data-cart-empty>
+      <p>Your bag is empty.</p>
+      <button type="button" class="btn" data-close>Keep browsing</button>
+    </div>
+    <div class="drawer__foot" data-cart-foot>
+      <dl class="totals">
+        <div><dt>Subtotal</dt><dd data-subtotal>₹0</dd></div>
+        <div><dt>Shipping</dt><dd data-shipping>—</dd></div>
+        <div class="totals__grand"><dt>Total</dt><dd data-total>₹0</dd></div>
+      </dl>
+      <p class="totals__note" data-ship-note></p>
+      <button type="button" class="btn btn--solid btn--wide" data-checkout>Checkout</button>
+    </div>
+    <form class="checkout" data-checkout-form hidden novalidate>
+      <h3>Delivery details</h3>
+      <label>Full name<input name="name" autocomplete="name" required></label>
+      <label>Phone<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
+      <label>Address<textarea name="address" rows="2" autocomplete="street-address" required></textarea></label>
+      <label>PIN code<input name="pin" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{6}" required></label>
+      <button class="btn btn--solid btn--wide" type="submit">Place order</button>
+      <button class="linkish" type="button" data-back>Back to bag</button>
+      <p class="checkout__msg" aria-live="polite" data-checkout-msg></p>
+    </form>
+  </div>
+</dialog>
+
+<script src="js/main.js" defer></script>
+</body>
+</html>

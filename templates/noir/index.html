@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peeche Mat Dekhna — a horror film (Motion Field noir template)</title>
+<meta name="description" content="Motion Field noir template: a cinematic horror landing page with a torch-lit hero, scroll-scrubbed push-in, whispers, a diya you must keep lit, film grain and opt-in sound.">
+<meta name="theme-color" content="#0a0908">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230a0908'/%3E%3Ccircle cx='16' cy='17' r='5' fill='%23b3261e'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/im-fell-english-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="assets/corridor.webp" fetchpriority="high">
+<script>(() => {
+  const root = document.documentElement, mq = matchMedia("(prefers-reduced-motion: reduce)");
+  let forced = null;
+  try { const s = localStorage.getItem("noir-calm"); if (s !== null) forced = s === "1"; } catch (e) {}
+  const apply = () => {
+    const on = forced === null ? mq.matches : forced;
+    root.classList.toggle("reduce-motion", on);
+    document.dispatchEvent(new CustomEvent("motionchange", { detail: { reduced: on } }));
+  };
+  mq.addEventListener ? mq.addEventListener("change", apply) : mq.addListener(apply);
+  window.MotionPref = {
+    set(v) { forced = v; try { localStorage.setItem("noir-calm", v ? "1" : "0"); } catch (e) {} apply(); },
+    get reduced() { return root.classList.contains("reduce-motion"); }
+  };
+  root.classList.toggle("reduce-motion", forced === null ? mq.matches : forced);
+  root.classList.add("js");
+})();</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#premise">Skip to the story</a>
+
+<!-- atmosphere: grain canvas, breathing vignette, the cut frame. All decorative. -->
+<canvas class="grain" aria-hidden="true" data-grain></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="cut" aria-hidden="true" data-cut><img src="assets/mirror.webp" alt="" width="800" height="993" loading="lazy" decoding="async"></div>
+
+<aside class="warn" data-warn aria-label="Content note">
+  <p><span class="warn__dot" aria-hidden="true"></span><span data-swap="warn.text">Flickering light, sudden cuts and opt-in sound. No gore.</span></p>
+  <button type="button" class="warn__btn" data-calm aria-pressed="false">Calm mode</button>
+  <button type="button" class="warn__close" data-warn-close aria-label="Dismiss content note">×</button>
+</aside>
+
+<header class="nav" data-nav>
+  <a class="nav__brand" href="#top" data-swap="nav.title"><i>Peeche</i> mat dekhna</a>
+  <nav class="nav__links" aria-label="Sections">
+    <a href="#premise">The house</a>
+    <a href="#rules">Rules</a>
+    <a href="#stills">Stills</a>
+    <a href="#diya">The diya</a>
+  </nav>
+  <button class="sound" type="button" data-sound aria-pressed="false">
+    <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span>Sound</span> <span class="sound__state" data-sound-state>off</span>
+  </button>
+  <a class="nav__cta" href="#tickets" data-swap="nav.cta">Get notified</a>
+</header>
+
+<main id="top">
+  <!-- ================= hero: torch + scroll-scrub push-in ================= -->
+  <section class="hero" data-hero aria-labelledby="hero-title">
+    <div class="hero__stage">
+      <figure class="hero__frame" data-push>
+        <img class="hero__img" src="assets/corridor.webp" width="1376" height="768"
+             alt="A long arched corridor in an abandoned haveli at night. A candle burns on the floor; far down the corridor a pale figure stands still, facing you." fetchpriority="high" decoding="async">
+      </figure>
+      <div class="hero__dark" aria-hidden="true" data-torch></div>
+      <div class="hero__copy" data-hero-copy>
+        <p class="kicker" data-swap="hero.kicker">A film in Hindi &amp; English · Udaipur, 1987</p>
+        <h1 class="hero__title" id="hero-title">
+          <span class="hero__line" data-swap="hero.title.1">Peeche</span>
+          <span class="hero__line hero__line--in" data-swap="hero.title.2">mat dekhna</span>
+        </h1>
+        <p class="hero__sub" data-swap="hero.sub">Don't look behind you. <em>She already is.</em></p>
+      </div>
+      <p class="hero__hint" aria-hidden="true"><span class="hint-fine">Move the light</span><span class="hint-touch">Tap to move the light</span> · scroll to walk in</p>
+      <div class="hero__rail" aria-hidden="true"><i data-rail></i></div>
+    </div>
+  </section>
+
+  <!-- ================= premise + whispers ================= -->
+  <section class="premise" id="premise" aria-labelledby="premise-title">
+    <div class="wrap premise__grid">
+      <p class="label" data-reveal>Case file 07 · Sajjangarh Haveli</p>
+      <div>
+        <h2 class="h2" id="premise-title" data-reveal data-swap="premise.title">In 1987 the family left the haveli in a single night. <em>They left the lamps burning.</em></h2>
+        <div class="premise__body" data-whispers>
+          <p data-reveal data-swap="premise.p1">Thirty-seven years later, Meera inherits the house and a ring of <span class="wh" data-wh><span class="wh__t">keys</span><span class="wh__w" aria-hidden="true">main yahin hoon</span></span> that open every door but one. The caretaker will not stay after dark. He will not say why.</p>
+          <p data-reveal data-swap="premise.p2">The first night, someone calls her name from the <span class="wh" data-wh><span class="wh__t">stairwell</span><span class="wh__w" aria-hidden="true">peeche mat dekhna</span></span>. Her mother's voice. Her mother has been dead for <span class="wh" data-wh><span class="wh__t">eleven years</span><span class="wh__w" aria-hidden="true">tumne darwaza khula chhoda</span></span>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= the rules: one held frame per screen ================= -->
+  <section class="rules" id="rules" aria-labelledby="rules-title">
+    <div class="wrap">
+      <p class="label" data-reveal>Written inside the kitchen door</p>
+      <h2 class="h2 rules__title" id="rules-title" data-reveal>The rules of the house</h2>
+      <ol class="rules__list">
+        <li class="rule" data-held>
+          <span class="rule__n" aria-hidden="true">I</span>
+          <p class="rule__t" data-swap="rules.1">Keep the diya lit. <em>Always.</em></p>
+        </li>
+        <li class="rule" data-held>
+          <span class="rule__n" aria-hidden="true">II</span>
+          <p class="rule__t" data-swap="rules.2">If someone you love calls you from the stairs, <em>do not answer.</em></p>
+        </li>
+        <li class="rule" data-held>
+          <span class="rule__n" aria-hidden="true">III</span>
+          <p class="rule__t" data-swap="rules.3">When the lamp goes out, do not look in the mirror. <em>Do not turn around.</em></p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================= stills: tape-glitch hover ================= -->
+  <section class="stills" id="stills" aria-labelledby="stills-title">
+    <div class="wrap">
+      <div class="stills__head">
+        <p class="label" data-reveal>Stills</p>
+        <h2 class="h2" id="stills-title" data-reveal>Look closer. <em>Then look away.</em></h2>
+      </div>
+      <ul class="stills__grid">
+        <li class="still" data-reveal>
+          <figure tabindex="0">
+            <div class="still__img" data-tape><img src="assets/stairs.webp" width="800" height="993" loading="lazy" decoding="async" alt="Looking down a spiral stone stairwell into darkness; a pale hand rests on the banister far below."></div>
+            <figcaption><span class="still__n">02</span> The stairwell <span class="still__note" data-swap="stills.1.note">— someone is holding the rail</span></figcaption>
+          </figure>
+        </li>
+        <li class="still still--drop" data-reveal>
+          <figure tabindex="0">
+            <div class="still__img" data-tape><img src="assets/mirror.webp" width="800" height="993" loading="lazy" decoding="async" alt="An old carved mirror in an empty candle-lit room; in the reflection a figure with long hair over her face stands behind the viewer."></div>
+            <figcaption><span class="still__n">05</span> The mirror <span class="still__note" data-swap="stills.2.note">— the room is empty</span></figcaption>
+          </figure>
+        </li>
+        <li class="still" data-reveal>
+          <figure tabindex="0">
+            <div class="still__img" data-tape><img src="assets/window.webp" width="800" height="993" loading="lazy" decoding="async" alt="The haveli from a misty lane at night; one carved upper window is lit and a pale silhouette watches from it."></div>
+            <figcaption><span class="still__n">09</span> The jharokha <span class="still__note" data-swap="stills.3.note">— the house was locked</span></figcaption>
+          </figure>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= the diya: an interactive toy ================= -->
+  <section class="diya" id="diya" aria-labelledby="diya-title" data-diya>
+    <div class="wrap diya__grid">
+      <div class="diya__copy">
+        <p class="label" data-reveal>Rule I</p>
+        <h2 class="h2" id="diya-title" data-reveal>Keep it lit. <em>See what it keeps away.</em></h2>
+        <p class="diya__p" data-reveal>The oil runs out in a few seconds. Light it, read the wall, and do not be here when the flame dies.</p>
+        <div class="diya__ctrl" data-reveal>
+          <button class="btn" type="button" data-diya-btn aria-pressed="false">Light the diya</button>
+          <div class="oil" role="meter" aria-label="Oil left" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-oil>
+            <span class="oil__label">Oil</span><span class="oil__bar"><i data-oil-fill></i></span>
+          </div>
+        </div>
+        <p class="diya__status" aria-live="polite" data-diya-status>The lamp is out.</p>
+      </div>
+      <div class="diya__stage">
+        <p class="wall" data-wall>
+          <span class="wall__a">tumne darwaza khula chhoda</span>
+          <span class="wall__b">you left the door open</span>
+        </p>
+        <p class="wall wall--after" data-wall-after aria-hidden="true">
+          <span class="wall__a">main yahin hoon</span>
+          <span class="wall__b">I am right here</span>
+        </p>
+        <div class="diya__glow" aria-hidden="true"></div>
+        <img class="diya__lamp" src="assets/diya.webp" width="360" height="270" loading="lazy" decoding="async" alt="A small chipped clay diya on the floor.">
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= release + notify ================= -->
+  <section class="tickets" id="tickets" aria-labelledby="tickets-title">
+    <div class="wrap tickets__grid">
+      <div>
+        <p class="label" data-reveal data-swap="release.label">In cinemas</p>
+        <h2 class="tickets__title" id="tickets-title" data-reveal data-swap="release.date">Date to be announced</h2>
+        <p class="tickets__p" data-reveal data-swap="release.note">Placeholder release line — replace with the real date and certificate before launch.</p>
+      </div>
+      <form class="notify" data-notify data-reveal novalidate>
+        <label for="notify-email">Tell me when the doors open</label>
+        <div class="notify__row">
+          <input id="notify-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <button class="btn" type="submit">Notify me</button>
+        </div>
+        <p class="notify__msg" aria-live="polite" data-notify-msg></p>
+      </form>
+      <dl class="credits" data-reveal>
+        <div><dt>Written &amp; directed by</dt><dd data-swap="credits.director">[Director name]</dd></div>
+        <div><dt>Starring</dt><dd data-swap="credits.cast">[Lead cast]</dd></div>
+        <div><dt>Certificate</dt><dd data-swap="credits.cert">[A / UA 16+]</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__row">
+    <p class="foot__word" aria-hidden="true">Peeche mat dekhna</p>
+    <p data-swap="footer.credit">Crafted by Swapnil Agrawal (BDS intern)</p>
+    <button type="button" class="warn__btn foot__calm" data-calm aria-pressed="false">Calm mode — no flicker, cuts or grain</button>
+    <p class="foot__small">Torch, whispers and grain adapted from <a href="https://github.com/swapagrawal14/haunt-any-website">haunt-any-website</a>. Built with the Motion Field skill.</p>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+</body>
+</html>
