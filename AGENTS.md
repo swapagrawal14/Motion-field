@@ -107,6 +107,12 @@ Work in a new folder (e.g. `sites/<name>/`) or copy the closest starter from `te
    Record a scroll-through for review and the README with `python3 tools/qa.py <target> --record qa/scroll.mp4`.
    For a launch promo, `python3 tools/trailer.py <target> --out trailer.mp4 --title "..."` records a 15 s
    title card → scroll → end card reel (MP4 needs ffmpeg; otherwise WebM).
+   For a directed launch video, `python3 tools/promo.py <target> --both --sfx --end-cta "..." --out promo.mp4`
+   writes `promo_16x9.mp4` + `promo_9x16.mp4`: title card, captioned beats (scroll to a section, zoom on a
+   region, hover, click, type into a field), end card with CTA, sfx synced to every beat. Without
+   `--script` it picks beats from the page's sections and headings; for a real launch write a `shots.json`
+   (schema in the promo.py docstring, example `tools/examples/promo-shots.json`). Check a few frames
+   (`ffmpeg -ss 5 -i promo_9x16.mp4 -frames:v 1 f.jpg`) before sending it.
 
 ### Rigged characters (a cast that acts)
 
@@ -226,6 +232,8 @@ tools/rig.py        rigging: prompts (edit-prompt pack), align (frames -> WebP +
 tools/expressions.py rigpop-forge face-patch packs (build / bundle / qa / export / import)
 assets/rig-player.js plays rig.py frame-sets: bob, blinks, reactions, chorus, talk, wave; no SVG
 tools/trailer.py     15 s site trailer: title card + scroll-through + end card (MP4 with ffmpeg)
+tools/promo.py      launch/promo video: title card, captioned beats (scroll/zoom/hover/click/type), end card + CTA, --both 16:9 + 9:16, --sfx
+tools/examples/     promo-shots.json, the promo.py --script example
 tools/sfx.py        renders the UI sound kit to WAV (the WebAudio version is assets/ui-sound.js)
 assets/ui-sound.js  procedural WebAudio sound kit, muted by default
 index.html, app.js, styles.css, assets/   the Motion Field showcase site itself

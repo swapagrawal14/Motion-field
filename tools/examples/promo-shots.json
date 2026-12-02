@@ -1,0 +1,21 @@
+{
+  "title": "Halcyon",
+  "subtitle": "The note-taking app that thinks in outlines",
+  "title_hold": 1.6,
+  "look": { "bg": "page", "fg": "page", "accent": "page" },
+  "caption_style": "lower",
+  "beats": [
+    { "do": "wait", "s": 0.6, "caption": "Notes that keep their shape", "hold": 0.6 },
+    { "do": "zoom", "on": ".hero__title", "scale": 1.35, "s": 0.9, "hold": 0.6 },
+    { "do": "scroll", "to": "#tour", "s": 1.1, "caption": "A guided tour, one feature at a time", "hold": 1.0 },
+    { "do": "hover", "on": "[data-feature]", "hold": 0.8, "only": "16:9" },
+    { "do": "scroll", "to": "#specs", "s": 1.0, "caption": "Desktop, tablet, phone", "hold": 0.5 },
+    { "do": "click", "on": "#tab-phone", "hold": 1.0 },
+    { "do": "scroll", "to": "#timeline", "s": 1.0, "caption": "Ships this spring", "hold": 1.0 },
+    { "do": "card", "title": "Ready when you are", "sub": "Early access is free", "hold": 1.3 },
+    { "do": "scroll", "to": "#get", "s": 1.0, "hold": 0.3 },
+    { "do": "type", "on": "#email", "text": "you@studio.co", "delay": 0.07, "caption": "Join the waitlist" },
+    { "do": "hover", "on": ".wait__btn", "hold": 1.0 }
+  ],
+  "end": { "title": "Halcyon", "sub": "Outlines that think with you", "cta": "Join the waitlist → halcyon.app", "hold": 2.4 }
+}
