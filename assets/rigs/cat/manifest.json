@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "name": "cat",
+  "w": 258,
+  "h": 381,
+  "base": "cat-neutral.webp",
+  "frames": {
+    "neutral": "cat-neutral.webp",
+    "blink": "cat-blink.webp",
+    "sing": "cat-sing.webp",
+    "surprised": "cat-surprised.webp"
+  },
+  "anchor": "body",
+  "align": {
+    "blink": {
+      "scale": 0.566,
+      "dx": 0.0,
+      "dy": 0.0,
+      "bodyIoU": 0.987,
+      "kind": "expression"
+    },
+    "sing": {
+      "scale": 0.566,
+      "dx": 0.0,
+      "dy": 0.0,
+      "bodyIoU": 0.984,
+      "kind": "expression"
+    },
+    "surprised": {
+      "scale": 0.566,
+      "dx": 0.0,
+      "dy": 0.0,
+      "bodyIoU": 0.987,
+      "kind": "expression"
+    }
+  },
+  "hints": {
+    "blinkEvery": [
+      2.6,
+      6.0
+    ],
+    "blinkMs": 120,
+    "talkHoldMs": 90,
+    "react": "surprised"
+  },
+  "credits": "Frame-set rig by tools/rig.py (Motion Field), technique after Rigpop by Swapnil Agrawal."
+}

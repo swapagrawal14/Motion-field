@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "name": "hamster",
+  "w": 264,
+  "h": 376,
+  "base": "hamster-neutral.webp",
+  "frames": {
+    "neutral": "hamster-neutral.webp",
+    "blink": "hamster-blink.webp",
+    "sing": "hamster-sing.webp",
+    "surprised": "hamster-surprised.webp"
+  },
+  "anchor": "body",
+  "align": {
+    "blink": {
+      "scale": 0.5662,
+      "dx": 0.0,
+      "dy": 0.0,
+      "bodyIoU": 0.993,
+      "kind": "expression"
+    },
+    "sing": {
+      "scale": 0.5662,
+      "dx": 0.0,
+      "dy": 0.0,
+      "bodyIoU": 0.993,
+      "kind": "expression"
+    },
+    "surprised": {
+      "scale": 0.5662,
+      "dx": 0.0,
+      "dy": 0.0,
+      "bodyIoU": 0.993,
+      "kind": "expression"
+    }
+  },
+  "hints": {
+    "blinkEvery": [
+      2.6,
+      6.0
+    ],
+    "blinkMs": 120,
+    "talkHoldMs": 90,
+    "react": "surprised"
+  },
+  "credits": "Frame-set rig by tools/rig.py (Motion Field), technique after Rigpop by Swapnil Agrawal."
+}

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "name": "bird",
+  "w": 303,
+  "h": 364,
+  "base": "bird-neutral.webp",
+  "frames": {
+    "neutral": "bird-neutral.webp",
+    "blink": "bird-blink.webp",
+    "sing": "bird-sing.webp",
+    "surprised": "bird-surprised.webp"
+  },
+  "anchor": "body",
+  "align": {
+    "blink": {
+      "scale": 0.5655,
+      "dx": 0.0,
+      "dy": 1.9,
+      "bodyIoU": 0.965,
+      "kind": "expression"
+    },
+    "sing": {
+      "scale": 0.5655,
+      "dx": 0.0,
+      "dy": 1.9,
+      "bodyIoU": 0.966,
+      "kind": "expression"
+    },
+    "surprised": {
+      "scale": 0.5655,
+      "dx": 0.0,
+      "dy": 1.9,
+      "bodyIoU": 0.965,
+      "kind": "expression"
+    }
+  },
+  "hints": {
+    "blinkEvery": [
+      2.6,
+      6.0
+    ],
+    "blinkMs": 120,
+    "talkHoldMs": 90,
+    "react": "surprised"
+  },
+  "credits": "Frame-set rig by tools/rig.py (Motion Field), technique after Rigpop by Swapnil Agrawal."
+}
