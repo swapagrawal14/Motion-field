@@ -27,7 +27,8 @@ deterministic — the same brief always gives the same plan. Then sanity-check t
 | Fintech, SaaS, devtools, "premium", "trust us" | **A · Midnight** | deep navy + one cyan | tight grotesque | slow lerp, pinned hero, card tilt | `templates/landing/` |
 | Editorial, clinic, restaurant, studio, "elegant", lots of words | **B · Paper** | off-white + ink + vermilion | serif display | soft reveals, path draws | `templates/portfolio/` |
 | Streetwear, music, festival, gaming, "loud", poster-like | **C · Pop** | near-black + acid lime | hard grotesque | scrambles, marquees, shaders | `templates/event/` |
-| Kids, pets, toys, food, mascot, learning, "cute", "fun" | **D · Sunny** | powder blue + cream + coral | chunky rounded (Baloo 2) | spring entrances, typewriter, ambient bob | `templates/landing/` + `recipes/character-scene/` |
+| Kids, pets, toys, food, mascot, learning, "cute", "fun" | **D · Sunny** | powder blue + cream + coral | chunky rounded (Baloo 2) | spring entrances, typewriter, ambient bob | `templates/landing/` + `recipes/character-scene/` or `recipes/rigged-cast/` |
+| Scrapbook, Pinterest, moodboard, "aesthetic", journal, collage, polaroid, cafe or maker | **E · Scrapbook** | cream paper + espresso ink + mustard tape | Playfair Display italic + Caveat hand, Lora body | polaroid drop-and-settle, washi press, envelope flap | `templates/gallery/` |
 
 **The most common failure this repo exists to prevent:** a playful brief (pet app, kids brand, snack) built
 as a dark glass SaaS page because the agent only knows that register. If the brief has a face, a mascot or a
@@ -40,13 +41,26 @@ question, not a survey.
 
 | Need | Why | Check |
 |---|---|---|
-| A browser-capable shell: `python3` + `pip install playwright pillow && python3 -m playwright install chromium` (on a bare Linux box also `sudo python3 -m playwright install-deps chromium`) | screenshots and QA gates (`tools/qa.py`) | `python3 tools/qa.py --help` |
+| A browser-capable shell: `python3` + `pip install playwright pillow && python3 -m playwright install chromium` (on a bare Linux box the browser also needs system libraries; see **Chromium libraries** below) | screenshots and QA gates (`tools/qa.py`) | `python3 tools/qa.py --help` |
 | A static server | preview | `python3 -m http.server 8080` |
 | An **image generator** that takes **reference images** (first ref = style to copy) | hero art, section art, textures, product shots in ONE consistent style | generate one test image first |
 | `cwebp` or Pillow / ImageMagick | convert every raster to WebP/AVIF under budget | `cwebp -version` or `python3 -c "import PIL"` |
 | Optional: `ffmpeg` + `ffprobe` | `tools/frames.py video` → scroll-scrub frame sequences | `ffmpeg -version` |
 | Optional: `numpy` | `tools/sfx.py` → WAV previews of the sound kit | `python3 -c "import numpy"` |
 | Optional: a framework (Next.js, Astro, Vite+React) | only if the human wants one; every recipe here is vanilla and ports 1:1 | |
+
+**Chromium libraries (bare Linux / containers).** If `chromium.launch()` fails with "Host system is missing
+dependencies" (libnss3, libatk, libgbm…), install them once:
+
+```bash
+python3 -m playwright install --with-deps chromium          # browser + system libs in one go (uses sudo/apt)
+# or, when Playwright was pip-installed for your user and plain `sudo python3` can't import it:
+sudo env "PATH=$PATH" "PYTHONPATH=$(python3 -c 'import site;print(site.getusersitepackages())')" \
+     python3 -m playwright install-deps chromium
+```
+
+Check with `python3 -c "from playwright.sync_api import sync_playwright as p; b=p().start().chromium.launch(); print('ok')"`.
+`tools/trailer.py` (and any recorder built on it) needs `ffmpeg` on PATH for MP4; without it you get WebM.
 
 **Never hard-code an API key** in code, commits or messages; read it from the environment. No image generator?
 Say so up front and offer: real photos the human supplies, CSS/shader art, or typographic design. Never ship
@@ -71,9 +85,9 @@ Work in a new folder (e.g. `sites/<name>/`) or copy the closest starter from `te
    ten lines: palette (hex), type (families, sizes, weights, tracking), grid + spacing, corner radii, imagery
    style, section order, and its **motion language** (what moves, on which trigger, how fast, which easing).
 2. **Art direction (write it down in `DESIGN.md`).** No reference yet? Run
-   `python3 tools/treatments.py --name <slug> --brief "..."` — it writes three complete `DESIGN.md` art
-   directions (A · Midnight, B · Paper, C · Pop). **Show the human all three and wait for a letter before
-   building.** Have a reference? `python3 tools/style_ref.py <url-or-screenshot> --out DESIGN.md` reads its
+   `python3 tools/treatments.py --name <slug> --brief "..."` — it writes complete `DESIGN.md` art
+   directions (A · Midnight, B · Paper, C · Pop, D · Sunny, E · Scrapbook). **Show the human the three that fit
+   the brief and wait for a letter before building.** Have a reference? `python3 tools/style_ref.py <url-or-screenshot> --out DESIGN.md` reads its
    palette, type ladder, letter-spacing and radii into tokens — then confirm them with the human.
    The file must contain: palette (bg, surface, ink, muted, 1 accent, 1 support), type pair + scale
    (clamp() sizes), radius + border + shadow rules, image style prompt, and 3–5 named moves with durations
@@ -93,6 +107,33 @@ Work in a new folder (e.g. `sites/<name>/`) or copy the closest starter from `te
    Record a scroll-through for review and the README with `python3 tools/qa.py <target> --record qa/scroll.mp4`.
    For a launch promo, `python3 tools/trailer.py <target> --out trailer.mp4 --title "..."` records a 15 s
    title card → scroll → end card reel (MP4 needs ffmpeg; otherwise WebM).
+
+### Rigged characters (a cast that acts)
+
+When the brief has a mascot or a cast, rig it instead of drawing every pose. A frame-set rig is **one neutral
+drawing plus edits of that same drawing**; the body never moves, so a face swap reads as acting.
+
+1. **Neutral on green.** Generate each character once on solid chroma green `#00FF00` (no shadow, no ground,
+   nothing touching the edges). Key a preview with `python3 tools/cast_cut.py raw/otter.png --out assets/cast --key auto`.
+2. **Prompt pack.** `python3 tools/rig.py prompts raw/otter.png --name otter --out rigs/otter/src --species "a small otter" --style "<style lock>"`
+   writes `prompts.md` / `prompts.json` (blink, smile, sing, surprised, talkA, talkO, plus `--poses wave,lean,point,cheer`)
+   and `otter-neutral-green.png`, the reference to attach.
+3. **Generate by editing, never redrawing.** One generation per frame, the neutral attached as the FIRST
+   reference every time, saved as `otter-<frame>.png`. Never edit an edit: the character drifts with each step.
+4. **Align.** `python3 tools/rig.py align rigs/otter/src/otter-neutral-green.png rigs/otter/src/otter-*.png --name otter --out assets/rigs/otter`
+   keys every frame, registers it onto the neutral (scale + offset on the lower body, or the legs for pose
+   frames) and writes WebP frames, `manifest.json`, `snippet.html` and `check.png`. **Open `check.png`**: the
+   onion-skin tile must read as one crisp drawing. Drop or regenerate any frame flagged with body IoU < 0.9.
+5. **Play.** `<div class="rig" data-rig="assets/rigs/otter/manifest.json" role="img" aria-label="Otter" tabindex="0"></div>`
+   plus `<script src="assets/rig-player.js" defer></script>`. Idle bob + random blinks, tap/Enter/hover react,
+   `RigPlayer.chorus({ frame: "sing", group })`, `player.play([...])`, `player.wave()`, `player.talk()`.
+   Reduced motion (OS or `html.reduce-motion` + a `motionchange` event) stops the bob and blinks; taps still
+   change faces. Working demo: [`recipes/rigged-cast/`](recipes/rigged-cast/). For small limb sways on a
+   single cutout, `rig.py parts` splits it into pivoted layers (keep swings ≤ 10°).
+
+`tools/expressions.py` is the sibling path for rigpop-forge packs (face patches on one base; used by
+`recipes/expression-cast/`). Use rig.py + rig-player.js for whole-frame swaps and poses, expressions.py when
+you need Forge interop.
 
 Send progress (art direction, first section screenshots, motion pass). An hour of silence then a finished site
 is worse than three check-ins.
@@ -146,6 +187,12 @@ pinned sections shorter on mobile, menu works.
   transparent WebP under 40 KB, and give every image `width`/`height`/`alt`. SVG stays legitimate for icons,
   logos, charts and stroke-drawn paths — just not for characters or art. See `assets/cast/README.md` and
   `assets/mascot/README.md` for the exact prompt skeleton.
+- **Optional house rule: No SVG.** When the owner says "no SVG" (or `PLAN.md` / the brief carries
+  `house-rule: no-svg`), it is a hard filter: no `<svg>`, no `.svg` files or data URIs, no SVG filters or
+  masks, favicon included. Icons become WebP or text glyphs, textures and tape become CSS gradients and
+  `clip-path`, line draws become CSS borders or canvas. Check before handing over:
+  `grep -rilE "<svg|\.svg|image/svg" <site>/` must print nothing. `recipes/rigged-cast/` and register
+  E · Scrapbook are built this way.
 - **Sound is opt-in.** Any audio (UI sound kit, background music) ships **muted by default** with a visible
   toggle; one sound at a time; peaks under 0.2. Never autoplay.
 - **Never deploy, publish, push to a public repo, or post anything in the owner's name without asking first.**
@@ -166,13 +213,18 @@ recipes/INDEX.md    every recipe: when to use, weight, dependencies
 recipes/<name>/     index.html (live demo) + README.md (when/how) + prompt.md (copy-ready prompt)
 templates/          starter pages that combine recipes (landing, portfolio, event, product-launch, gallery)
 recipes/character-scene/  the storybook register: a cast takes the stage, typewriter headline, poke on hover
+recipes/rigged-cast/ frame-set rigs that breathe, blink, react on tap and sing a chorus (rig-player.js)
 tools/qa.py         screenshot + QA gate runner; --record writes a scroll MP4/WebM
 tools/brief.py      one-line brief -> register, template, recipes, one big moment (PLAN.md)
 tools/design_lint.py accent budget, pinned sections, layout animation, duration gates
 tools/taste_lint.py generic-page detector: type, tokens, motion, uniform grids, placeholder copy
 tools/frames.py     video (ffmpeg) or built-in turntable → WebP frame sequence + poster
 tools/style_ref.py  reference URL/screenshot → DESIGN.md tokens (palette, type, radii)
-tools/treatments.py four art directions (A/B/C/D) as DESIGN.md files
+tools/treatments.py five art directions (A/B/C/D/E) as DESIGN.md files
+tools/cast_cut.py   generated character -> transparent WebP (magenta or chroma-green key, --key auto)
+tools/rig.py        rigging: prompts (edit-prompt pack), align (frames -> WebP + manifest), parts (pivot layers)
+tools/expressions.py rigpop-forge face-patch packs (build / bundle / qa / export / import)
+assets/rig-player.js plays rig.py frame-sets: bob, blinks, reactions, chorus, talk, wave; no SVG
 tools/trailer.py     15 s site trailer: title card + scroll-through + end card (MP4 with ffmpeg)
 tools/sfx.py        renders the UI sound kit to WAV (the WebAudio version is assets/ui-sound.js)
 assets/ui-sound.js  procedural WebAudio sound kit, muted by default

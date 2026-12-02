@@ -20,9 +20,11 @@ register: study it, don't clone it. A new brief gets a new cast, a new palette a
 
 ## Build one like it
 
-- Register **D · Sunny** in `tools/brief.py` / `tools/treatments.py`.
+- Register **D · Sunny** in `tools/brief.py` / `tools/treatments.py` (registers run A · Midnight, B · Paper,
+  C · Pop, D · Sunny, E · Scrapbook; a moodboard or journal brief wants E, not D).
 - Cast and cutouts: `recipes/character-scene/` and `tools/cast_cut.py`.
 - Acting faces: generate the neutral pose first, then make each expression by *editing that same image*, so
-  the body stays pixel-identical and only the face changes.
+  the body stays pixel-identical and only the face changes. `tools/rig.py prompts` writes those edit prompts,
+  `tools/rig.py align` registers the results, and `assets/rig-player.js` plays them (see `recipes/rigged-cast/`).
 
 Reference made by Swapnil Agrawal (BDS intern) with her agent.

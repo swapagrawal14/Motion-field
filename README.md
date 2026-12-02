@@ -19,6 +19,38 @@ magnetic buttons. Every move is plain vanilla HTML/CSS/JS with a reduced-motion 
 
 ## What's new in this update
 
+**Latest: rigged casts and a fifth register**
+
+- **[Rigged cast: The Puddle Choir](recipes/rigged-cast/)** — five storybook critters (frog, cat, bird,
+  hamster, snail) that breathe, blink, gasp on tap and sing a staggered chorus, with an in-page motion
+  switch. Every character is a frame-set rig: one neutral drawing plus edits of that same drawing.
+- **`tools/rig.py`** — `prompts` writes the edit-prompt pack and a chroma-green reference for the image model,
+  `align` keys and registers every generated frame onto the neutral (WebP frames + `manifest.json` + an
+  onion-skin `check.png`), `parts` splits a cutout into pivoted layers for small sways.
+- **`assets/rig-player.js`** — a tiny vanilla player for those rigs: idle bob, random blinks, tap / Enter /
+  hover reactions, `RigPlayer.chorus()`, timelines, talk and wave; one shared loop that sleeps offscreen;
+  reduced motion keeps faces changing but stops the motion. No SVG anywhere. Five ready rigs live in
+  `assets/rigs/`.
+- **`tools/cast_cut.py`** — keys chroma green as well as magenta (with despill), `--key auto` reads the
+  background off the border, and the keying is reusable by `rig.py` and `expressions.py`.
+- **Register E · Scrapbook** — cream paper, taped polaroids, Playfair italic + a Caveat hand, washi tape and
+  an envelope signup, all CSS. `tools/treatments.py` writes it and `tools/brief.py` routes scrapbook,
+  Pinterest, moodboard, aesthetic, journal, collage and polaroid briefs to it.
+- **AGENTS.md** — the Chromium system-library step for bare Linux boxes, the rig flow (neutral on green →
+  edit each expression → `rig.py align` → `rig-player.js`) and an optional **No SVG** house rule.
+
+**Credits.** The rig technique (edit one neutral, never redraw; register every frame back onto it) comes from
+Swapnil Agrawal's Rigpop family: [rigpop](https://github.com/swapagrawal14/rigpop),
+[rigpop-talk](https://github.com/swapagrawal14/rigpop-talk),
+[rigpop-forge](https://github.com/swapagrawal14/rigpop-forge),
+[rigpop-motion](https://github.com/swapagrawal14/rigpop-motion),
+[rigpop-agents](https://github.com/swapagrawal14/rigpop-agents) and
+[rigpop-ink](https://github.com/swapagrawal14/rigpop-ink). The beat-directed promo and trailer work follows
+her [video-director-skill](https://github.com/swapagrawal14/video-director-skill).
+
+**Earlier in this update**
+
+
 <p align="center"><a href="docs/showcase/chai-chalo.mp4"><img src="docs/showcase/chai-chalo.gif" alt="Chai Chalo: a storybook chai stall whose cast blinks, sings to the kettle whistle and gasps when you hover the order button" width="560"></a><br><sub>Chai Chalo, the new flagship recipe. Click for the full trailer with sound.</sub></p>
 
 - **Chai Chalo, the flagship [expression cast](recipes/expression-cast/)** — a desi chai stall whose cutout cast (Kettle Kaka, kulhad, samosa, jalebi, biscuit, Chotu Bhaiya) blinks, sings and gasps by swapping aligned face patches. New `tools/expressions.py` builds rigpop-forge packs, fonts are self-hosted in `assets/fonts/`, and `promo.py` directs a trailer instead of a plain scroll.
@@ -66,6 +98,7 @@ Working locally instead? Clone it and point the agent at the folder:
 git clone https://github.com/swapagrawal14/Motion-field.git
 cd Motion-field
 pip install playwright && playwright install chromium   # for tools/qa.py
+python3 -m playwright install --with-deps chromium      # bare Linux box: also installs Chromium's system libs
 python3 -m http.server 8080                             # preview anything in the repo
 ```
 
@@ -87,9 +120,13 @@ tools/design_lint.py  accent budget, pinned sections, layout animation and durat
 tools/frames.py       video (ffmpeg) or built-in turntable → WebP frame sequence + poster + manifest
 tools/style_ref.py    reference URL/screenshot → DESIGN.md tokens (palette, type, radii, image prompt)
 tools/brief.py        one-line brief -> register, starter template, recipe shortlist, the big moment
-tools/treatments.py   four art directions (A · Midnight, B · Paper, C · Pop, D · Sunny) as DESIGN.md files
+tools/treatments.py   five art directions (A · Midnight, B · Paper, C · Pop, D · Sunny, E · Scrapbook) as DESIGN.md files
 tools/taste_lint.py   generic-page detector (type, tokens, motion, uniform grids, placeholder copy)
-tools/cast_cut.py     generated character -> transparent WebP (chroma key + edge unmix + crop)
+tools/cast_cut.py     generated character -> transparent WebP (magenta / chroma-green key, --key auto, edge unmix)
+tools/rig.py          rigging: prompts (edit-prompt pack) · align (frames -> WebP + manifest) · parts (pivot layers)
+tools/expressions.py  rigpop-forge face-patch packs (build, bundle, qa, export/import)
+assets/rig-player.js  plays rig.py frame-sets: bob, blinks, tap reactions, chorus, talk, wave (no SVG)
+assets/rigs/          five ready rigs: frog, cat, bird, hamster, snail
 tools/trailer.py      15 s site trailer: title card + scroll-through + end card (MP4 with ffmpeg)
 tools/sfx.py          renders the UI sound kit to WAV; assets/ui-sound.js is the WebAudio version
 assets/ui-sound.js    procedural WebAudio pops/ticks/whooshes, muted by default
