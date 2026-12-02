@@ -57,7 +57,7 @@
       if (getComputedStyle(el).position === "static") el.style.position = "relative";
       this.bobEl = document.createElement("div");
       this.bobEl.className = "rig__bob";
-      this.bobEl.style.cssText = "position:relative;transform-origin:50% 100%;will-change:transform";
+      this.bobEl.style.cssText = "position:relative;transform-origin:50% 100%"; // no will-change: a cast of 10 would hog layers
       this.imgs = {};
       const add = (name, file, css) => {
         const i = new Image();
@@ -192,9 +192,14 @@
   mq.addEventListener ? mq.addEventListener("change", wake) : mq.addListener(wake);
   document.addEventListener("motionchange", wake);
 
-  async function mount(el, src, opts = {}) {
+  // mount() is idempotent: a second call while the manifest is still loading gets the same promise
+  function mount(el, src, opts = {}) {
     if (typeof el === "string") el = document.querySelector(el);
-    if (!el || el.__rig) return el && el.__rig;
+    if (!el) return Promise.resolve(null);
+    if (!el.__rigP) el.__rigP = mountNow(el, src, opts);
+    return el.__rigP;
+  }
+  async function mountNow(el, src, opts) {
     src = src || el.dataset.rig;
     const man = await loadManifest(src);
     let base = opts.base || el.dataset.rigBase;

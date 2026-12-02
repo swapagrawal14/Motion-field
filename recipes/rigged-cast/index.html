@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Puddle Choir · rigged cast · Motion Field recipe</title>
+<meta name="description" content="The Puddle Choir: five rigged storybook critters that breathe, blink, gasp when you tap them and sing together on cue. A Motion Field recipe built on rig.py and rig-player.js.">
+<meta name="theme-color" content="#cfe7d6">
+<link rel="icon" href="../../assets/rigs/frog/frog-neutral.webp">
+<link rel="preload" href="../../assets/fonts/titan-one-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/baloo2-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(() => {
+  const root = document.documentElement, mq = matchMedia("(prefers-reduced-motion: reduce)");
+  const apply = () => root.classList.toggle("reduce-motion", mq.matches || root.dataset.motion === "off");
+  mq.addEventListener ? mq.addEventListener("change", apply) : mq.addListener(apply);
+  window.__applyMotion = apply; apply(); root.classList.add("js");
+})();</script>
+<style>
+@font-face { font-family: "Titan One"; src: url("../../assets/fonts/titan-one-latin.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Baloo 2"; src: url("../../assets/fonts/baloo2-var-latin.woff2") format("woff2");
+  font-weight: 400 800; font-style: normal; font-display: swap; }
+
+:root {
+  --ink: #23302a; --ink-soft: #4d5d54;
+  --pond: #cfe7d6; --pond-deep: #a9d2bb; --paper: #fffbf2; --lily: #f6d9e2; --sun: #ffe9a8;
+  --accent: #e0573f; --accent-ink: #fffbf2;
+  --display: "Titan One", "Baloo 2", ui-rounded, system-ui, sans-serif;
+  --text: "Baloo 2", ui-rounded, system-ui, sans-serif;
+  --line: 3px; --r-card: 26px; --r-pill: 999px;
+  --pop: 6px 6px 0 var(--ink); --pop-sm: 3px 3px 0 var(--ink);
+  --spring: cubic-bezier(.34, 1.56, .64, 1); --out: cubic-bezier(.16, 1, .3, 1);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--pond); color: var(--ink); font: 500 18px/1.55 var(--text); overflow-x: hidden; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 5px; border-radius: 14px; }
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+
+/* ---------- type + buttons ---------- */
+.display { font-family: var(--display); font-weight: 400; line-height: .98; letter-spacing: .01em; }
+.kick { display: inline-block; padding: 5px 14px 3px; border-radius: var(--r-pill); background: var(--paper);
+  border: var(--line) solid var(--ink); box-shadow: var(--pop-sm); font: 700 14px/1.3 var(--text); letter-spacing: .04em; text-transform: uppercase; }
+.btn { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 24px 8px; border-radius: var(--r-pill);
+  border: var(--line) solid var(--ink); font: 400 19px/1 var(--display); letter-spacing: .02em; cursor: pointer; text-decoration: none;
+  box-shadow: 0 6px 0 var(--ink); transition: transform .25s var(--spring), box-shadow .25s var(--spring); }
+.btn:hover, .btn:focus-visible { transform: translateY(-3px) rotate(-1.5deg); box-shadow: 0 9px 0 var(--ink); }
+.btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+.btn-hot { background: var(--accent); color: var(--accent-ink); }
+.btn-soft { background: var(--paper); color: var(--ink); }
+
+.motion-toggle { position: fixed; z-index: 50; top: 14px; right: 14px; min-height: 44px; padding: 8px 16px 6px; border-radius: var(--r-pill);
+  border: var(--line) solid var(--ink); background: var(--paper); box-shadow: var(--pop-sm); font: 700 14px/1 var(--text); cursor: pointer; color: var(--ink); }
+.motion-toggle[aria-pressed="true"] { background: var(--sun); }
+
+/* ---------- hero: the stage ---------- */
+.hero { position: relative; min-height: 100svh; display: grid; grid-template-rows: auto 1fr; padding-top: 64px; overflow: hidden;
+  background: radial-gradient(120% 70% at 50% 108%, var(--pond-deep) 0 38%, transparent 39%), linear-gradient(var(--sun), var(--pond) 62%); }
+.hero-copy { text-align: center; display: grid; justify-items: center; gap: 16px; padding-inline: 20px; }
+.hero h1 { font-size: clamp(48px, 9.6vw, 116px); color: var(--paper); -webkit-text-stroke: .12em var(--ink); paint-order: stroke fill;
+  text-shadow: .03em .09em 0 var(--ink); }
+.hero p.lede { max-width: 34ch; font-size: clamp(18px, 2.2vw, 22px); color: var(--ink-soft); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 4px; }
+.stage { position: relative; align-self: end; height: clamp(240px, 38vw, 420px); width: min(1100px, 100%); margin: 0 auto; }
+.stage .rig { position: absolute; bottom: 8%; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.stage .rig img { filter: drop-shadow(0 6px 0 rgba(35, 48, 42, .14)); }
+.c-snail   { left: 3%;  width: 21%; bottom: 6% !important; }
+.c-cat     { left: 23%; width: 15%; }
+.c-frog    { left: 42%; width: 17%; bottom: 10% !important; }
+.c-hamster { left: 62%; width: 14%; }
+.c-bird    { left: 79%; width: 17%; }
+/* entrance: the cast hops on one by one */
+.js .stage .rig { opacity: 0; transform: translateY(40px) scale(.9); transition: opacity .5s var(--out), transform .7s var(--spring); }
+.js .stage.is-in .rig { opacity: 1; transform: none; }
+.stage.is-in .rig:nth-child(2) { transition-delay: .09s; } .stage.is-in .rig:nth-child(3) { transition-delay: .18s; }
+.stage.is-in .rig:nth-child(4) { transition-delay: .27s; } .stage.is-in .rig:nth-child(5) { transition-delay: .36s; }
+
+/* music notes are text glyphs, not SVG */
+.notes { position: absolute; inset: 0; pointer-events: none; }
+.note { position: absolute; bottom: 60%; font: 400 34px/1 var(--display); color: var(--ink); opacity: 0; }
+.notes.on .note { animation: float 1.6s var(--out) both; }
+.notes.on .note:nth-child(2) { animation-delay: .2s; } .notes.on .note:nth-child(3) { animation-delay: .4s; }
+.notes.on .note:nth-child(4) { animation-delay: .6s; } .notes.on .note:nth-child(5) { animation-delay: .8s; }
+@keyframes float { 0% { opacity: 0; transform: translateY(20px) rotate(-8deg); } 25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-110px) rotate(10deg); } }
+.lyric { position: absolute; left: 50%; top: 2%; transform: translateX(-50%); padding: 8px 18px 6px; border-radius: var(--r-pill);
+  background: var(--paper); border: var(--line) solid var(--ink); box-shadow: var(--pop-sm); font: 400 18px/1.2 var(--display);
+  white-space: nowrap; opacity: 0; transition: opacity .25s; }
+.lyric.on { opacity: 1; }
+
+/* ---------- sections ---------- */
+section.sec { padding: clamp(72px, 10vw, 128px) 0; }
+.sec-head { display: grid; gap: 14px; max-width: 640px; margin-bottom: 40px; }
+.sec h2 { font-size: clamp(38px, 6vw, 68px); }
+.sec-head p { color: var(--ink-soft); }
+
+.choir { background: var(--paper); border-block: var(--line) solid var(--ink); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 22px; list-style: none; padding: 0; margin: 0; }
+.card { position: relative; display: grid; justify-items: center; gap: 10px; padding: 26px 18px 22px; border-radius: var(--r-card);
+  border: var(--line) solid var(--ink); box-shadow: var(--pop); text-align: center; transition: transform .35s var(--spring); }
+.card:nth-child(odd) { transform: rotate(-1.2deg); } .card:nth-child(even) { transform: rotate(1deg); }
+.card:hover { transform: rotate(0) translateY(-4px); }
+.card:nth-child(1) { background: var(--lily); } .card:nth-child(2) { background: var(--sun); } .card:nth-child(3) { background: var(--pond); }
+.card:nth-child(4) { background: #f3e3c8; } .card:nth-child(5) { background: #e3dcf3; }
+.card .rig { width: 118px; cursor: pointer; }
+.card .rig.wide { width: 150px; margin-top: 30px; }
+.card h3 { font: 400 26px/1 var(--display); }
+.card p { font-size: 16px; color: var(--ink-soft); }
+.card .part { font: 700 13px/1 var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; counter-reset: s; list-style: none; padding: 0; margin: 0; }
+.steps li { counter-increment: s; padding: 24px; border-radius: var(--r-card); background: var(--paper); border: var(--line) solid var(--ink); box-shadow: var(--pop-sm); }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 12px; border-radius: 50%;
+  background: var(--ink); color: var(--paper); font: 400 22px/1 var(--display); }
+.steps h3 { font: 400 22px/1.1 var(--display); margin-bottom: 8px; }
+.steps code { font: 600 14px/1.4 ui-monospace, Menlo, monospace; background: var(--pond); padding: 1px 6px; border-radius: 6px; }
+
+.encore { text-align: center; background: var(--ink); color: var(--paper); }
+.encore h2 { color: var(--sun); }
+.encore p { max-width: 40ch; margin: 16px auto 30px; color: #cfd9d3; }
+.encore .rig { width: 150px; margin: 0 auto 28px; cursor: pointer; }
+footer { padding: 28px 0 40px; background: var(--ink); color: #b9c6bf; font-size: 15px; text-align: center; border-top: 1px solid #3c4b43; }
+
+/* reduced motion: no entrance, no notes, no hover lifts; faces still change on tap */
+.reduce-motion .stage .rig { opacity: 1 !important; transform: none !important; transition: none !important; }
+.reduce-motion .notes { display: none; }
+.reduce-motion .card, .reduce-motion .btn { transition: none; }
+@media (max-width: 640px) {
+  .motion-toggle { top: auto; bottom: 14px; right: 14px; }
+  .stage { height: 62vw; }
+  .c-snail { width: 26%; left: 0; } .c-cat { left: 22%; width: 17%; } .c-frog { left: 39%; width: 21%; }
+  .c-hamster { left: 61%; width: 16%; } .c-bird { left: 79%; width: 20%; }
+}
+</style>
+</head>
+<body>
+<button class="motion-toggle" type="button" aria-pressed="false" id="motion">Motion: on</button>
+
+<main>
+  <header class="hero" aria-labelledby="title">
+    <div class="hero-copy">
+      <span class="kick">Rigged cast · rig-player.js</span>
+      <h1 id="title" class="display">The Puddle Choir</h1>
+      <p class="lede">Five pond critters who breathe, blink, gasp when you tap them and sing on cue. Same drawing every frame: only the face changes.</p>
+      <div class="hero-actions">
+        <button class="btn btn-hot" type="button" id="sing">Sing together</button>
+        <a class="btn btn-soft" href="#choir">Meet the choir</a>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="rig c-snail"   data-rig="../../assets/rigs/snail/manifest.json"   data-rig-group="choir" data-rig-bob="3" role="img" aria-label="Pip the snail. Tap to surprise." tabindex="0"></div>
+      <div class="rig c-cat"     data-rig="../../assets/rigs/cat/manifest.json"     data-rig-group="choir" role="img" aria-label="Mochi the cat. Tap to surprise." tabindex="0"></div>
+      <div class="rig c-frog"    data-rig="../../assets/rigs/frog/manifest.json"    data-rig-group="choir" data-rig-bob="8" role="img" aria-label="Ribbit the frog. Tap to surprise." tabindex="0"></div>
+      <div class="rig c-hamster" data-rig="../../assets/rigs/hamster/manifest.json" data-rig-group="choir" role="img" aria-label="Dumpling the hamster. Tap to surprise." tabindex="0"></div>
+      <div class="rig c-bird"    data-rig="../../assets/rigs/bird/manifest.json"    data-rig-group="choir" data-rig-tempo="2.8" role="img" aria-label="Plum the bird. Tap to surprise." tabindex="0"></div>
+      <div class="notes" aria-hidden="true"><span class="note" style="left:14%">♪</span><span class="note" style="left:31%">♫</span><span class="note" style="left:50%">♪</span><span class="note" style="left:69%">♬</span><span class="note" style="left:87%">♪</span></div>
+      <p class="lyric" id="lyric" aria-live="polite"></p>
+    </div>
+  </header>
+
+  <section class="sec choir" id="choir" aria-labelledby="choir-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kick">The voices</span>
+        <h2 id="choir-h" class="display">Meet the choir</h2>
+        <p>Tap, hover or press Enter on anyone. Each critter is one neutral drawing plus three edits of that same drawing, aligned so the swap never jitters.</p>
+      </div>
+      <ul class="cards">
+        <li class="card"><div class="rig wide" data-rig="../../assets/rigs/snail/manifest.json" data-rig-bob="3" role="img" aria-label="Pip the snail" tabindex="0"></div>
+          <span class="part">Bass</span><h3>Pip</h3><p>Slow, low, and always half a beat late.</p></li>
+        <li class="card"><div class="rig" data-rig="../../assets/rigs/cat/manifest.json" role="img" aria-label="Mochi the cat" tabindex="0"></div>
+          <span class="part">Alto</span><h3>Mochi</h3><p>Only sings when nobody asks. Startles easily.</p></li>
+        <li class="card"><div class="rig" data-rig="../../assets/rigs/frog/manifest.json" data-rig-bob="8" role="img" aria-label="Ribbit the frog" tabindex="0"></div>
+          <span class="part">Conductor</span><h3>Ribbit</h3><p>Waves everyone in. Has a wave frame, so he says hello first.</p></li>
+        <li class="card"><div class="rig" data-rig="../../assets/rigs/hamster/manifest.json" role="img" aria-label="Dumpling the hamster" tabindex="0"></div>
+          <span class="part">Tenor</span><h3>Dumpling</h3><p>Cheeks full of seeds, voice full of feeling.</p></li>
+        <li class="card"><div class="rig" data-rig="../../assets/rigs/bird/manifest.json" data-rig-tempo="2.8" role="img" aria-label="Plum the bird" tabindex="0"></div>
+          <span class="part">Soprano</span><h3>Plum</h3><p>Quick bob, high notes, zero chill.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kick">How it is rigged</span>
+        <h2 id="how-h" class="display">One drawing, many faces</h2>
+      </div>
+      <ol class="steps">
+        <li><h3>Draw one neutral</h3><p>Generate the character once on chroma green. <code>rig.py prompts</code> writes the edit prompts.</p></li>
+        <li><h3>Edit, never redraw</h3><p>Blink, sing, surprised: each is an edit of the neutral, so the body stays identical.</p></li>
+        <li><h3>Align and play</h3><p><code>rig.py align</code> registers every edit onto the neutral; <code>rig-player.js</code> swaps the frames.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec encore" aria-labelledby="enc-h">
+    <div class="wrap">
+      <div class="rig" id="encore-frog" data-rig="../../assets/rigs/frog/manifest.json" data-rig-bob="8" role="img" aria-label="Ribbit the frog, waving" tabindex="0"></div>
+      <h2 id="enc-h" class="display">Encore?</h2>
+      <p>Ribbit counts them in. The whole pond sings, staggered by a beat each.</p>
+      <button class="btn btn-hot" type="button" id="encore">Count them in</button>
+    </div>
+  </section>
+</main>
+<footer>Motion Field recipe · rigged cast. Rig technique after Rigpop by Swapnil Agrawal. Raster frames only, no SVG.</footer>
+
+<script src="../../assets/rig-player.js" defer></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const root = document.documentElement, stage = document.getElementById("stage");
+  const notes = stage.querySelector(".notes"), lyric = document.getElementById("lyric");
+  const lines = ["la la puddle!", "ribbit-di-doo ♪", "splish, splash, sing!", "one more time!"];
+  let li = 0;
+
+  // entrance once the cast is in view
+  new IntersectionObserver(([e], io) => { if (e.isIntersecting) { stage.classList.add("is-in"); io.disconnect(); } }).observe(stage);
+
+  const sing = (stagger) => {
+    RigPlayer.chorus({ frame: "sing", ms: 2400, group: "choir", stagger });
+    lyric.textContent = lines[li++ % lines.length];
+    lyric.classList.add("on");
+    notes.classList.remove("on"); void notes.offsetWidth; notes.classList.add("on");
+    clearTimeout(sing.t); sing.t = setTimeout(() => lyric.classList.remove("on"), 2600);
+  };
+  document.getElementById("sing").addEventListener("click", () => sing(0));
+  document.getElementById("encore").addEventListener("click", async () => {
+    const frog = await RigPlayer.mount("#encore-frog");
+    frog.wave(900);
+    setTimeout(() => sing(140), 950);
+    stage.scrollIntoView({ behavior: root.classList.contains("reduce-motion") ? "auto" : "smooth", block: "end" });
+  });
+
+  // the conductor says hello once the stage is in
+  RigPlayer.mount(stage.querySelector(".c-frog")).then((p) => p && p.play([{ at: 1100, action: "wave", for: 1200 }]));
+
+  // in-page motion switch (on top of the OS setting)
+  const btn = document.getElementById("motion");
+  btn.addEventListener("click", () => {
+    const off = root.dataset.motion !== "off";
+    root.dataset.motion = off ? "off" : "on";
+    btn.setAttribute("aria-pressed", String(off));
+    btn.textContent = off ? "Motion: off" : "Motion: on";
+    window.__applyMotion();
+    document.dispatchEvent(new Event("motionchange"));
+  });
+});
+</script>
+</body>
+</html>

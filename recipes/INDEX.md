@@ -55,6 +55,7 @@ Weight: **tiny** < 3 KB JS, **small** < 10 KB, **heavy** = pulls a library. Vani
 |---|---|---|---|---|---|
 | [**Acting mascot**](acting-mascot/) · [demo](acting-mascot/index.html) · [prompt](acting-mascot/prompt.md) | Guide / explainer | scroll + buttons | a painted-cutout mascot changes pose per section: idle, read, surprised, wave | small | none |
 | [**Expression cast (Chai Chalo)**](expression-cast/) · [demo](expression-cast/index.html) · [prompt](expression-cast/prompt.md) | Hero / brand mascots / storybook sites | time + scroll + hover + click | a cast of cutout characters blinks, sings and gasps by swapping aligned face patches (rigpop-forge packs); kettle-whistle chorus, CTA gasp, pour; directed trailer via promo.py | small (~560 KB art + fonts) | none |
+| [**Rigged cast (The Puddle Choir)**](rigged-cast/) · [demo](rigged-cast/index.html) · [prompt](rigged-cast/prompt.md) | Hero / kids / mascots / onboarding | time + hover + click + button | five frame-set rigs (`tools/rig.py` + `assets/rig-player.js`) breathe, blink, gasp on tap and sing a staggered chorus; in-page motion switch | small (~320 KB art + fonts) | none |
 
 ## Pairing guide
 
