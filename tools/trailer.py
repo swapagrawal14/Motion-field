@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Record a short site trailer — a title card, a scroll-through, an end card — for any aspect ratio.
+"""Record a short site trailer — a cold open, a scroll-through, an end card — for any aspect ratio.
 
     python3 tools/trailer.py http://localhost:8080/ --out trailer.webm
-    python3 tools/trailer.py templates/portfolio/ --out trailer.mp4 --title "ACME" --subtitle "Design that moves"
+    python3 tools/trailer.py templates/portfolio/ --out trailer.mp4 --intro kinetic --title "I build sites that move."
     python3 tools/trailer.py templates/event/ --out reel.mp4 --aspect 9:16 --sfx --end-cta "RSVP at fieldday.club"
     python3 tools/trailer.py site/ --out promo.mp4 --aspect 1:1 --bg "#F3EBDD" --fg "#2B211A" \\
         --font "Playfair Display" --accent "#D98E2B" --audio music.mp3 --sfx
 
 Aspect presets (--aspect):  16:9 → 1280x720 (default)  ·  9:16 → 1080x1920 Reels/Shorts/TikTok (mobile layout)
                             ·  1:1 → 1080x1080.  --width/--height still override the output size.
-Brand cards: --bg / --fg / --accent take a hex colour or "page" (read the page's own --bg / --ink / --accent
-tokens); --font takes a family name (Google Fonts are fetched when reachable). Defaults keep the old look
-(dark navy #070d1a card, the page's --accent).
+Opening (--intro): cold (default) reloads the page on camera so its own hero entrance plays from frame 0 (no
+title card; --sfx lands a slam on frame 0) · kinetic: the hero at once, the headline (h1 text or --title)
+slams in word by word over it in the page's display type, gone by 1.2 s · card: the classic title card ·
+none: the page as is. A raw <title> ("A · b · c") is never shown.
+Look: cards wear the page's own type by default: the h1's font, weight, tracking, case and colour (stroke and
+shadow too), the page's --bg and --accent. --bg / --fg / --accent take a hex colour or "page"; --font takes a
+family name (a face the page ships is used as is, else Google Fonts). The end card wipes in, its words pop,
+an accent bar draws and the headline keeps drifting: brief, never a dead slab.
 Sound: --sfx scores the video with tools/sfx.py (a quiet pad, a whoosh on every scroll beat, a chime on the
 end card); --audio <file> muxes your own track (mixed under the sfx when both are given). Needs ffmpeg.
 
@@ -45,19 +50,54 @@ ASPECTS = {
 }
 
 CARD_CSS = """
-#mf-trailer-card { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-content: center; gap: 14px;
-  text-align: center; background: var(--mf-bg); color: var(--mf-fg); font: 600 clamp(34px, 8vw, 110px)/1.02 var(--mf-font);
-  letter-spacing: -.04em; transition: opacity .5s ease; padding: 7vw; }
-#mf-trailer-card small { font: 500 clamp(11px, 1.6vw, 16px)/1.45 ui-monospace, monospace; letter-spacing: .18em;
-  text-transform: uppercase; opacity: .65; }
-#mf-trailer-card .mf-cta { justify-self: center; margin-top: 10px; padding: .7em 1.3em; border-radius: 999px;
-  background: var(--mf-accent); color: var(--mf-cta-ink, var(--mf-bg)); font: 700 clamp(14px, 2.2vw, 24px)/1.1 var(--mf-font);
-  letter-spacing: -.01em; transform: scale(.6); opacity: 0; transition: transform .6s cubic-bezier(.34,1.56,.64,1), opacity .3s; }
-#mf-trailer-card.is-in .mf-cta { transform: none; opacity: 1; }
+#mf-trailer-card { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-content: center; justify-items: center;
+  gap: 16px; text-align: center; background: var(--mf-paint, var(--mf-bg)); color: var(--mf-fg); padding: 8vw; overflow: hidden;
+  clip-path: inset(100% 0 0 0); transition: clip-path .55s cubic-bezier(.76,0,.24,1), opacity .45s ease; }
+#mf-trailer-card.is-in, #mf-trailer-card.is-instant { clip-path: inset(0 0 0 0); }
+#mf-trailer-card.is-instant { transition: opacity .45s ease; }
+#mf-trailer-card .mf-h { position: relative; font: var(--mf-weight, 700) clamp(38px, 9vw, 120px)/.98 var(--mf-font);
+  letter-spacing: var(--mf-track, -.02em); text-transform: var(--mf-case, none); -webkit-text-stroke: var(--mf-stroke, 0 transparent);
+  paint-order: stroke fill; text-shadow: var(--mf-shadow, none); text-wrap: balance; max-width: 15ch; }
+#mf-trailer-card .mf-h .w { display: inline-block; opacity: 0; transform: translateY(.55em) scale(.86) rotate(-3deg);
+  transition: transform .62s cubic-bezier(.34,1.56,.64,1) calc(.16s + var(--i) * 70ms), opacity .25s ease calc(.16s + var(--i) * 70ms); }
+#mf-trailer-card.is-in .mf-h .w, #mf-trailer-card.is-instant .mf-h .w { opacity: 1; transform: none; }
+#mf-trailer-card.is-in .mf-h, #mf-trailer-card.is-instant .mf-h { animation: mf-drift 4s cubic-bezier(.16,1,.3,1) .5s both; }
+@keyframes mf-drift { from { transform: scale(1); } to { transform: scale(1.045); } }
+#mf-trailer-card .mf-bar { width: 0; height: max(5px, .55vw); border-radius: 9px; background: var(--mf-accent);
+  transition: width .7s cubic-bezier(.16,1,.3,1) calc(.3s + var(--n, 1) * 70ms); }
+#mf-trailer-card.is-in .mf-bar, #mf-trailer-card.is-instant .mf-bar { width: min(32vw, 180px); }
+#mf-trailer-card small { font: 500 clamp(13px, 1.9vw, 21px)/1.4 var(--mf-body, var(--mf-font)); max-width: 34ch; opacity: 0; color: var(--mf-ink, inherit);
+  transform: translateY(10px); transition: opacity .5s ease calc(.4s + var(--n, 1) * 70ms), transform .6s cubic-bezier(.16,1,.3,1) calc(.4s + var(--n, 1) * 70ms); }
+#mf-trailer-card.is-in small, #mf-trailer-card.is-instant small { opacity: .78; transform: none; }
+#mf-trailer-card .mf-cta { margin-top: 8px; padding: .7em 1.3em; border-radius: 999px;
+  background: var(--mf-accent); color: var(--mf-cta-ink, var(--mf-bg)); font: 700 clamp(15px, 2.3vw, 26px)/1.1 var(--mf-body, var(--mf-font));
+  letter-spacing: -.01em; transform: scale(.6); opacity: 0;
+  transition: transform .6s cubic-bezier(.34,1.56,.64,1) calc(.55s + var(--n, 1) * 70ms), opacity .3s calc(.55s + var(--n, 1) * 70ms); }
+#mf-trailer-card.is-in .mf-cta, #mf-trailer-card.is-instant .mf-cta { transform: none; opacity: 1; }
 #mf-trailer-card.is-out { opacity: 0; pointer-events: none; }
+@media (max-aspect-ratio: 3/4) { #mf-trailer-card .mf-h { font-size: clamp(38px, 14vw, 120px); max-width: 11ch; }
+  #mf-trailer-card small { font-size: clamp(13px, 4vw, 21px); } }
+
+#mf-kinetic { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-content: center; justify-items: center; gap: 18px;
+  padding: 7vw; text-align: center; pointer-events: none;
+  background: color-mix(in srgb, var(--mf-bg) 74%, transparent); animation: mf-k-scrim 1.15s linear both; }
+@keyframes mf-k-scrim { 0%, 64% { opacity: 1; } 100% { opacity: 0; } }
+#mf-kinetic .mf-h { font: var(--mf-weight, 700) clamp(46px, 11vw, 170px)/.94 var(--mf-font); color: var(--mf-fg);
+  letter-spacing: var(--mf-track, -.02em); text-transform: var(--mf-case, none); -webkit-text-stroke: var(--mf-stroke, 0 transparent);
+  paint-order: stroke fill; text-shadow: var(--mf-shadow, none); max-width: 12ch; text-wrap: balance; }
+#mf-kinetic .w { display: inline-block; animation: mf-k-in .42s cubic-bezier(.2,1.5,.4,1) calc(var(--i) * 85ms) both,
+  mf-k-out .3s cubic-bezier(.6,0,.8,.3) calc(.74s + var(--i) * 35ms) forwards; }
+@keyframes mf-k-in { from { opacity: .45; transform: scale(2.3) rotate(-5deg); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes mf-k-out { to { opacity: 0; transform: translateY(-70%) scale(.92); } }
+#mf-kinetic .mf-bar { height: max(6px, .6vw); width: min(34vw, 200px); border-radius: 9px; background: var(--mf-accent);
+  transform-origin: left; animation: mf-k-bar .5s cubic-bezier(.16,1,.3,1) .2s both, mf-k-out .3s ease .82s forwards; }
+@keyframes mf-k-bar { from { transform: scaleX(0); } }
+@media (max-aspect-ratio: 3/4) { #mf-kinetic .mf-h { font-size: clamp(46px, 17vw, 170px); max-width: 9ch; } }
 """
 
 COVER_JS = """(() => {
+  // a cold open reloads the page to play its own entrance on camera: no cover that time
+  try { if (sessionStorage.getItem('mf-nocover')) { sessionStorage.removeItem('mf-nocover'); return; } } catch (e) {}
   const mk = () => {
     if (document.getElementById('mf-trailer-card')) return;
     const c = document.createElement('div'); c.id = 'mf-trailer-card';
@@ -75,6 +115,57 @@ READ_TOKEN = """([names, fallbackProp]) => {
 }"""
 
 
+# The page's own display type: the first visible h1 (font, weight, tracking, case, colour, stroke, shadow,
+# with px lengths turned into em so they scale with the card), plus the body font.
+READ_TYPE = """() => {
+  const vis = e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e);
+    return r.width > 4 && r.height > 4 && c.visibility !== 'hidden' && c.display !== 'none'; };
+  const h = [...document.querySelectorAll('h1')].find(vis) || document.querySelector('h1, .display, h2');
+  const b = getComputedStyle(document.body);
+  // the paint behind the headline: first ancestor with a colour or a gradient (an image url is skipped)
+  let paint = '', solid = '';
+  for (let e = h || document.body; e && e.nodeType === 1; e = e.parentElement) {
+    const c = getComputedStyle(e), img = c.backgroundImage, col = c.backgroundColor;
+    const opaque = col && col !== 'transparent' && !/rgba\\([^)]*,\\s*0\\)$/.test(col);
+    if (img && img !== 'none' && !img.includes('url(')) { paint = img + (opaque ? `, ${col}` : '');
+      solid = opaque ? col : (img.match(/(rgba?\\([^)]*\\)|#[0-9a-f]{3,8})/i) || [''])[0]; break; }
+    if (opaque) { solid = paint = col; break; }
+  }
+  if (!h) return { text: '', body: b.fontFamily, paint, solid };
+  const c = getComputedStyle(h), fs = parseFloat(c.fontSize) || 16;
+  const em = v => (v || '').replace(/(-?[\\d.]+)px/g, (_, n) => (parseFloat(n) / fs).toFixed(3) + 'em');
+  const sw = parseFloat(c.webkitTextStrokeWidth) || 0;
+  const fill = c.webkitTextFillColor && c.webkitTextFillColor !== c.color ? c.webkitTextFillColor : c.color;
+  return { text: h.innerText.replace(/\\s+/g, ' ').trim(), family: c.fontFamily, weight: c.fontWeight,
+           track: c.letterSpacing === 'normal' ? '0' : em(c.letterSpacing), case: c.textTransform, color: fill,
+           clipText: (c.webkitBackgroundClip || c.backgroundClip) === 'text',
+           stroke: sw > 0 ? `${(sw / fs).toFixed(3)}em ${c.webkitTextStrokeColor}` : '', strokeColor: c.webkitTextStrokeColor,
+           strokeEm: sw / fs, shadow: c.textShadow === 'none' ? '' : em(c.textShadow), body: b.fontFamily, paint, solid };
+}"""
+
+CONTRAST_JS = """([a, b]) => {
+  const rgb = c => { const e = document.createElement('i'); e.style.color = c; document.documentElement.appendChild(e);
+    const m = getComputedStyle(e).color.match(/[\\d.]+/g).map(Number); e.remove(); return m; };
+  const A = rgb(a), B = rgb(b);
+  if ((A[3] ?? 1) < .5) return 1;
+  const lum = ([r, g, b]) => [r, g, b].map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+    .reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+  const [x, y] = [lum(A), lum(B)].sort((p, q) => q - p); return (x + .05) / (y + .05);
+}"""
+
+INTROS = ("cold", "kinetic", "card", "none")
+# seconds each intro takes before the first scroll/beat (card: + its hold); --duration budgets around these
+INTRO_S = {"cold": 1.5, "kinetic": 1.3, "card": .8, "none": .3}
+
+
+def clean_title(t: str) -> str:
+    """A <title> like "The Puddle Choir · rigged cast · Motion Field recipe" -> "The Puddle Choir"."""
+    for sep in (" · ", " — ", " | ", " – ", " - "):
+        if sep in t:
+            return t.split(sep)[0].strip()
+    return t.strip()
+
+
 def has_ffmpeg() -> bool:
     return bool(shutil.which("ffmpeg"))
 
@@ -86,6 +177,8 @@ class Director:
         self.page, self.look, self.events = page, look, []
         self.t0 = time.time()
         self.lead = 0.0
+        self.lead_strict = False  # True: the video starts on the first frame painted after `lead`
+        self.type: dict = {}
 
     # ---- time
     def now(self) -> float:
@@ -98,56 +191,156 @@ class Director:
         self.page.wait_for_timeout(int(s * 1000))
 
     # ---- look
+    def persist(self, css: str = "", link: str = ""):
+        """Add CSS (and an optional stylesheet <link>) now and on every later load, so a cold-open reload keeps it."""
+        import json
+        js = ("(() => { const go = () => { " +
+              (f"const s = document.createElement('style'); s.textContent = {json.dumps(css)}; document.head.appendChild(s); " if css else "") +
+              (f"const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = {json.dumps(link)}; document.head.appendChild(l); " if link else "") +
+              "}; if (document.head) go(); else document.addEventListener('DOMContentLoaded', go, { once: true }); })();")
+        self.page.add_init_script(js)
+        if css:
+            self.page.add_style_tag(content=css)
+
     def resolve_look(self):
+        """Cards and the kinetic title wear the page's own type: the h1's font, weight, tracking, case, colour
+        (and stroke / shadow), the page's background and accent. --bg/--fg/--accent/--font override."""
         lk, p = self.look, self.page
-        if lk.get("bg") == "page":
-            lk["bg"] = p.evaluate(READ_TOKEN, [["--bg", "--color-bg", "--background"], "backgroundColor"]) or "#070d1a"
-        if lk.get("fg") == "page":
-            lk["fg"] = p.evaluate(READ_TOKEN, [["--ink", "--fg", "--text", "--color-ink"], "color"]) or "#e8eff9"
-        if lk.get("accent") in ("", "page", None):
+        ty = self.type = p.evaluate(READ_TYPE) or {}
+        paint = ""
+        if lk.get("bg") in ("page", "", None):  # what is behind the hero headline (gradient kept), else the --bg token
+            lk["bg"] = (ty.get("solid") or p.evaluate(READ_TOKEN, [["--bg", "--color-bg", "--background"], "backgroundColor"])
+                        or "#070d1a")
+            paint = ty.get("paint") or ""
+        accent_from_page = lk.get("accent") in ("", "page", None)
+        if accent_from_page:
             lk["accent"] = p.evaluate(READ_TOKEN, [["--accent", "--brand", "--color-accent"], "_"]) or "#3fdcff"
+        ink = p.evaluate(READ_TOKEN, [["--ink", "--fg", "--text", "--color-ink"], "color"]) or "#e8eff9"
+        stroke, shadow = ty.get("stroke", ""), ty.get("shadow", "")
+        if lk.get("fg") in ("page", "", None):
+            fg = ty.get("color") or ink
+            # what the eye reads: a thick stroke (sticker type) or the fill; gradient-clipped text has no usable colour
+            seen = ty.get("strokeColor") if ty.get("strokeEm", 0) >= .04 else fg
+            if ty.get("clipText") or p.evaluate(CONTRAST_JS, [seen, lk["bg"]]) < 2.6:
+                fg, stroke, shadow = ink, "", ""
+                if p.evaluate(CONTRAST_JS, [fg, lk["bg"]]) < 2.6:
+                    fg = "#111" if p.evaluate(CONTRAST_JS, ["#111", lk["bg"]]) > 4 else "#fff"
+            lk["fg"] = fg
+        else:
+            stroke = shadow = ""  # an explicit --fg is a flat colour: don't mix it with the page's outline
         font = lk.get("font") or ""
-        stack = (f'"{font}", ' if font else "") + '-apple-system, "Segoe UI", Inter, system-ui, sans-serif'
-        # a face the page already ships (self-hosted @font-face) is used as is: no Google Fonts round trip,
-        # so cards keep the page's real type even where fonts.googleapis.com is blocked
-        on_page = bool(font) and p.evaluate("""f => [...document.fonts].some(ff => ff.family.replace(/["']/g, '') === f)""", font)
-        if font and lk.get("webfont", True) and not on_page:
-            p.evaluate("""fam => new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet';
-              l.href = `https://fonts.googleapis.com/css2?family=${fam}:wght@500;600;700&display=swap`;
-              l.onload = l.onerror = res; setTimeout(res, 3000); document.head.appendChild(l); })""", font.replace(" ", "+"))
-        p.add_style_tag(content=f":root{{--mf-bg:{lk['bg']};--mf-fg:{lk['fg']};--mf-accent:{lk['accent']};--mf-font:{stack};}}" + CARD_CSS)
-        # CTA ink: whichever of bg / fg reads better on the accent
-        p.evaluate("""() => {
-          const rgb = c => { const e = document.createElement('i'); e.style.color = c; document.body.appendChild(e);
-            const m = getComputedStyle(e).color.match(/[\\d.]+/g).map(Number); e.remove(); return m; };
-          const lum = ([r, g, b]) => [r, g, b].map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
-            .reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
-          const cr = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
-          const cs = getComputedStyle(document.documentElement), A = rgb(cs.getPropertyValue('--mf-accent'));
-          const ink = cr(A, rgb(cs.getPropertyValue('--mf-bg'))) >= cr(A, rgb(cs.getPropertyValue('--mf-fg'))) ? 'var(--mf-bg)' : 'var(--mf-fg)';
-          document.documentElement.style.setProperty('--mf-cta-ink', ink);
-        }""")
         if font:
-            p.evaluate("""f => Promise.race([Promise.all([document.fonts.load(`400 40px "${f}"`), document.fonts.load(`600 40px "${f}"`)]).catch(() => {}),
+            stack = f'"{font}", -apple-system, "Segoe UI", Inter, system-ui, sans-serif'
+            weight, track, case = "700", "-.02em", "none"
+            stroke = shadow = ""
+        else:  # the page's own display face, as the browser resolved it
+            stack = (ty.get("family") or "") + ', -apple-system, "Segoe UI", Inter, system-ui, sans-serif'
+            weight, track, case = ty.get("weight") or "700", ty.get("track") or "-.02em", ty.get("case") or "none"
+        body = (ty.get("body") or "system-ui") if not font else stack
+        # a face the page already ships (self-hosted @font-face) is used as is: no Google Fonts round trip
+        on_page = bool(font) and p.evaluate("""f => [...document.fonts].some(ff => ff.family.replace(/["']/g, '') === f)""", font)
+        link = ""
+        if font and lk.get("webfont", True) and not on_page:
+            link = f"https://fonts.googleapis.com/css2?family={font.replace(' ', '+')}:wght@500;600;700&display=swap"
+            p.evaluate("""href => new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href;
+              l.onload = l.onerror = res; setTimeout(res, 3000); document.head.appendChild(l); })""", link)
+        # body ink for the small line (the h1's fill may only read thanks to its stroke)
+        body_ink = lk["fg"] if not stroke else ink
+        if p.evaluate(CONTRAST_JS, [body_ink, lk["bg"]]) < 3:
+            body_ink = "#111" if p.evaluate(CONTRAST_JS, ["#111", lk["bg"]]) > 4 else "#fff"
+        # CTA ink: whichever of bg / body ink reads better on the accent
+        cta_ink = p.evaluate(READ_TOKEN, [["--accent-ink", "--on-accent", "--accent-contrast"], "_"]) if accent_from_page else ""
+        if not cta_ink or p.evaluate(CONTRAST_JS, [cta_ink, lk["accent"]]) < 3:
+            better_bg = p.evaluate(CONTRAST_JS, [lk["accent"], lk["bg"]]) >= p.evaluate(CONTRAST_JS, [lk["accent"], body_ink])
+            cta_ink = lk["bg"] if better_bg else body_ink
+        root = (f":root{{--mf-bg:{lk['bg']};--mf-fg:{lk['fg']};--mf-accent:{lk['accent']};--mf-font:{stack};--mf-body:{body};"
+                f"--mf-weight:{weight};--mf-track:{track};--mf-case:{case};--mf-cta-ink:{cta_ink};--mf-ink:{body_ink};--mf-paint:{paint or lk['bg']};"
+                + (f"--mf-stroke:{stroke};" if stroke else "") + (f"--mf-shadow:{shadow};" if shadow else "") + "}")
+        self.persist(root + CARD_CSS, link)
+        if font:
+            p.evaluate("""f => Promise.race([Promise.all([document.fonts.load(`400 40px "${f}"`), document.fonts.load(`700 40px "${f}"`)]).catch(() => {}),
                                           new Promise(r => setTimeout(r, 2500))])""", font)
 
+    def headline(self, explicit: str = "") -> str:
+        """--title, else the page's h1 text, else the <title> cut at its first separator. Never the raw <title>."""
+        return explicit or self.type.get("text") or clean_title(self.page.title()) or "Motion Field"
+
     # ---- cards
-    def card(self, title: str, sub: str = "", cta: str = "", edge: str = "bottom"):
-        self.page.evaluate("""({ title, sub, cta, edge }) => {
+    def card(self, title: str, sub: str = "", cta: str = "", edge: str = "bottom", instant: bool = False):
+        """A full-frame card in the page's type: wipes in (or is simply there with instant=True), words pop in
+        one by one, an accent bar draws, the sub and CTA follow, and the headline keeps drifting so it never sits dead."""
+        self.page.evaluate("""({ title, sub, cta, edge, instant }) => {
           let c = document.getElementById('mf-trailer-card');
           if (!c) { c = document.createElement('div'); c.id = 'mf-trailer-card'; document.body.appendChild(c); }
           c.removeAttribute('style'); c.className = '';
+          if (edge === 'top') c.style.clipPath = 'inset(0 0 100% 0)';
           const esc = s => s.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
-          c.innerHTML = `<div>${esc(title)}</div>` + (sub ? `<small>${esc(sub)}</small>` : '') +
+          const words = title.split(/\\s+/).filter(Boolean);
+          c.style.setProperty('--n', words.length);
+          c.innerHTML = `<div class="mf-h">${words.map((w, i) => `<span class="w" style="--i:${i}">${esc(w)}</span>`).join(' ')}</div>` +
+                        '<i class="mf-bar"></i>' + (sub ? `<small>${esc(sub)}</small>` : '') +
                         (cta ? `<span class="mf-cta">${esc(cta)}</span>` : '');
-          c.style[edge === 'top' ? 'borderTop' : 'borderBottom'] = '6px solid var(--mf-accent)';
-          requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('is-in')));
-        }""", {"title": title, "sub": sub, "cta": cta, "edge": edge})
+          if (instant) { c.style.clipPath = ''; c.getBoundingClientRect(); c.classList.add('is-instant'); return; }
+          requestAnimationFrame(() => requestAnimationFrame(() => { c.style.clipPath = ''; c.classList.add('is-in'); }));
+        }""", {"title": title, "sub": sub, "cta": cta, "edge": edge, "instant": instant})
 
     def card_out(self):
         self.page.evaluate("() => document.getElementById('mf-trailer-card')?.classList.add('is-out')")
         self.hold(.5)
         self.page.evaluate("() => document.getElementById('mf-trailer-card')?.remove()")
+
+    # ---- intros
+    def _uncover(self):
+        self.page.evaluate("""() => new Promise(r => { document.getElementById('mf-trailer-card')?.remove();
+          requestAnimationFrame(() => requestAnimationFrame(r)); })""")
+
+    def intro(self, mode: str = "cold", title: str = "", sub: str = "", hold: float | None = None) -> float:
+        """Open the video. Sets self.lead (time zero of the cut) and returns the seconds spent after it.
+        cold    reload the page with no cover and start on its first painted frame, so the hero's own
+                entrance plays live from frame 0; a slam hit lands on frame 0
+        kinetic the hero is there at once, the headline slams in word by word over it in the page's display
+                type, then clears (<= 1.2 s)
+        card    the classic full-frame title card (h1 text / --title), held, then faded
+        none    the page as it is, no reload"""
+        p, t = self.page, self.now()
+        if mode == "card":
+            self.card(title or self.headline(), sub, instant=True)
+            self.lead = max(0.0, self.now() - .05)
+            self.mark("pop", .6, offset=.05)
+            self.hold(hold if hold is not None else 1.6)
+            self.mark("whoosh", .5)
+            self.card_out()
+        elif mode == "cold":
+            p.evaluate("""() => { try { sessionStorage.setItem('mf-nocover', '1'); } catch (e) {}
+              history.scrollRestoration = 'manual'; scrollTo(0, 0); }""")
+            p.reload(wait_until="commit")
+            p.wait_for_function("() => document.body && document.readyState !== 'loading'", timeout=15000)
+            # fonts + two painted frames: nothing before this is kept, so no white or fallback-font frames
+            p.evaluate("""() => Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))])
+              .then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))""")
+            self.lead, self.lead_strict = self.now(), True
+            self.mark("slam", 1.0)
+            self.hold(hold if hold is not None else INTRO_S["cold"])
+        elif mode == "kinetic":
+            words = (title or self.headline()).split()
+            p.evaluate("""words => new Promise(r => { document.getElementById('mf-trailer-card')?.remove(); scrollTo(0, 0);
+              const esc = s => s.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+              const k = document.createElement('div'); k.id = 'mf-kinetic';
+              k.innerHTML = `<div class="mf-h">${words.map((w, i) => `<span class="w" style="--i:${i}">${esc(w)}</span>`).join(' ')}</div><i class="mf-bar"></i>`;
+              document.documentElement.appendChild(k); requestAnimationFrame(() => requestAnimationFrame(r)); })""", words)
+            self.lead, self.lead_strict = self.now(), True
+            self.mark("slam", .9)
+            for i in range(1, len(words)):
+                self.mark("pop", .5, offset=i * .085)
+            self.mark("swish", .5, offset=.74)
+            self.hold(1.15 + .05 * len(words))
+            p.evaluate("() => document.getElementById('mf-kinetic')?.remove()")
+            self.hold(.1)
+        else:  # none
+            self._uncover()
+            self.lead, self.lead_strict = self.now(), True
+            self.hold(hold if hold is not None else INTRO_S["none"])
+        return self.now() - max(self.lead, t)
 
     # ---- camera
     def scroll_y(self, y: float, s: float, sound: str | None = "whoosh"):
@@ -190,8 +383,9 @@ class Director:
             self.scroll_y(total, seconds, sound=None)
             return
         n = max(2, min(7, int(seconds / 1.5)))
-        per = seconds / n
-        for y in self.beat_targets(n):
+        targets = self.beat_targets(n)
+        per = seconds / max(1, len(targets))  # fewer sections than beats: linger longer, keep --duration
+        for y in targets:
             self.scroll_y(y, per * .55)
             self.hold(per * .45)
 
@@ -245,7 +439,7 @@ class Director:
             from sfx import render_timeline
             ev = [(t - self.lead, n, g) for t, n, g in self.events]
             track = render_timeline(ev, dur, rec.tmp / "sfx.wav")
-        return rec.encode(out, self.t0 + self.lead, dur, track, audio, out_size)
+        return rec.encode(out, self.t0 + self.lead, dur, track, audio, out_size, strict=self.lead_strict)
 
 
 class Recorder:
@@ -277,17 +471,19 @@ class Recorder:
         except Exception:  # noqa: BLE001
             pass
 
-    def encode(self, out: Path, t_start: float, dur: float, sfx_wav, music, size) -> Path:
+    def encode(self, out: Path, t_start: float, dur: float, sfx_wav, music, size, strict: bool = False) -> Path:
         frames = [(t, f) for t, f in self.frames]
         if not frames:
             raise SystemExit("no frames were captured")
-        # keep the last frame at or before t_start, then everything after it
-        first = max([i for i, (t, _) in enumerate(frames) if t <= t_start] or [0])
+        # keep the last frame at or before t_start, then everything after it; strict (a cold open) starts on the
+        # first frame painted at/after t_start instead, so a pre-paint frame can never be frame 0
+        after = [i for i, (t, _) in enumerate(frames) if t >= t_start - .005]
+        first = after[0] if strict and after else max([i for i, (t, _) in enumerate(frames) if t <= t_start] or [0])
         frames = frames[first:]
         lines = []
         t_end = t_start + dur
         for i, (t, f) in enumerate(frames):
-            t0 = max(t, t_start)
+            t0 = t_start if i == 0 else max(t, t_start)
             t1 = min(frames[i + 1][0] if i + 1 < len(frames) else t_end, t_end)
             if t1 <= t0:
                 continue
@@ -310,7 +506,7 @@ class VideoFileRecorder:
     def stop(self):
         pass
 
-    def encode(self, out: Path, t_start: float, dur: float, sfx_wav, music, size) -> Path:
+    def encode(self, out: Path, t_start: float, dur: float, sfx_wav, music, size, strict: bool = False) -> Path:
         dest = out.with_suffix(".webm")
         shutil.move(str(self.src), str(dest))
         if sfx_wav or music:
@@ -366,8 +562,8 @@ def encode(src: Path, out: Path, lead: float, dur: float, sfx_wav: Path | None, 
         fc += parts
         mix = "".join(f"[a{i}]" for i in range(len(inputs)))
         fade_st = max(0, dur - 1.2)
-        fc.append(f"{mix}amix=inputs={len(inputs)}:normalize=0,afade=t=in:d=0.15,afade=t=out:st={fade_st:.3f}:d=1.2[a]"
-                  if len(inputs) > 1 else f"{mix}afade=t=in:d=0.15,afade=t=out:st={fade_st:.3f}:d=1.2[a]")
+        fc.append(f"{mix}amix=inputs={len(inputs)}:normalize=0,afade=t=in:d=0.01,afade=t=out:st={fade_st:.3f}:d=1.2[a]"
+                  if len(inputs) > 1 else f"{mix}afade=t=in:d=0.01,afade=t=out:st={fade_st:.3f}:d=1.2[a]")
     cmd += ["-filter_complex", ";".join(fc), "-map", "[v]"]
     if inputs:
         cmd += ["-map", "[a]"]
@@ -432,19 +628,22 @@ def close_recording(browser, ctx, page, rec):
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Record a short title → scroll → end-card trailer of a page.")
+    ap = argparse.ArgumentParser(description="Record a short cold open → scroll → end-card trailer of a page.")
     ap.add_argument("target", help="URL or local file/folder (served automatically)")
     ap.add_argument("--out", default="trailer.webm", help="output video (mp4 if ffmpeg, else webm)")
-    ap.add_argument("--title", default="", help="title card text (default: page <title>)")
-    ap.add_argument("--subtitle", default="", help="title card subtitle (default: page description)")
+    ap.add_argument("--intro", choices=INTROS, default="cold",
+                    help="cold (default: the page's own entrance, live from frame 0), kinetic (headline slams in over "
+                         "the hero, <=1.2 s), card (classic title card), none (the page as is)")
+    ap.add_argument("--title", default="", help="headline for kinetic/card intros (default: the page's h1 text)")
+    ap.add_argument("--subtitle", default="", help="card intro subtitle (default: page description)")
     ap.add_argument("--duration", type=float, default=15, help="total seconds (default 15)")
     ap.add_argument("--aspect", choices=list(ASPECTS), default="16:9", help="16:9 (default), 9:16 reels, 1:1")
     ap.add_argument("--width", type=int, default=None, help="output width (overrides the aspect preset)")
     ap.add_argument("--height", type=int, default=None, help="output height (overrides the aspect preset)")
-    ap.add_argument("--bg", default="#070d1a", help='card background hex, or "page" (default #070d1a)')
-    ap.add_argument("--fg", default="#e8eff9", help='card text hex, or "page" (default #e8eff9)')
+    ap.add_argument("--bg", default="page", help='card background hex, or "page" = the page\'s --bg (default)')
+    ap.add_argument("--fg", default="page", help='card text hex, or "page" = the h1\'s colour (default)')
     ap.add_argument("--accent", default="page", help='accent hex, or "page" = the page\'s --accent (default)')
-    ap.add_argument("--font", default="", help='card font family, e.g. "Baloo 2" (Google Fonts when reachable)')
+    ap.add_argument("--font", default="", help='card font family, e.g. "Baloo 2" (default: the h1\'s own face)')
     ap.add_argument("--end-title", default="Made with Motion Field", help="end card headline")
     ap.add_argument("--end-sub", default="Recipes for agents · vanilla HTML/CSS/JS", help="end card small line")
     ap.add_argument("--end-cta", default="", help='end card button text, e.g. "Join the waitlist → paw.fm"')
@@ -462,21 +661,16 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     look = {"bg": a.bg, "fg": a.fg, "accent": a.accent, "font": a.font}
     hold_title, hold_end = 1.6, 1.8 + (0.6 if a.end_cta else 0)
-    scroll_s = max(4.0, a.duration - hold_title - .5 - hold_end)
     mode = a.scroll or ("beats" if a.sfx else "smooth")
 
     with sync_playwright() as pw:
         browser, ctx, page, d, rec, size = open_recording(pw, url, a.aspect, a.width, a.height, look, a.timeout)
-        title = a.title or page.title() or "Motion Field"
         subtitle = a.subtitle or page.evaluate("() => document.querySelector('meta[name=description]')?.content || ''")
+        if len(subtitle) > 90:
+            subtitle = subtitle[:88].rsplit(" ", 1)[0] + "…"
         d.resolve_look()
-        d.card(title, subtitle)
-        d.lead = max(0.0, d.now() - .05)
-        d.mark("pop", .6, offset=.05)
-        d.hold(hold_title)
-        d.mark("whoosh", .5)
-        d.card_out()
-        d.scroll_through(scroll_s, mode)
+        spent = d.intro(a.intro, d.headline(a.title), subtitle, hold_title)
+        d.scroll_through(max(4.0, a.duration - spent - hold_end), mode)
         d.card(a.end_title, a.end_sub, a.end_cta, edge="top")
         d.mark("chime", 1.0, offset=.15)
         d.hold(hold_end)

@@ -121,7 +121,16 @@ def swish():
     return k * np.sin(np.pi * t) ** 3 * .35
 
 
-FX = {"pop": pop, "tick": tick, "whoosh": whoosh, "plip": plip, "boing": boing,
+def slam():
+    """Cold-open hit: a sub thump under a bright pop, so frame 0 lands like a cut, not a fade-in."""
+    t, e = _env(.32, 14)
+    thump = _sine(150 * np.exp(-t * 18) + 45, t) * e * .55
+    snap = _sine(900 * np.exp(-t * 30) + 260, t) * np.exp(-t * 45) * .22
+    click = _r.standard_normal(len(t)) * np.exp(-t * 260) * .12
+    return thump + snap + click
+
+
+FX = {"pop": pop, "slam": slam, "tick": tick, "whoosh": whoosh, "plip": plip, "boing": boing,
       "dab": dab, "ring": ring, "success": success, "error": error, "chime": chime, "swish": swish}
 
 

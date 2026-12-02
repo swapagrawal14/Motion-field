@@ -105,14 +105,20 @@ Work in a new folder (e.g. `sites/<name>/`) or copy the closest starter from `te
    quiet. Wire `prefers-reduced-motion` as you go, not at the end.
 6. **QA** (§4), fix, repeat. Then show the human screenshots + a local link or a preview build, and wait.
    Record a scroll-through for review and the README with `python3 tools/qa.py <target> --record qa/scroll.mp4`.
-   For a launch promo, `python3 tools/trailer.py <target> --out trailer.mp4 --title "..."` records a 15 s
-   title card → scroll → end card reel (MP4 needs ffmpeg; otherwise WebM).
+   For a launch promo, `python3 tools/trailer.py <target> --out trailer.mp4` records a 15 s
+   cold open → scroll → end card reel (MP4 needs ffmpeg; otherwise WebM). `--intro cold` (default) reloads the
+   page on camera so its own hero entrance plays from frame 0 (no title card; `--sfx` slams on frame 0);
+   `--intro kinetic` slams the headline (h1 text or `--title`) in word by word over the hero in the page's own
+   display type, gone by 1.2 s; `--intro card` is the old title card; `--intro none` the page as is. Cards and
+   the end card wear the page's h1 font/colours and page background unless `--bg/--fg/--accent/--font` say
+   otherwise; the raw `<title>` is never shown.
    For a directed launch video, `python3 tools/promo.py <target> --both --sfx --end-cta "..." --out promo.mp4`
-   writes `promo_16x9.mp4` + `promo_9x16.mp4`: title card, captioned beats (scroll to a section, zoom on a
+   writes `promo_16x9.mp4` + `promo_9x16.mp4`: cold open (same `--intro` choices), captioned beats (scroll to a section, zoom on a
    region, hover, click, type into a field), end card with CTA, sfx synced to every beat. Without
    `--script` it picks beats from the page's sections and headings; for a real launch write a `shots.json`
    (schema in the promo.py docstring, example `tools/examples/promo-shots.json`). Check a few frames
-   (`ffmpeg -ss 5 -i promo_9x16.mp4 -frames:v 1 f.jpg`) before sending it.
+   (`ffmpeg -ss 5 -i promo_9x16.mp4 -frames:v 1 f.jpg`) before sending it; frame 0 must already be the
+   designed page, never a blank or a flat card.
 
 ### Rigged characters (a cast that acts)
 
@@ -231,8 +237,8 @@ tools/cast_cut.py   generated character -> transparent WebP (magenta or chroma-g
 tools/rig.py        rigging: prompts (edit-prompt pack), align (frames -> WebP + manifest), parts (pivot layers)
 tools/expressions.py rigpop-forge face-patch packs (build / bundle / qa / export / import)
 assets/rig-player.js plays rig.py frame-sets: bob, blinks, reactions, chorus, talk, wave; no SVG
-tools/trailer.py     15 s site trailer: title card + scroll-through + end card (MP4 with ffmpeg)
-tools/promo.py      launch/promo video: title card, captioned beats (scroll/zoom/hover/click/type), end card + CTA, --both 16:9 + 9:16, --sfx
+tools/trailer.py     15 s site trailer: cold open (--intro cold|kinetic|card|none) + scroll-through + end card (MP4 with ffmpeg)
+tools/promo.py      launch/promo video: cold open (--intro), captioned beats (scroll/zoom/hover/click/type), end card + CTA, --both 16:9 + 9:16, --sfx
 tools/examples/     promo-shots.json, the promo.py --script example
 tools/sfx.py        renders the UI sound kit to WAV (the WebAudio version is assets/ui-sound.js)
 assets/ui-sound.js  procedural WebAudio sound kit, muted by default

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Launch / promo video maker: a title card, directed beats with captions, an end card with a CTA.
+"""Launch / promo video maker: a cold open, directed beats with captions, an end card with a CTA.
 
     python3 tools/promo.py templates/event/ --out promo.mp4 --aspect 9:16 --sfx
     python3 tools/promo.py templates/product-launch/ --script tools/examples/promo-shots.json --both --sfx --out launch.mp4
@@ -17,14 +17,21 @@ Output
   --both   render 16:9 AND 9:16; --out promo.mp4 becomes promo_16x9.mp4 + promo_9x16.mp4
   MP4 when ffmpeg is on PATH, else WebM without audio.
 
-Look (same semantics as trailer.py)
-  --bg / --fg / --accent  a hex colour or "page" (read the page's own --bg / --ink / --accent tokens)
-  --font                  card font family (a face the page ships is used as is; else Google Fonts)
+Opening (same as trailer.py)
+  --intro cold     default: the page reloads on camera and its own hero entrance plays from frame 0 (slam on --sfx)
+          kinetic  the hero at once, the headline (h1 / --title) slams in word by word over it, gone by 1.2 s
+          card     the classic full-frame title card (h1 / --title + subtitle), held "title_hold" seconds
+          none     the page as is
+  The raw <title> ("A · b · c") is never shown.
+
+Look (same semantics as trailer.py): cards wear the page's own type unless overridden
+  --bg / --fg / --accent  a hex colour or "page" (default: the page's --bg, the h1's colour, the page's --accent)
+  --font                  card font family (default: the h1's own face; a face the page ships is used as is)
   The script's "look" object sets the same keys; a CLI flag you pass explicitly wins.
 
 Sound
   --sfx          procedural bed + whoosh per scroll, swish per zoom, plip per hover, pop per click,
-                 tick per typed key, pop on the title, chime on the end card (tools/sfx.py)
+                 tick per typed key, slam on the cold open, chime on the end card (tools/sfx.py)
   --audio FILE   mux your own track (looped / trimmed; mixed under the sfx when both are given)
 
 Without --script, beats are picked from the page: up to --max-beats sections (data-beat / section /
@@ -34,9 +41,10 @@ call-to-action button. --duration sets the rough length (default 20 s).
 
 --script shots.json schema (all keys optional except "beats"; see tools/examples/promo-shots.json)
 {
-  "title": "Halcyon",                      title card headline   (default: --title, else page <title>)
-  "subtitle": "Notes that think in outlines",  title card small line (default: --subtitle, else meta description)
-  "title_hold": 1.6,                       seconds the title card stays up
+  "intro": "cold",                         cold | kinetic | card | none (--intro wins)
+  "title": "Halcyon",                      kinetic / card headline (default: --title, else the page's h1)
+  "subtitle": "Notes that think in outlines",  card small line (default: --subtitle, else meta description)
+  "title_hold": 1.6,                       seconds the card intro stays up
   "end": {"title": "...", "sub": "...", "cta": "Join the waitlist", "hold": 2.4},
   "look": {"bg": "page", "fg": "page", "accent": "#ff5a36", "font": "Inter"},
   "caption_style": "lower",               "lower" = lower-third pill over the shot (default),
@@ -71,8 +79,8 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 
-from trailer import (ASPECTS, Director, close_recording, has_ffmpeg,  # noqa: E402
-                     open_recording, resolve_target)
+from trailer import (ASPECTS, INTRO_S, INTROS, Director, close_recording,  # noqa: E402
+                     has_ffmpeg, open_recording, resolve_target)
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 CAPTION_CSS = """
@@ -82,8 +90,7 @@ CAPTION_CSS = """
   border-left: 6px solid var(--mf-accent); box-shadow: 0 14px 40px rgba(0,0,0,.28);
   font: 650 clamp(17px, 3.1vw, 34px)/1.15 var(--mf-font); letter-spacing: -.02em; text-align: left; }
 #mf-promo-cap.is-in { transform: translate(-50%, 0); opacity: 1; }
-@media (max-aspect-ratio: 3/4) { #mf-trailer-card { font-size: clamp(34px, 12.5vw, 110px); }
-  #mf-trailer-card small { font-size: clamp(11px, 3.2vw, 16px); } #mf-promo-cap { bottom: 9vh; } }
+@media (max-aspect-ratio: 3/4) { #mf-promo-cap { bottom: 9vh; } }
 """
 
 AUTO_JS = """(n) => {
@@ -129,7 +136,7 @@ class PromoDirector(Director):
 
     def resolve_look(self):
         super().resolve_look()
-        self.page.add_style_tag(content=CAPTION_CSS)
+        self.persist(CAPTION_CSS)
 
     # ---- captions (lower third, attached to <html> so a body zoom never scales it)
     def caption(self, text: str):
@@ -273,11 +280,11 @@ class PromoDirector(Director):
             print(f"  ! {how} {sel!r}: {exc.__class__.__name__}")
 
 
-def auto_beats(d: PromoDirector, duration: float, max_beats: int) -> list[dict]:
+def auto_beats(d: PromoDirector, duration: float, max_beats: int, intro_s: float = 1.6) -> list[dict]:
     """Pick beats from the page's own sections and headings, sized to roughly `duration` seconds."""
     info = d.page.evaluate(AUTO_JS, max_beats)
     secs = info["sections"]
-    body = max(6.0, duration - 1.6 - 2.4 - 1.0)  # minus title, end card, fades
+    body = max(6.0, duration - intro_s - 2.4 - 1.0)  # minus the intro, end card, fades
     extras = (1 if info["field"] else 0) + (1 if info["cta"] else 0) + 1
     per = max(1.6, body / max(1, len(secs) + extras))
     beats: list[dict] = []
@@ -301,7 +308,7 @@ def auto_beats(d: PromoDirector, duration: float, max_beats: int) -> list[dict]:
 
 def record(url: str, aspect: str, out: Path, a, script: dict) -> tuple[Path, PromoDirector]:
     look = dict(script.get("look", {}))
-    for k, default in (("bg", "#070d1a"), ("fg", "#e8eff9"), ("accent", "page"), ("font", "")):
+    for k, default in (("bg", "page"), ("fg", "page"), ("accent", "page"), ("font", "")):
         cli = getattr(a, k)
         if cli is not None:
             look[k] = cli
@@ -318,27 +325,19 @@ def record(url: str, aspect: str, out: Path, a, script: dict) -> tuple[Path, Pro
         browser, ctx, page, d0, rec, size = open_recording(pw, url, aspect, None, None, look, a.timeout)
         d = PromoDirector(page, look)
         d.t0 = d0.t0
-        title = a.title or script.get("title") or ""
-        tail = ""
-        if not title:  # "Field Day — a one-night festival" -> title "Field Day", subtitle the rest
-            title = page.title() or "Motion Field"
-            for sep in (" — ", " | ", " · "):
-                if sep in title:
-                    title, _, tail = title.partition(sep)
-                    break
-        subtitle = a.subtitle or script.get("subtitle") or tail or page.evaluate(
+        subtitle = a.subtitle or script.get("subtitle") or page.evaluate(
             "() => document.querySelector('meta[name=description]')?.content || ''")
         if len(subtitle) > 90:
             subtitle = subtitle[:88].rsplit(" ", 1)[0] + "…"
         d.resolve_look()
-        beats = script.get("beats") or auto_beats(d, a.duration, a.max_beats)
-        d.card(title, subtitle)
-        d.lead = max(0.0, d.now() - .05)
-        d.mark("pop", .6, offset=.05)
-        d.hold(hold_title)
-        d.mark("whoosh", .5)
-        d.card_out()
-        d.hold(.3)
+        title = d.headline(a.title or script.get("title") or "")  # --title / script, else the h1, never the raw <title>
+        intro = a.intro or script.get("intro", "cold")
+        d.intro(intro, title, subtitle, hold_title)
+        if intro == "card":
+            d.hold(.3)
+        # picked after the intro: a cold open reloads the page, which drops the beat markers
+        beats = script.get("beats") or auto_beats(d, a.duration, a.max_beats,
+                                                 INTRO_S.get(intro, 1.5) + (hold_title if intro == "card" else 0))
         for i, b in enumerate(beats):
             skip = " (skipped: only " + b["only"] + ")" if b.get("only") and b["only"] != aspect else ""
             print(f"  beat {i + 1}/{len(beats)}: {b.get('do')} {b.get('to') or b.get('on') or ''} {b.get('caption', '')}{skip}".rstrip())
@@ -353,18 +352,21 @@ def record(url: str, aspect: str, out: Path, a, script: dict) -> tuple[Path, Pro
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Directed launch/promo video: title card, captioned beats, end card + CTA.")
+    ap = argparse.ArgumentParser(description="Directed launch/promo video: cold open, captioned beats, end card + CTA.")
     ap.add_argument("target", help="URL or local file/folder (served automatically)")
     ap.add_argument("--out", default="promo.mp4", help="output video (mp4 if ffmpeg, else webm)")
     ap.add_argument("--script", default=None, help="shots.json with beats (schema in this file's docstring)")
-    ap.add_argument("--title", default="", help="title card text (default: script, else page <title>)")
-    ap.add_argument("--subtitle", default="", help="title card subtitle (default: script, else meta description)")
+    ap.add_argument("--intro", choices=INTROS, default=None,
+                    help="cold (default: the page's own entrance live from frame 0), kinetic (headline slams in over "
+                         "the hero, <=1.2 s), card (classic title card), none")
+    ap.add_argument("--title", default="", help="kinetic/card headline (default: script, else the page's h1)")
+    ap.add_argument("--subtitle", default="", help="card intro subtitle (default: script, else meta description)")
     ap.add_argument("--aspect", choices=list(ASPECTS), default="16:9", help="16:9 (default), 9:16, 1:1")
     ap.add_argument("--both", action="store_true", help="render 16:9 and 9:16 (_16x9 / _9x16 suffixes)")
-    ap.add_argument("--bg", default=None, help='card background hex, or "page" (default #070d1a)')
-    ap.add_argument("--fg", default=None, help='card text hex, or "page" (default #e8eff9)')
+    ap.add_argument("--bg", default=None, help='card background hex, or "page" (default: the page\'s --bg)')
+    ap.add_argument("--fg", default=None, help='card text hex, or "page" (default: the h1\'s colour)')
     ap.add_argument("--accent", default=None, help='accent hex, or "page" (default: the page\'s --accent)')
-    ap.add_argument("--font", default=None, help='card font family, e.g. "Baloo 2"')
+    ap.add_argument("--font", default=None, help='card font family, e.g. "Baloo 2" (default: the h1\'s own face)')
     ap.add_argument("--end-title", default="", help="end card headline (default: script, else 'Made with Motion Field')")
     ap.add_argument("--end-sub", default=None, help="end card small line")
     ap.add_argument("--end-cta", default="", help='end card button, e.g. "Get tickets → fieldday.club"')

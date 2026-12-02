@@ -21,7 +21,12 @@ magnetic buttons. Every move is plain vanilla HTML/CSS/JS with a reduced-motion 
 
 **Latest: rigged casts and a fifth register**
 
-- **`tools/promo.py`** — a launch/promo video maker on `trailer.py`'s Director: title card, captioned beats
+- **Cold opens for `trailer.py` / `promo.py`** — videos now start mid-action: the page reloads on camera so its
+  own hero entrance plays from frame 0 (`--sfx` lands a slam on the cut). `--intro kinetic` slams the h1 in
+  word by word over the hero in the page's own type (≤1.2 s); `--intro card` keeps the old title card, `--intro
+  none` the page as is. Title and end cards wear the page's h1 font and colours and animate in.
+
+- **`tools/promo.py`** — a launch/promo video maker on `trailer.py`'s Director: cold open, captioned beats
   (scroll to a section, zoom into a region, hover, click, type into a field), an end card with a CTA, and an
   sfx score synced to every beat. `--both` renders 16:9 and the real 9:16 phone layout in one go; beats come
   from a `--script shots.json` ([example](tools/examples/promo-shots.json)) or are picked from the page's
@@ -133,8 +138,8 @@ tools/rig.py          rigging: prompts (edit-prompt pack) · align (frames -> We
 tools/expressions.py  rigpop-forge face-patch packs (build, bundle, qa, export/import)
 assets/rig-player.js  plays rig.py frame-sets: bob, blinks, tap reactions, chorus, talk, wave (no SVG)
 assets/rigs/          five ready rigs: frog, cat, bird, hamster, snail
-tools/trailer.py      15 s site trailer: title card + scroll-through + end card (MP4 with ffmpeg)
-tools/promo.py        launch/promo video: title + captioned beats (scroll/zoom/hover/click/type) + CTA card, 16:9 + 9:16
+tools/trailer.py      15 s site trailer: cold open (--intro cold|kinetic|card|none) + scroll-through + end card (MP4 with ffmpeg)
+tools/promo.py        launch/promo video: cold open + captioned beats (scroll/zoom/hover/click/type) + CTA card, 16:9 + 9:16
 tools/examples/       promo-shots.json (the promo.py --script example)
 tools/sfx.py          renders the UI sound kit to WAV; assets/ui-sound.js is the WebAudio version
 assets/ui-sound.js    procedural WebAudio pops/ticks/whooshes, muted by default
@@ -148,7 +153,7 @@ python3 -m http.server 8080 &
 python3 tools/qa.py http://localhost:8080/recipes/magnetic-button/ --out qa/magnetic
 python3 tools/qa.py http://localhost:8080/templates/portfolio/ --record qa/portfolio-scroll.mp4
 python3 tools/design_lint.py http://localhost:8080/templates/portfolio/ --out qa/portfolio-lint
-python3 tools/trailer.py http://localhost:8080/templates/event/ --out trailer.mp4 --title "Field Day"
+python3 tools/trailer.py http://localhost:8080/templates/event/ --out trailer.mp4 --aspect 9:16 --sfx
 python3 tools/trailer.py http://localhost:8080/templates/product-launch/ --out trailer.webm --title "Halcyon"
 python3 tools/promo.py http://localhost:8080/templates/product-launch/ --script tools/examples/promo-shots.json --both --sfx --out promo.mp4
 # → contact-sheet.png, report.md, report.json, scroll video, design-lint report, 15 s trailer, 16:9 + 9:16 promo
