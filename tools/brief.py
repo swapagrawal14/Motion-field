@@ -5,7 +5,7 @@
     python3 tools/brief.py --brief "fintech dashboard for CFOs" --stack next --out PLAN.md
     python3 tools/brief.py --brief "..." --json
 
-Reads the brief, picks a register (A Midnight / B Paper / C Pop / D Sunny), names the starter
+Reads the brief, picks a register (A Midnight / B Paper / C Pop / D Sunny / E Scrapbook), names the starter
 template, shortlists recipes per section, picks the one big moment, and lists the failure modes
 for that register. Deterministic — no model, no network, so the same brief always gets the same
 plan and you can diff it against what you actually built.
@@ -99,6 +99,23 @@ REGISTERS = {
             "Only fade-ups. The register needs overshoot: spring entrances, ambient bob, a poke.",
         ],
     },
+    "E": {
+        "label": "E · Scrapbook",
+        "line": "Collected by hand. Cream paper, espresso ink, mustard tape, taped polaroids, Playfair italic + Caveat.",
+        "words": [
+            "scrapbook", "scrap book", "pinterest", "moodboard", "mood board", "aesthetic", "journal",
+            "collage", "polaroid",
+        ],
+        "template": "templates/gallery/",
+        "recipes": ["letter-stagger", "pointer-parallax", "card-tilt", "hover-pulse", "scroll-drift",
+                    "blur-reveal", "magnetic-button"],
+        "moment": "taped polaroids dropping onto a cream paper collage and settling at slight angles",
+        "avoid": [
+            "SVG for texture, tape or the envelope — paper grain, washi strips and the flap are all CSS.",
+            "Straight, aligned grids. Every frame gets a small tilt (−3° to 3°), or it reads as a stock gallery.",
+            "Handwriting as body copy. Caveat is for notes, captions and stickers; Lora carries the reading.",
+        ],
+    },
 }
 
 STACK_NOTE = {
@@ -162,7 +179,7 @@ def triage(brief: str) -> tuple[str, dict, list[str]]:
 
 def plan_markdown(brief: str, key: str, meta: dict, warns: list[str], stack: str) -> str:
     reg = REGISTERS[key]
-    others = [REGISTERS[k]["label"] for k in "ABCD" if k != key]
+    others = [REGISTERS[k]["label"] for k in "ABCDE" if k != key]
     lines = [
         f"# Build plan — {brief}",
         "",

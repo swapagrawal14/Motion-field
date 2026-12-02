@@ -4,7 +4,8 @@
     python3 tools/treatments.py --name acme --brief "A dental clinic in Udaipur" --out treatments/acme
     python3 tools/treatments.py --name acme --only midnight,pop
 
-Writes four complete DESIGN.md token sheets (A · Midnight, B · Paper, C · Pop, D · Sunny) plus a README.md
+Writes five complete DESIGN.md token sheets (A · Midnight, B · Paper, C · Pop, D · Sunny, E · Scrapbook)
+plus a README.md
 that compares them. The human picks one; the agent builds only that one. Copy the chosen folder's
 DESIGN.md to the site root and delete the rest.
 
@@ -87,11 +88,52 @@ TREATMENTS = {
                  "simple shapes, no gradients, no text",
         "avoid": "dark glass panels, thin serif type, neon glow, 3D renders, more than 5 characters on screen",
     },
+    "scrapbook": {
+        "label": "E · Scrapbook",
+        "tagline": "Cream paper, espresso ink, mustard tape. Taped polaroids, Playfair italic and a Caveat hand.",
+        "works": "Cafes, small makers, journals, moodboards, weddings, Pinterest-aesthetic launches — anything that should feel collected by hand.",
+        "bg": "#f6efe3", "surface": "#fffaf1", "ink": "#3b2a20", "muted": "#7a6656",
+        "accent": "#d98e2b", "accent_ink": "#2a1d14", "line": "rgba(59,42,32,.16)",
+        "display": "Playfair Display", "body": "Lora", "mono": "DM Mono",
+        "display_weight": 500, "body_weight": 400, "tracking": "-0.015em", "body_tracking": "0",
+        "leading": 1.7, "radius": 3, "radius_lg": 6,
+        "extras": [("--sage", "#8fa383"), ("--blush", "#e8b4b0"),
+                   ("--tape", "rgba(217,142,43,.55)"),
+                   ("--font-hand", '"Caveat", "Segoe Print", cursive')],
+        "details": [
+            "Display is **Playfair Display italic**; handwritten notes, captions and sticker text use "
+            "`--font-hand` (Caveat) at 22–28 px. Body stays `Lora` upright for reading.",
+            "Cream paper texture in CSS only: layered `radial-gradient` speckle + a faint "
+            "`repeating-linear-gradient` grain on `--bg`, no image files, no SVG filters.",
+            "Polaroid frames: `--surface` border 10 px sides / 36 px bottom, caption in `--font-hand` "
+            "on the bottom strip, soft shadow `0 10px 24px rgba(59,42,32,.18)`.",
+            "Washi tape strips: a `::before` pseudo-element, 90×26 px, `--tape` or sage/blush at 55% "
+            "opacity, torn ends via `clip-path: polygon(...)`, rotated −8° to 8° across a corner.",
+            "Slight rotations everywhere: cards and photos sit at −3° to 3° (`--tilt` per item), never 0° "
+            "in a row of more than two, never over 4°.",
+            "Sticker labels: pill or circle in mustard, sage or blush, `--font-hand` text, a 2 px "
+            "`--surface` edge and a tiny shadow so they read as stuck on.",
+            "Signup is an **envelope**: a `--surface` card with a CSS `clip-path` triangle flap that "
+            "rotates open (`rotateX`) to reveal the form as a letter sliding up.",
+        ],
+        "moves": [("polaroid drop-and-settle", "entrance", "spring 0.6 s, 70 ms stagger", "photo frames"),
+                  ("washi tape press", "hover/focus", "0.25 s", "taped cards"),
+                  ("collage parallax", "pointer", "lerp 0.1, ±8 px", "hero collage"),
+                  ("envelope flap open", "scroll", "0.7 s once", "signup"),
+                  ("handwritten underline", "entrance", "0.5 s scaleX", "Caveat notes")],
+        "image": "warm film photography with soft natural light, cream and espresso tones, mustard, sage and "
+                 "blush props, flat-lay and close-up framing for polaroids, slight grain, no text",
+        "avoid": "SVG anything (texture, tape and envelope are CSS), pure white, dark mode, glossy 3D, neon, "
+                 "perfectly straight grids, more than one handwritten line per block",
+    },
 }
 
 
 def design_md(key: str, t: dict, brief: str) -> str:
     moves = "\n".join(f"| {m} | {tr} | {d} | {w} |" for m, tr, d, w in t["moves"])
+    extras = "".join(f"\n  {k}: {v};" for k, v in t.get("extras", []))
+    details = ("\n## Signature details\n\n" + "\n".join(f"- {d}" for d in t["details"]) + "\n"
+               if t.get("details") else "")
     return f"""# DESIGN.md — {t['label']}
 
 > Treatment **{t['label']}** for **{brief}** · generated {dt.date.today().isoformat()} by `tools/treatments.py`.
@@ -111,7 +153,7 @@ Works for: {t['works']}
   --muted: {t['muted']};
   --accent: {t['accent']};
   --accent-ink: {t['accent_ink']};
-  --line: {t['line']};
+  --line: {t['line']};{extras}
   --font-display: "{t['display']}", ui-sans-serif, system-ui, sans-serif;
   --font-body: "{t['body']}", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "{t['mono']}", ui-monospace, monospace;
@@ -147,7 +189,7 @@ wallpaper.
 - Radius `{t['radius']}px` for cards and media, `{t['radius_lg']}px` for hero frames.
 - Borders 1 px `--line`; shadows only on the one element that lifts.
 - Grid 12 columns, `clamp(20px, 4vw, 48px)` gutters, max width 1240 px.
-
+{details}
 ## Motion language
 
 | Move | Trigger | Duration / lerp | Where |
@@ -209,8 +251,10 @@ the other two folders. Do not blend them: a site with two systems has none.
 - **A · Midnight** if the site needs a cinematic opening and a strong product moment.
 - **B · Paper** if the site is mostly writing, services or trust (clinics, studios, editorial).
 - **C · Pop** if the site is an event, a launch or a cultural thing that should feel like a poster.
+- **D · Sunny** if the site is playful, for kids, pets or food, and should have a face.
+- **E · Scrapbook** if the site should feel collected by hand: a moodboard, a journal, a cafe or maker launch.
 
-Reply with the letter (A / B / C). The build starts only after that.
+Reply with the letter (A–E). The build starts only after that.
 """, encoding="utf-8")
     print("wrote", out / "README.md")
 
