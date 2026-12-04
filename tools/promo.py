@@ -273,7 +273,11 @@ class PromoDirector(Director):
     def _act(self, sel: str, how: str, sound: str | None, gain: float):
         try:
             loc = self.page.locator(sel).first
-            getattr(loc, how)(timeout=3000)
+            try:
+                getattr(loc, how)(timeout=1500)
+            except Exception:  # noqa: BLE001
+                # layers that bob or drift forever never pass Playwright's "stable" check: act on them anyway
+                getattr(loc, how)(timeout=1500, force=True)
             if sound:
                 self.mark(sound, gain)
         except Exception as exc:  # noqa: BLE001

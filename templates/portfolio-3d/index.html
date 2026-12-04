@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dr. Swapnil Agrawal · Portfolio</title>
+<meta name="description" content="Dr. Swapnil Agrawal: dentist, AI builder, designer and horror author from Udaipur. Click the objects in the scene to open each room.">
+<meta name="theme-color" content="#ECE8DE">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preload" href="assets/fonts/oswald-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/rigs/swapnil/swapnil-neutral.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="css/style.css">
+<!-- house-rule: no-svg. Every picture here is a raster cutout (WebP); lines and dots are CSS. -->
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar" aria-label="Site">
+  <a class="bar__name" href="#top">Dr. Swapnil Agrawal</a>
+  <span class="rule" aria-hidden="true"></span>
+  <nav class="bar__nav" aria-label="Rooms">
+    <a href="#dental" data-open="dental">Dental</a>
+    <a href="#builds" data-open="builds">Builds</a>
+    <a href="#books" data-open="books">Books</a>
+    <a href="#contact" data-open="contact">Contact</a>
+  </nav>
+  <button class="sound" type="button" data-sfx-toggle aria-pressed="false"><span class="sound__dot" aria-hidden="true"></span><span>Sound <span data-sfx-status>muted</span></span></button>
+  <span class="bar__year">2026</span>
+</header>
+
+<main id="main">
+<section class="hero" id="top" aria-label="Portfolio of Dr. Swapnil Agrawal">
+  <div class="stage" data-stage>
+    <h1 class="word" aria-label="Portfolio">
+      <span class="l" data-sfx="boing" data-sfx-hover="tick" data-l="P" style="--i:0">P</span><span class="l" data-sfx="boing" data-sfx-hover="tick" data-l="O" style="--i:1">O</span><span class="l" data-sfx="boing" data-sfx-hover="tick" data-l="R" style="--i:2">R</span><span class="l" data-sfx="boing" data-sfx-hover="tick" data-l="T" style="--i:3">T</span><span class="br" aria-hidden="true"></span><span class="l" data-sfx="boing" data-sfx-hover="tick" data-l="F" style="--i:4">F</span><span class="l" data-sfx="boing" data-sfx-hover="tick" data-l="O" style="--i:5">O</span><span class="l" data-sfx="boing" data-sfx-hover="tick" data-l="L" style="--i:6">L</span><span class="l" data-sfx="boing" data-sfx-hover="tick" data-l="I" style="--i:7">I</span><span class="l" data-sfx="boing" data-sfx-hover="tick" data-l="O" style="--i:8">O</span>
+    </h1>
+
+    <!-- props: each is a real button that opens a room -->
+    <div class="depth prop prop--plane1" data-depth="0.9"><button class="bob" type="button" data-open="contact" data-sfx="whoosh" aria-label="Paper plane: contact Dr. Swapnil Agrawal"><img src="assets/props/plane.webp" width="440" height="247" alt=""><span class="tip">Say hello</span></button></div>
+    <div class="depth prop prop--plane2" data-depth="0.6"><button class="bob" type="button" data-open="contact" data-sfx="whoosh" aria-label="Second paper plane: contact" tabindex="-1"><img src="assets/props/plane.webp" width="440" height="247" alt=""><span class="tip">Say hello</span></button></div>
+    <div class="depth prop prop--book1" data-depth="0.7"><button class="bob" type="button" data-open="books" data-sfx="pop" aria-label="Horror book: open Books and Horror"><img src="assets/props/book.webp" width="440" height="422" alt=""><span class="tip">Books &amp; Horror</span></button></div>
+    <div class="depth prop prop--laptop1" data-depth="0.5"><button class="bob" type="button" data-open="builds" data-sfx="pop" aria-label="Laptop: open AI Builds"><img src="assets/props/laptop.webp" width="440" height="404" alt=""><span class="tip">AI Builds</span></button></div>
+
+    <div class="her" data-depth="0.25">
+      <div class="her__rig" data-rig="assets/rigs/swapnil/manifest.json" data-rig-hover="off" data-rig-bob="3" role="img" aria-label="Dr. Swapnil Agrawal as a 3D character, sketching while sitting on a giant white molar"></div>
+      <button class="hit hit--her" type="button" data-wave data-sfx="pop" aria-label="Say hi: Swapnil waves"><span class="tip tip--her">Hi!</span></button>
+      <button class="hit hit--tooth" type="button" data-open="dental" data-sfx="pop" aria-label="Tooth: open Dental Tools"><span class="tip">Dental Tools</span></button>
+    </div>
+
+    <div class="depth prop prop--laptop2" data-depth="1.1"><button class="bob" type="button" data-open="builds" data-sfx="pop" aria-label="Second laptop: open AI Builds" tabindex="-1"><img src="assets/props/laptop.webp" width="440" height="404" alt=""><span class="tip">AI Builds</span></button></div>
+    <div class="depth prop prop--book2" data-depth="1.2"><button class="bob" type="button" data-open="books" data-sfx="pop" aria-label="Second horror book: open Books and Horror" tabindex="-1"><img src="assets/props/book_eye.webp" width="440" height="393" alt=""><span class="tip">Books &amp; Horror</span></button></div>
+
+    <p class="role role--l"><span>Dentist · AI Builder</span><span class="rule rule--end" aria-hidden="true"></span></p>
+    <p class="role role--r"><span class="rule rule--start" aria-hidden="true"></span><span>Designer · Author</span></p>
+    <p class="hint" aria-hidden="true"><span class="hint__dot"></span>Tap the tooth, the books, the laptops</p>
+  </div>
+</section>
+
+<section class="intro" aria-labelledby="intro-h">
+  <p class="eyebrow">Udaipur, Rajasthan</p>
+  <h2 id="intro-h" class="intro__line">A dentist who builds the tools she wished she had, and writes the stories that keep you up.</h2>
+  <ul class="facets" aria-label="What she does">
+    <li><button type="button" data-open="dental">Dental tools <b>5</b></button></li>
+    <li><button type="button" data-open="builds">AI builds <b>100+ repos</b></button></li>
+    <li><button type="button" data-open="books">Books <b>4</b></button></li>
+    <li><button type="button" data-open="contact">Say hello</button></li>
+  </ul>
+</section>
+
+<section class="room room--dental" id="dental" data-room aria-labelledby="dental-h">
+  <div class="room__head">
+    <img class="room__icon" src="assets/props/tooth.webp" width="300" height="300" alt="" loading="lazy">
+    <div><p class="eyebrow">Room 01 · the tooth</p><h2 id="dental-h">Dental Tools</h2>
+    <p class="room__lede">Browser tools for dental students: open them on a phone between postings.</p></div>
+  </div>
+  <ol class="cards cards--dental">
+    <li class="card"><span class="card__n">01</span><h3>Taar Ortho Appliance Lab</h3><p>Orthodontic wire appliances, explored one bend at a time.</p><a class="card__go" href="https://taar-ortho-lab.vercel.app" target="_blank" rel="noopener">taar-ortho-lab.vercel.app</a></li>
+    <li class="card"><span class="card__n">02</span><h3>Ceph-trace</h3><p>Cephalometric tracing practice in the browser.</p><a class="card__go" href="https://ceph-trace.vercel.app" target="_blank" rel="noopener">ceph-trace.vercel.app</a></li>
+    <li class="card"><span class="card__n">03</span><h3>OPG Lens</h3><p>A closer look at panoramic radiographs.</p><a class="card__go" href="https://opg-lens.vercel.app" target="_blank" rel="noopener">opg-lens.vercel.app</a></li>
+    <li class="card"><span class="card__n">04</span><h3>Occlusion Lab</h3><p>How the teeth meet, made interactive.</p><a class="card__go" href="https://occlusion-lab.vercel.app" target="_blank" rel="noopener">occlusion-lab.vercel.app</a></li>
+    <li class="card card--wide"><span class="card__n">05</span><h3>RPD Studio</h3><p>Removable partial denture design, step by step.</p><a class="card__go" href="https://rpd-studio-pied.vercel.app" target="_blank" rel="noopener">rpd-studio-pied.vercel.app</a></li>
+  </ol>
+</section>
+
+<section class="room room--builds" id="builds" data-room aria-labelledby="builds-h">
+  <div class="room__head">
+    <img class="room__icon" src="assets/props/laptop.webp" width="440" height="404" alt="" loading="lazy">
+    <div><p class="eyebrow">Room 02 · the laptop</p><h2 id="builds-h">AI Builds</h2>
+    <p class="room__lede">Open-source tools for making things move: videos, characters, cities. All on GitHub.</p></div>
+  </div>
+  <ol class="cards cards--builds">
+    <li class="card card--big"><span class="card__n">01</span><h3>video-director-skill</h3><p>An agent skill that makes videos as code: cut-out rigs, flipbooks, lip-sync, whiteboard explainers.</p><a class="card__go" href="https://github.com/swapagrawal14/video-director-skill" target="_blank" rel="noopener">github / video-director-skill</a></li>
+    <li class="card"><span class="card__n">02</span><h3>Motion-field</h3><p>Web motion recipes, templates and QA gates. This page is one of them.</p><a class="card__go" href="https://github.com/swapagrawal14/Motion-field" target="_blank" rel="noopener">github / Motion-field</a></li>
+    <li class="card"><span class="card__n">03</span><h3>Rigpop family</h3><p>Her talking-character and rigging engine, with talk, ink, motion and forge spin-offs.</p><a class="card__go" href="https://github.com/swapagrawal14/rigpop" target="_blank" rel="noopener">github / rigpop</a></li>
+    <li class="card"><span class="card__n">04</span><h3>doodle-mirror</h3><p>A Halloween doodle costume lens that runs in the phone browser.</p><a class="card__go" href="https://github.com/swapagrawal14/doodle-mirror" target="_blank" rel="noopener">github / doodle-mirror</a></li>
+    <li class="card"><span class="card__n">05</span><h3>udaipur-clay-city</h3><p>A claymation, playable 3D Udaipur on real map roads. Hop on the scooty.</p><a class="card__go" href="https://github.com/swapagrawal14/udaipur-clay-city" target="_blank" rel="noopener">github / udaipur-clay-city</a></li>
+  </ol>
+</section>
+
+<section class="room room--books" id="books" data-room aria-labelledby="books-h">
+  <div class="room__head">
+    <img class="room__icon" src="assets/props/book.webp" width="440" height="422" alt="" loading="lazy">
+    <div><p class="eyebrow">Room 03 · the horror book</p><h2 id="books-h">Books &amp; Horror</h2>
+    <p class="room__lede">Four books published with Notion Press, and horror that refuses to stay on the page.</p></div>
+  </div>
+  <ol class="shelf">
+    <li class="spine spine--horror"><span class="spine__yr">2022</span><h3>Akalpnik Banjaran</h3><p>Horror novel</p></li>
+    <li class="spine spine--ai"><span class="spine__yr">2023</span><h3>History and Future of AI</h3><p>Non-fiction</p></li>
+    <li class="spine spine--energy"><span class="spine__yr">Notion Press</span><h3>Future of Energy</h3><p>Non-fiction</p></li>
+    <li class="spine spine--anime"><span class="spine__yr">Notion Press</span><h3>Anime AI Planner</h3><p>Anime-themed weekly planner</p></li>
+  </ol>
+  <div class="haunt">
+    <p class="eyebrow eyebrow--dark">After dark</p>
+    <a class="haunt__item" href="https://haunt-the-last-page.vercel.app" target="_blank" rel="noopener"><b>HAUNT: The Last Page</b><span>Game jam entry. Read the last page if you dare.</span></a>
+    <div class="haunt__item"><b>Haunt Any Website</b><span>A Chrome extension that possesses whatever page you are on.</span></div>
+  </div>
+</section>
+
+<section class="room room--contact" id="contact" data-room aria-labelledby="contact-h">
+  <div class="room__head">
+    <img class="room__icon" src="assets/props/plane.webp" width="440" height="247" alt="" loading="lazy">
+    <div><p class="eyebrow">Room 04 · the paper plane</p><h2 id="contact-h">Say hello</h2>
+    <p class="room__lede">Collabs, talks on AI in dentistry, or a horror recommendation. Planes land here.</p></div>
+  </div>
+  <ul class="links">
+    <li><a href="https://www.linkedin.com/in/swapnil-agrawal-109a3321b" target="_blank" rel="noopener"><span>LinkedIn</span><em>swapnil-agrawal</em></a></li>
+    <li><a href="https://www.youtube.com/channel/UC52Fsc8lKtYL5yRJWUj3Hbw" target="_blank" rel="noopener"><span>YouTube</span><em>Swap's AI World</em></a></li>
+    <li><a href="https://x.com/ai_artist1411" target="_blank" rel="noopener"><span>X</span><em>@ai_artist1411</em></a></li>
+    <li><a href="https://github.com/swapagrawal14" target="_blank" rel="noopener"><span>GitHub</span><em>swapagrawal14</em></a></li>
+  </ul>
+  <div class="cta-wrap"><a class="cta" data-magnetic data-sfx="success" href="mailto:swapagrawal1411@gmail.com"><span class="cta__label">Write to Dr. Swapnil</span></a></div>
+</section>
+</main>
+
+<footer class="foot">
+  <p class="foot__word" aria-hidden="true">SWAPNIL</p>
+  <p class="foot__line"><span>Dr. Swapnil Agrawal</span><span class="rule" aria-hidden="true"></span><span>Udaipur · 2026</span></p>
+  <p class="foot__credit">Designed and built by Dr. Swapnil Agrawal with Motion Field. Characters are her own 3D renders.</p>
+</footer>
+
+<dialog class="sheet" aria-labelledby="sheet-title">
+  <div class="sheet__panel">
+    <div class="sheet__top"><p class="eyebrow" data-sheet-eyebrow></p><button class="sheet__close" type="button" data-sfx="tick" aria-label="Close">Close <span aria-hidden="true">×</span></button></div>
+    <h2 class="sheet__title" id="sheet-title" data-sheet-title></h2>
+    <div class="sheet__body" data-sheet-body></div>
+    <a class="sheet__more" href="#" data-sheet-more>See it on the page ↓</a>
+  </div>
+</dialog>
+
+<script src="assets/ui-sound.js" defer></script>
+<script src="assets/rig-player.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>

@@ -42,7 +42,8 @@ def parse_key(key: str, a: np.ndarray | None = None) -> tuple[float, float, floa
     return tuple(float(int(key[i:i + 2], 16)) for i in (0, 2, 4))
 
 
-def key_alpha(a: np.ndarray, key: tuple[float, float, float], low: float = 28.0, high: float = 52.0) -> np.ndarray:
+def key_alpha(a: np.ndarray, key: tuple[float, float, float], low: float = 28.0, high: float = 52.0,
+              despill: str = "edge") -> np.ndarray:
     """RGB float array -> RGBA float array (0..255) with the key colour removed and edges unmixed."""
     k = np.array(key, dtype=np.float32)
     if key[1] < 90 and key[0] > 150 and key[2] > 150:
@@ -68,16 +69,23 @@ def key_alpha(a: np.ndarray, key: tuple[float, float, float], low: float = 28.0,
     unmixed = (a - (1 - af) * k) / af
     rgb = np.clip(np.where(af > 0.995, a, unmixed), 0, 255)
     if key[1] > 150 and key[0] < 140 and key[2] < 140:  # despill: no pixel greener than its red/blue allow
-        semi = alpha < 0.98
+        # "all": glossy/white subjects (a porcelain tooth, chrome, paper) bounce green light everywhere,
+        # not only on their edges, so clamp every pixel's green to its red/blue ceiling.
+        semi = alpha < 0.98 if despill == "edge" else alpha > 0
         g = rgb[..., 1]
-        rgb[..., 1] = np.where(semi, np.minimum(g, np.maximum(rgb[..., 0], rgb[..., 2]) + 12), g)
+        if despill == "all":  # remove the spill and hand half of it back as neutral light (keeps whites white)
+            spill = np.where(semi, np.clip(g - (rgb[..., 0] + rgb[..., 2]) / 2, 0, None), 0)  # average limit: neutral greys stay neutral
+            rgb[..., 1] = g - spill
+            rgb = np.clip(rgb + spill[..., None] * 0.55, 0, 255)
+        else:
+            rgb[..., 1] = np.where(semi, np.minimum(g, np.maximum(rgb[..., 0], rgb[..., 2]) + 12), g)
     alpha = np.where(alpha < 0.04, 0.0, alpha)  # kill haze specks
     rgb = np.where(alpha[..., None] > 0.004, rgb, 0)
     return np.dstack([rgb, alpha * 255]).astype(np.float32)
 
 
 def key_array(im: "Image.Image", key: tuple[float, float, float] | str = (255, 0, 255),
-              low: float = 28.0, high: float = 52.0) -> "np.ndarray":
+              low: float = 28.0, high: float = 52.0, despill: str = "edge") -> "np.ndarray":
     """Key a flat background out of a character image; return float RGBA (H, W, 4), alpha 0..1.
 
     No crop, no resize: tools/expressions.py relies on every variant keeping its own canvas.
@@ -85,18 +93,24 @@ def key_array(im: "Image.Image", key: tuple[float, float, float] | str = (255, 0
     a = np.asarray(im.convert("RGB")).astype(np.float32)
     if isinstance(key, str):
         key = parse_key(key, a)
-    out = key_alpha(a, key, low, high)
+    out = key_alpha(a, key, low, high, despill)
     out[..., 3] /= 255.0
     return out
 
 
 def key_out(src: Path, dest: Path, key: tuple[float, float, float] | str, max_side: int, quality: int,
-            low: float = 28.0, high: float = 52.0, pad_pct: float = 0.03) -> tuple[int, int, int]:
+            low: float = 28.0, high: float = 52.0, pad_pct: float = 0.03, despill: str = "edge",
+            keep_canvas: bool = False) -> tuple[int, int, int]:
     im = Image.open(src).convert("RGB")
     a = np.asarray(im).astype(np.float32)
     if isinstance(key, str):
         key = parse_key(key, a)
-    cut = Image.fromarray(key_alpha(a, key, low, high).astype(np.uint8), "RGBA")
+    cut = Image.fromarray(key_alpha(a, key, low, high, despill).astype(np.uint8), "RGBA")
+    if keep_canvas:  # transparent PNG on the source canvas, e.g. to feed rig.py align
+        dest = dest.with_suffix(".png")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        cut.save(dest)
+        return cut.width, cut.height, dest.stat().st_size
     bbox = cut.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox()
     if not bbox:
         raise SystemExit(f"{src}: nothing left after keying — is --key the background colour?")
@@ -118,12 +132,18 @@ def main() -> int:
     ap.add_argument("--key", default="FF00FF", help="background colour to remove, RRGGBB or auto (default FF00FF)")
     ap.add_argument("--max", type=int, default=460, help="longest side in px (default 460, ~2x display size)")
     ap.add_argument("--quality", type=int, default=84)
+    ap.add_argument("--despill", choices=["edge", "all"], default="edge",
+                    help="edge (default): unmix green/magenta on edges only; all: clamp spill on every pixel "
+                         "(glossy or white subjects that reflect the key)")
+    ap.add_argument("--keep-canvas", action="store_true",
+                    help="write an uncropped, unresized transparent PNG (input for rig.py align)")
     a = ap.parse_args()
 
     out = Path(a.out)
     for src in a.images:
         key = a.key if a.key.lower() == "auto" else parse_key(a.key)
-        w, h, size = key_out(Path(src), out / (Path(src).stem + ".webp"), key, a.max, a.quality)
+        w, h, size = key_out(Path(src), out / (Path(src).stem + ".webp"), key, a.max, a.quality,
+                                despill=a.despill, keep_canvas=a.keep_canvas)
         print(f"{Path(src).stem:12} {w}x{h}  {size/1024:.0f} KB")
     return 0
 

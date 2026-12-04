@@ -9,6 +9,7 @@ Starter pages that combine the [recipes](../recipes/INDEX.md). Copy one to `site
 | [event/](event/) | event / invite page | letter stagger, countdown, lime marquee, card tilt lineup, drawn schedule path, CSS map with pulsing pin, magnetic ticket CTA, native FAQ accordions |
 | [product-launch/](product-launch/) | product launch / waitlist page | letter stagger, count-up stats, floating spec chips, CSS device mock, sticky three-stop tour, drawn link graph, spec tab switcher, timeline, waitlist form |
 | [gallery/](gallery/) | image board / portfolio wall | masonry reveal, **six hover treatments** (zoom, desaturate, blur, caption, tilt, glare), custom cursor, floating hover preview, pinned horizontal strip, micro-interaction lab |
+| [portfolio-3d/](portfolio-3d/) | a 3D cover image turned into a living portfolio | HTML extruded letters that spring, rigged cutout that blinks and waves (rig-player.js), floating props with pointer parallax that open rooms in a bottom sheet, magnetic CTA, muted UI sounds; no SVG. Worked example for `tools/animate_image.py` |
 
 The first four use only CSS / SVG / canvas / WebGL visuals (no image files) and honour
 `prefers-reduced-motion`; all five pass `tools/qa.py` at 390 and 1440. The landing page is the only

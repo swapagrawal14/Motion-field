@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "name": "swapnil",
+  "w": 425,
+  "h": 778,
+  "base": "swapnil-neutral.webp",
+  "frames": {
+    "neutral": "swapnil-neutral.webp",
+    "blink": "swapnil-blink.webp",
+    "waveUp": "swapnil-waveUp.webp",
+    "waveDown": "swapnil-waveDown.webp"
+  },
+  "anchor": "body",
+  "align": {
+    "blink": {
+      "scale": 0.9986,
+      "dx": 0.0,
+      "dy": 0.0,
+      "bodyIoU": 0.996,
+      "kind": "expression"
+    },
+    "waveUp": {
+      "scale": 1.0036,
+      "dx": 0.0,
+      "dy": -4.1,
+      "bodyIoU": 0.992,
+      "kind": "pose"
+    },
+    "waveDown": {
+      "scale": 1.0036,
+      "dx": 0.0,
+      "dy": -4.1,
+      "bodyIoU": 0.993,
+      "kind": "pose"
+    }
+  },
+  "hints": {
+    "blinkEvery": [
+      2.6,
+      6.0
+    ],
+    "blinkMs": 120,
+    "talkHoldMs": 90,
+    "react": "neutral"
+  },
+  "credits": "Frame-set rig by tools/rig.py (Motion Field), technique after Rigpop by Swapnil Agrawal."
+}

@@ -417,14 +417,20 @@ class Director:
 
     def click(self, sel: str):
         try:
-            self.page.locator(sel).first.click(timeout=3000)
+            try:
+                self.page.locator(sel).first.click(timeout=1500)
+            except Exception:  # noqa: BLE001  (an ever-bobbing layer is never 'stable')
+                self.page.locator(sel).first.click(timeout=1500, force=True)
             self.mark("pop", .9)
         except Exception as exc:  # noqa: BLE001
             print(f"  ! click {sel!r}: {exc.__class__.__name__}")
 
     def hover(self, sel: str):
         try:
-            self.page.locator(sel).first.hover(timeout=3000)
+            try:
+                self.page.locator(sel).first.hover(timeout=1500)
+            except Exception:  # noqa: BLE001  (an ever-bobbing layer is never 'stable')
+                self.page.locator(sel).first.hover(timeout=1500, force=True)
             self.mark("plip", .7)
         except Exception as exc:  # noqa: BLE001
             print(f"  ! hover {sel!r}: {exc.__class__.__name__}")
