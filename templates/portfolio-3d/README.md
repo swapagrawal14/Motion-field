@@ -1,5 +1,8 @@
 # Portfolio 3D · a 3D cover rebuilt as a living page
 
+<p align="center"><a href="media/promo_16x9.mp4"><img src="media/promo-preview.gif" alt="Portfolio 3D promo: the PORTFOLIO letters rise, Dr. Swapnil Agrawal's 3D character waves from the giant molar, a horror book opens the Books &amp; Horror room" width="720"></a><br>
+<sub><b>▶ <a href="media/promo_16x9.mp4">Watch the 22 s promo (16:9, with sound)</a></b> · rendered from this page by <code>tools/promo.py --both --sfx --cursor</code> · <a href="../../docs/guides/portfolio-3d-how-it-was-made.md">How it was made</a></sub></p>
+
 Dr. Swapnil Agrawal's portfolio cover (a Pixar-style render of her sitting on a giant molar, sketching, with
 huge red **PORTFOLIO** letters behind and paper planes, laptops and horror books floating around) rebuilt as
 **layers you can touch**. It is the worked example for [`tools/animate_image.py`](../../tools/animate_image.py)

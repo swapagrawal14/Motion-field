@@ -19,7 +19,21 @@ magnetic buttons. Every move is plain vanilla HTML/CSS/JS with a reduced-motion 
 
 ## What's new in this update
 
-**Latest: rigged casts and a fifth register**
+**Latest: animate any image (Portfolio 3D + image-to-motion)**
+
+<p align="center"><a href="templates/portfolio-3d/media/promo_16x9.mp4"><img src="templates/portfolio-3d/media/promo-preview.gif" alt="Portfolio 3D: Dr. Swapnil Agrawal's 3D cover rebuilt as a living page; letters spring, she waves, props open rooms" width="640"></a><br><sub><b>Portfolio 3D.</b> <a href="templates/portfolio-3d/media/promo_16x9.mp4">▶ Watch the promo with sound</a> · <a href="docs/guides/portfolio-3d-how-it-was-made.md">How it was made</a></sub></p>
+
+- **[Portfolio 3D template](templates/portfolio-3d/)** — Dr. Swapnil Agrawal's 3D portfolio cover (her on a giant
+  molar, red PORTFOLIO letters, floating planes, laptops and horror books) rebuilt as layers you can touch:
+  springy extruded HTML letters, a blinking, waving rig, parallax props that open rooms in a bottom sheet.
+- **[Image to motion](recipes/image-to-motion/)** + **`tools/animate_image.py`** — the same engine for ANY image:
+  `plan` (palette, layer plan, prompt pack), `grid`, `extract` (split into layers), `cut`, `build` (the page from
+  `layers.json`), `promo` (the reel). Per-layer effects: bob, sway, pop, spin, tilt, squash, `glow` with its own
+  colour, and part presets `hair-sway`, `blink`, `breathe`, `arm-wave`.
+- **`promo.py --cursor`** — a visible pointer glides to every hover/click target and pulses on click.
+- Credit line everywhere is now **Dr. Swapnil Agrawal**.
+
+**Earlier: rigged casts and a fifth register**
 
 - **Cold opens for `trailer.py` / `promo.py`** — videos now start mid-action: the page reloads on camera so its
   own hero entrance plays from frame 0 (`--sfx` lands a slam on the cut). `--intro kinetic` slams the h1 in
