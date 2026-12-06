@@ -142,6 +142,28 @@ drawing plus edits of that same drawing**; the body never moves, so a face swap 
    Reduced motion (OS or `html.reduce-motion` + a `motionchange` event) stops the bob and blinks; taps still
    change faces. Working demo: [`recipes/rigged-cast/`](recipes/rigged-cast/). For small limb sways on a
    single cutout, `rig.py parts` splits it into pivoted layers (keep swings ≤ 10°).
+6. **Action sequences (a whole move, not a face).** For a jump, stomp, peck, squeeze or lay-egg:
+   `python3 tools/rig.py seq-prompts raw/kid.png --name kid --out rigs/kid/src --action jump --species "a 7-year-old kid" --style "<style lock>"`
+   writes `seq-prompts.md/json` (one edit prompt per keyframe: jump = crouch, launch, air, stomp, squash,
+   recover; lay-egg = squat, strain, eggOut, proud; also peck, squeeze; add your own with `--frame id="pose"`)
+   plus the green reference. Generate each keyframe as an edit of that reference (flat `#00FF00`), then LOOK:
+   the model often zooms in on big poses, so regenerate any frame drawn bigger than the neutral ("drawn SMALL,
+   the same size as the reference, do not zoom in" fixes it). Then
+   `python3 tools/rig.py align rigs/kid/src/kid-neutral-green.png rigs/kid/src/kid-{crouch,launch,air,stomp,squash,recover}.png --name kid --out assets/rigs/kid --anchor feet --frame-anchor air=canvas --seq jump:12:0 --hold stomp=140`
+   - `--anchor feet|center|head|canvas` registers action keyframes at ONE fixed scale (from the shared canvas;
+     `--scale height|<n>` to override) on the floor line, the centroid, the head, or where the model drew it.
+   - `--frame-anchor air=canvas` keeps the model's jump height for one frame (repeatable).
+   - `--seq name:fps:loop[:f1,f2@ms,...]` adds `manifest.sequences[name] = {frames, fps, loop, hold}`
+     (frames default to the input order; `@ms` is a per-frame hold); `--hold id=ms` adds a hold everywhere.
+   - `check.png` prints the floor line per frame: every grounded frame must share it.
+   Play it: `const p = await RigPlayer.mount(el); await p.play("jump", { fps, loop, blend, end })`. The promise
+   resolves `{ name, completed, loops }` at the end (rejects for an unknown name), frames are decoded first, the
+   idle bob and blinks pause during the move, `blend: true | ms` crossfades into the next frame, `end` is
+   `"neutral"` (default), `"last"` or a frame id, and `loop: true` runs until `p.stop()`. `p.frame(id)` pins a
+   frame. Events `rig:seqstart` / `rig:seqend` fire on the element. Reduced motion jumps to the final frame and
+   resolves at once. Old `p.play([{ at, frame, for }])` timelines still work. Demo + Playwright check:
+   `tools/examples/seq-demo.html`, `python3 tools/examples/seq_demo_check.py --sheet sheet.png`. Ready
+   sequence rigs: `assets/rigs/kid` (jump) and `assets/rigs/hen` (lay-egg).
 
 ### Animate ANY image (image → layers → page → reel)
 
@@ -273,9 +295,10 @@ tools/frames.py     video (ffmpeg) or built-in turntable → WebP frame sequence
 tools/style_ref.py  reference URL/screenshot → DESIGN.md tokens (palette, type, radii)
 tools/treatments.py five art directions (A/B/C/D/E) as DESIGN.md files
 tools/cast_cut.py   generated character -> transparent WebP (magenta or chroma-green key, --key auto)
-tools/rig.py        rigging: prompts (edit-prompt pack), align (frames -> WebP + manifest), parts (pivot layers)
+tools/rig.py        rigging: prompts (edit-prompt pack), seq-prompts (action keyframes), align (frames -> WebP + manifest,
+                    --anchor/--seq/--hold sequences), parts (pivot layers)
 tools/expressions.py rigpop-forge face-patch packs (build / bundle / qa / export / import)
-assets/rig-player.js plays rig.py frame-sets: bob, blinks, reactions, chorus, talk, wave; no SVG
+assets/rig-player.js plays rig.py frame-sets: bob, blinks, reactions, chorus, talk, wave, play(name) sequences; no SVG
 tools/trailer.py     15 s site trailer: cold open (--intro cold|kinetic|card|none) + scroll-through + end card (MP4 with ffmpeg)
 tools/promo.py      launch/promo video: cold open (--intro), captioned beats (scroll/zoom/hover/click/type), end card + CTA, --both 16:9 + 9:16, --sfx, --cursor
 tools/examples/     promo-shots.json, the promo.py --script example

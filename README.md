@@ -63,11 +63,17 @@ magnetic buttons. Every move is plain vanilla HTML/CSS/JS with a reduced-motion 
   switch. Every character is a frame-set rig: one neutral drawing plus edits of that same drawing.
 - **`tools/rig.py`** — `prompts` writes the edit-prompt pack and a chroma-green reference for the image model,
   `align` keys and registers every generated frame onto the neutral (WebP frames + `manifest.json` + an
-  onion-skin `check.png`), `parts` splits a cutout into pivoted layers for small sways.
+  onion-skin `check.png`), `parts` splits a cutout into pivoted layers for small sways. **Action sequences:**
+  `seq-prompts --action jump|lay-egg|peck|squeeze` writes one edit prompt per keyframe, and
+  `align --anchor feet|center|head|canvas --frame-anchor air=canvas --seq jump:12:0 --hold stomp=140` registers
+  them at one scale on a shared floor line and writes `manifest.sequences`.
 - **`assets/rig-player.js`** — a tiny vanilla player for those rigs: idle bob, random blinks, tap / Enter /
   hover reactions, `RigPlayer.chorus()`, timelines, talk and wave; one shared loop that sleeps offscreen;
   reduced motion keeps faces changing but stops the motion. No SVG anywhere. Five ready rigs live in
-  `assets/rigs/`.
+  `assets/rigs/`. Sequences: `await player.play("jump", { fps, loop, blend, end })` resolves at the end
+  (decodes frames first, pauses idle, holds, crossfade `blend`, `rig:seqstart`/`rig:seqend` events, reduced
+  motion → final frame), plus `player.frame(id)` and `player.stop()`. Sequence rigs `assets/rigs/kid` (jump)
+  and `assets/rigs/hen` (lay-egg); demo `tools/examples/seq-demo.html`, check `tools/examples/seq_demo_check.py`.
 - **`tools/cast_cut.py`** — keys chroma green as well as magenta (with despill), `--key auto` reads the
   background off the border, and the keying is reusable by `rig.py` and `expressions.py`.
 - **Register E · Scrapbook** — cream paper, taped polaroids, Playfair italic + a Caveat hand, washi tape and
@@ -160,9 +166,9 @@ tools/brief.py        one-line brief -> register, starter template, recipe short
 tools/treatments.py   five art directions (A · Midnight, B · Paper, C · Pop, D · Sunny, E · Scrapbook) as DESIGN.md files
 tools/taste_lint.py   generic-page detector (type, tokens, motion, uniform grids, placeholder copy)
 tools/cast_cut.py     generated character -> transparent WebP (magenta / chroma-green key, --key auto, edge unmix)
-tools/rig.py          rigging: prompts (edit-prompt pack) · align (frames -> WebP + manifest) · parts (pivot layers)
+tools/rig.py          rigging: prompts (edit-prompt pack) · seq-prompts (action keyframes) · align (frames -> WebP + manifest, sequences) · parts (pivot layers)
 tools/expressions.py  rigpop-forge face-patch packs (build, bundle, qa, export/import)
-assets/rig-player.js  plays rig.py frame-sets: bob, blinks, tap reactions, chorus, talk, wave (no SVG)
+assets/rig-player.js  plays rig.py frame-sets: bob, blinks, tap reactions, chorus, talk, wave, play(name) sequences (no SVG)
 assets/rigs/          five ready rigs: frog, cat, bird, hamster, snail
 tools/trailer.py      15 s site trailer: cold open (--intro cold|kinetic|card|none) + scroll-through + end card (MP4 with ffmpeg)
 tools/promo.py        launch/promo video: cold open + captioned beats (scroll/zoom/hover/click/type) + CTA card, 16:9 + 9:16
