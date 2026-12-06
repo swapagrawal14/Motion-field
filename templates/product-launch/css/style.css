@@ -97,8 +97,8 @@ button, input { font: inherit; color: inherit; }
 /* ---------- hero ---------- */
 .hero { position: relative; padding: clamp(48px, 7vw, 96px) 0 0; overflow: hidden; }
 .hero__grain {
-  position: absolute; inset: 0; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+  position: absolute; inset: 0; pointer-events: none; opacity: .35; mix-blend-mode: multiply;
+  background: url("../assets/grain.webp") 0 0 / 256px 256px repeat; /* generated film-grain raster */
 }
 .hero__glow {
   position: absolute; width: 70vw; height: 70vw; max-width: 900px; max-height: 900px;
