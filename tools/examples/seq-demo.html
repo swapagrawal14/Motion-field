@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion Field · rig action sequences demo</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light; --ink: #3b2a1e; --paper: #f6efe3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { margin: 0 0 16px; opacity: .8; }
+  .stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: #fffaf2; border-radius: 18px; padding: 12px; box-shadow: 0 2px 10px rgba(59, 42, 30, .08); }
+  .rig { width: min(100%, 300px); margin: 0 auto; cursor: pointer; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+  button { font: inherit; border: 0; border-radius: 999px; padding: 8px 14px; background: var(--ink); color: #fff; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  output { display: block; text-align: center; font: 12px ui-monospace, monospace; min-height: 1.5em; margin-top: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Action sequences</h1>
+  <p>Raster keyframes from <code>tools/rig.py align --seq</code>, played by <code>player.play(name)</code>. Tap a button.</p>
+  <div class="stage">
+    <section class="card">
+      <div id="kid" class="rig" data-rig="../../assets/rigs/kid/manifest.json" role="img" aria-label="A kid jumps and stomps" tabindex="0"></div>
+      <div class="row">
+        <button data-act="kid:jump">Jump</button>
+        <button class="ghost" data-act="kid:jump:blend">Jump (blend)</button>
+        <button class="ghost" data-act="kid:loop">Loop</button>
+        <button class="ghost" data-act="kid:stop">Stop</button>
+      </div>
+      <output id="kid-out"></output>
+    </section>
+    <section class="card">
+      <div id="hen" class="rig" data-rig="../../assets/rigs/hen/manifest.json" role="img" aria-label="A hen lays an egg" tabindex="0"></div>
+      <div class="row">
+        <button data-act="hen:lay-egg">Lay egg</button>
+        <button class="ghost" data-act="hen:frame:eggOut">frame(eggOut)</button>
+        <button class="ghost" data-act="hen:frame:neutral">frame(neutral)</button>
+      </div>
+      <output id="hen-out"></output>
+    </section>
+  </div>
+</main>
+<script src="../../assets/rig-player.js"></script>
+<script>
+  const log = (id, msg) => { document.getElementById(id + "-out").textContent = msg; };
+  window.seqLog = [];
+  ["kid", "hen"].forEach((id) => {
+    const el = document.getElementById(id);
+    el.addEventListener("rig:seqstart", (e) => { seqLog.push(["start", id, e.detail.name]); log(id, "▶ " + e.detail.name); });
+    el.addEventListener("rig:seqend", (e) => { seqLog.push(["end", id, e.detail.name, e.detail.completed]);
+      log(id, (e.detail.completed ? "✓ " : "■ ") + e.detail.name + (e.detail.loops ? " ×" + e.detail.loops : "")); });
+  });
+  window.ready = Promise.all([RigPlayer.mount("#kid"), RigPlayer.mount("#hen")]);
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-act]"); if (!b) return;
+    const [id, act, arg] = b.dataset.act.split(":");
+    const p = await RigPlayer.mount("#" + id);
+    if (act === "stop") return p.stop();
+    if (act === "frame") return p.frame(arg);
+    if (act === "loop") return p.play("jump", { loop: true, end: "neutral" });
+    p.play(act, { blend: arg === "blend" }).catch((err) => log(id, err.message));
+  });
+</script>
+</body>
+</html>
