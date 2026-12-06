@@ -46,7 +46,7 @@ TREATMENTS = {
         "display_weight": 500, "body_weight": 400, "tracking": "-0.02em", "body_tracking": "0",
         "leading": 1.65, "radius": 4, "radius_lg": 8,
         "moves": [("soft-focus reveal", "entrance", "0.7 s", "sections"),
-                  ("SVG path draw", "scroll", "lerp 0.12", "process"),
+                  ("stroke reveal (brush raster)", "scroll", "lerp 0.12", "process"),
                   ("letter stagger", "entrance", "26 ms/char", "titles"),
                   ("hover pulse", "hover/focus", "1.15 s ring", "cards")],
         "image": "natural window light, paper texture, muted earth tones, one vermilion accent object, "

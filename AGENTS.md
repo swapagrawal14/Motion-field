@@ -300,7 +300,7 @@ screenshots: same visual system?
 
 **A2. Design lint.** Run `python3 tools/design_lint.py <target> --out qa/lint`: accent under 10% of the
 viewport, no more than one pinned section visible at once, no transition or `@keyframes` animating
-`top/left/width/height/margin`, no finite motion over 1.4 s. Fix the cause; don't raise the budgets.
+`top/left/width/height/margin`, no finite motion over 1.4 s, and **no SVG** of any kind (hard fail). Fix the cause; don't raise the budgets.
 
 **A3. Taste lint.** Run `python3 tools/taste_lint.py <target> --out qa/taste`. It catches the page that is
 technically fine and creatively empty: no webfont, no design tokens, barely any motion, six identical
@@ -329,26 +329,21 @@ pinned sections shorter on mobile, menu works.
 ## 5. Rules
 
 - **NO SVG. EVER. (owner's hard rule, applies to every page, app, game, reel and asset from this repo.)**
-  No `<svg>`, no `.svg` files, no SVG data URIs, no SVG filters/masks/clipPaths, no JS that creates SVG, no
-  illustrations faked with CSS shapes either. Favicon and icons included. Every visual is a **raster image**:
+  No `<svg>`, no `.svg` files, no SVG data URIs, no SVG filters/masks/clipPaths, no SVG path animation, no JS that
+  creates SVG, no illustrations faked with CSS shapes either. Favicon and icons included. Every visual is a
+  **raster image**:
   1. **Generate it** with an image generation/editing model (characters, props, textures, icons, backgrounds),
-     on flat chroma green/magenta, then cut out with `tools/cast_cut.py` to transparent WebP.
+     on flat chroma green `#00FF00` (magenta `#FF00FF` for green subjects), no shadow, no ground, then cut out
+     with `tools/cast_cut.py` to a transparent WebP under 40 KB with `width`/`height`/`alt`
+     (prompt skeletons: `assets/cast/README.md`, `assets/mascot/README.md`).
   2. **No image model?** Use real, properly licensed images from the internet (Openverse, Unsplash, Pexels,
      Wikimedia Commons, the brand's own photos), cut out and colour-matched so they look like one art direction.
   3. **Still nothing?** Ask the human to attach images or generate the poster for you. Do not fall back to SVG.
-  Icons = generated WebP or plain text glyphs. Lines and textures = CSS gradients, borders, `clip-path` on
-  raster, or canvas. Before handing over: `python3 tools/no_svg.py <site>` must print `no_svg: PASS`.
-- **Illustrations are generated cutouts, never inline SVG.** A character built out of `<circle>` and
-  `<path>` reads as clip-art next to a drawn one — and clients notice immediately. Generate the character on
-  a **flat magenta `#FF00FF`** background (no shadow, no ground), key it out with `tools/cast_cut.py`, ship a
-  transparent WebP under 40 KB, and give every image `width`/`height`/`alt`. SVG stays legitimate for icons,
-  logos, charts and stroke-drawn paths — just not for characters or art. See `assets/cast/README.md` and
-  `assets/mascot/README.md` for the exact prompt skeleton.
-- **No SVG details** (this is always on, not optional): no `<svg>`, no `.svg` files or data URIs, no SVG filters or
-  masks, favicon included. Icons become WebP or text glyphs, textures and tape become CSS gradients and
-  `clip-path`, line draws become CSS borders or canvas. Check before handing over:
-  `grep -rilE "<svg|\.svg|image/svg" <site>/` must print nothing. `recipes/rigged-cast/` and register
-  E · Scrapbook are built this way.
+  What replaces what: icons = keyed WebP or text glyphs; favicons = small generated PNGs; textures, tape and
+  chevrons = CSS gradients / `clip-path` or a generated grain WebP; charts = CSS; line draws = `stroke-reveal`
+  brush rasters (`assets/stroke-reveal.js`); image warps = WebGL (`assets/warp-hover.js`).
+  Before handing over: `python3 tools/no_svg.py <site>` must print `no_svg: PASS`
+  (`tools/design_lint.py` runs the same check on every page; `--svg-only` for the static gate alone).
 - **Sound is opt-in.** Any audio (UI sound kit, background music) ships **muted by default** with a visible
   toggle; one sound at a time; peaks under 0.2. Never autoplay.
 - **Never deploy, publish, push to a public repo, or post anything in the owner's name without asking first.**
@@ -372,7 +367,7 @@ recipes/character-scene/  the storybook register: a cast takes the stage, typewr
 recipes/rigged-cast/ frame-set rigs that breathe, blink, react on tap and sing a chorus (rig-player.js)
 tools/qa.py         screenshot + QA gate runner; --record writes a scroll MP4/WebM
 tools/brief.py      one-line brief -> register, template, recipes, one big moment (PLAN.md)
-tools/design_lint.py accent budget, pinned sections, layout animation, duration gates
+tools/design_lint.py accent budget, pinned sections, layout animation, duration + hard No-SVG gate (--svg-only: static, no browser)
 tools/taste_lint.py generic-page detector: type, tokens, motion, uniform grids, placeholder copy
 tools/frames.py     video (ffmpeg) or built-in turntable → WebP frame sequence + poster
 tools/style_ref.py  reference URL/screenshot → DESIGN.md tokens (palette, type, radii)
@@ -386,6 +381,9 @@ tools/limb_rig.py   human limb rigs v2: per-part prompts + build (round joint ca
 assets/limb-rig.js  MFLimb canvas player for limb rigs: pose / wave / walk / nod / point / idle; no SVG
 assets/scene.js     MFScene gag engine: actors + timeline (move/arc/drop/squash/squeeze/play/fx/attach...), load/inview/tap/scroll triggers; no SVG
 assets/fx/          raster FX kit for scene.js (ribbon, splat, yolk, shell, steam, dust, sparkle, impact, prop-tube) + manifest.json
+tools/stroke_map.py generated brush stroke -> grayscale reveal map (draw order along the stroke)
+assets/stroke-reveal.js MFStroke: paints a brush-stroke raster along its own path (recipes/stroke-reveal)
+assets/warp-hover.js MFWarp: WebGL hover displacement over a generated picture (recipes/image-hover-distortion)
 tools/trailer.py     15 s site trailer: cold open (--intro cold|kinetic|card|none) + scroll-through + end card (MP4 with ffmpeg)
 tools/promo.py      launch/promo video: cold open (--intro), captioned beats (scroll/zoom/hover/click/type), end card + CTA, --both 16:9 + 9:16, --sfx, --cursor
 tools/examples/     promo-shots.json, the promo.py --script example

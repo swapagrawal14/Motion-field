@@ -5,7 +5,7 @@ tour, a spec switcher, a roadmap and a waitlist form. **Warm paper and vermilion
 for display and JetBrains Mono for labels — the only light template in the set.
 
 Live demo: `index.html` (open directly, or serve the repo root). Vanilla HTML/CSS/JS, no build step,
-no images: the device, link graph and sync bars are CSS and SVG.
+no SVG anywhere: the device, link graph and sync bars are CSS; the hero grain is a generated film-grain WebP (`assets/grain.webp`).
 
 ## Sections
 
@@ -14,7 +14,7 @@ no images: the device, link graph and sync bars are CSS and SVG.
 | Nav + progress | sticky blur bar, underline slide, 3px scroll progress | — |
 | Hero | letter stagger, count-up stats, floating spec chips, device rows cascade, 3D tilt on hover | `letter-stagger`, `count-up` |
 | Marquee | capability ticker, pauses on hover | `marquee` |
-| Tour (01–03) | sticky copy rail, tree nodes stagger in, link-graph wires draw, sync bars fill | `svg-path-draw` |
+| Tour (01–03) | sticky copy rail, tree nodes stagger in, link-graph wires grow (rotated CSS hairlines), sync bars fill | CSS (`stroke-reveal` for a painted line) |
 | Specs | tab switcher with sliding ink, animated pane swap | — |
 | Roadmap | timeline items rise in sequence | — |
 | CTA | waitlist form, magnetic button | `magnetic-button` |

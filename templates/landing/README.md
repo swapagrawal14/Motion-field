@@ -1,8 +1,8 @@
 # Landing template — midnight navy + cyan
 
 A product / launch landing page in the scrolltide.co visual language: midnight navy, one cyan accent, heavy
-tight sans (Inter Tight 700–800), mono labels (JetBrains Mono), soft glass surfaces. **Every visual is CSS,
-inline SVG or a 2D canvas: no image files.** No build step.
+tight sans (Inter Tight 700–800), mono labels (JetBrains Mono), soft glass surfaces. **Every visual is CSS
+or a 2D canvas: no image files, and no SVG anywhere** (hard rule; the favicon is a PNG data URI). No build step.
 
 ```text
 templates/landing/
@@ -19,11 +19,11 @@ QA: `python3 tools/qa.py templates/landing/ --out qa/landing`.
 | # | Section | Element hooks | Move (recipe) |
 |---|---|---|---|
 | — | Nav (glass pill) | `[data-nav]` | hides on scroll down, returns on scroll up; entrance fade |
-| 1 | Hero | `[data-hero]`, `[data-hero-stage]`, `[data-split]`, `[data-tide]`, `[data-device]` | **pinned hero shrink** (stage scales to a rounded card, copy lifts away: `pinned-hero-shrink`), **word stagger** on load (`letter-stagger`, word level), procedural tide-line canvas that bends toward the pointer, 3D glass product mock (≥1200 px) with pointer tilt and an SVG chart line that draws in |
+| 1 | Hero | `[data-hero]`, `[data-hero-stage]`, `[data-split]`, `[data-tide]`, `[data-device]` | **pinned hero shrink** (stage scales to a rounded card, copy lifts away: `pinned-hero-shrink`), **word stagger** on load (`letter-stagger`, word level), procedural tide-line canvas that bends toward the pointer, 3D glass product mock (≥1200 px) with pointer tilt and a CSS chart (clip-path polygons) that wipes in |
 | 2 | Marquee | `[data-marquee]` | two-row **infinite marquee**, opposite directions, pause on hover; track cloned in JS (`marquee`) |
 | 3 | Features | `[data-stagger]`, `[data-glow]` | **staggered reveal** of 3 cards, headings blur in (`blur-reveal`), pointer-follow glow on hover (`hover-pulse` family) |
 | 4 | Showcase | `[data-wall]`, `[data-wall-plane]`, `[data-col]` | **tilted 3D card wall**: plane un-tilts as you scroll, columns drift in opposite directions, gentle pointer tilt (`card-wall-3d`, `card-tilt`) |
-| 5 | How it works | `[data-steps]`, `[data-rail]` | scrubbed progress rail + staggered step cards (swap for `svg-path-draw` if you want a drawn line) |
+| 5 | How it works | `[data-steps]`, `[data-rail]` | scrubbed progress rail + staggered step cards (swap for `stroke-reveal` if you want a painted brush line) |
 | 6 | CTA | `[data-magnetic]`, `[data-magnetic-label]` | **magnetic button**: the round CTA and its label follow the pointer inside a padded zone, then spring home (`magnetic-button`) |
 | — | Footer | `[data-wordmark]` | big gradient wordmark with slow parallax; credit line |
 
@@ -50,7 +50,7 @@ Smooth scroll is **Lenis** (`window.lenis`, driven by `tools/qa.py`) synced to G
      `<div class="tile"><img src="…" alt="" width="800" height="600" loading="lazy"></div>` and add
      `.tile img{width:100%;height:100%;object-fit:cover}`. 5 columns × 3 tiles; odd columns drift up, even down (`data-col="-1|1"`).
    - Marquee: edit row 1 (`data-swap="marquee.N"`); row 2 is decorative and `aria-hidden`. For logos, put the owner's
-     real logo SVGs in `.marquee__track` with `alt` text and drop the `.o` outline class.
+     real logos as PNG/WebP `<img>` in `.marquee__track` with `alt` text (never SVG) and drop the `.o` outline class.
 5. **Add / remove sections.** Each `<section>` is independent. Reveals hook onto `[data-reveal]` (single
    element) and `[data-stagger]` (animates its children). Don't add a second pinned section right after the hero.
 6. **Links.** Nav anchors use `#features`, `#showcase`, `#process`, `#cta`; Lenis smooth-scrolls any `a[href^="#"]`.

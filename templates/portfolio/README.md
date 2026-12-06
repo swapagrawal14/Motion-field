@@ -1,8 +1,8 @@
 # Portfolio template — midnight navy + cyan
 
 A creative portfolio in the Motion Field house style: midnight navy, one cyan accent, heavy tight sans
-(Inter Tight 600), mono labels (JetBrains Mono). **Every visual is CSS, inline SVG or a 2D canvas — no
-image files.** No build step.
+(Inter Tight 600), mono labels (JetBrains Mono). **Every visual is CSS, a 2D canvas, WebGL or a
+generated raster — no SVG anywhere** (hard rule). No build step.
 
 ```text
 templates/portfolio/
@@ -24,8 +24,8 @@ Design lint: `python3 tools/design_lint.py templates/portfolio/ --out qa/portfol
 | 2 | Marquee | `.marquee__track` | infinite **marquee**, pauses on hover, static wrap on reduced motion (`marquee`) |
 | 3 | Work | `[data-hscroll]`, `[data-tilt]` | **pinned horizontal scroll** with a native swipe row on mobile (`horizontal-scroll`) + subtle **card tilt** (`card-tilt`) |
 | 4 | About | `[data-count]` | count-up stats, CSS portrait art |
-| 5 | Process | `[data-path]` | **SVG path draw** with steps lighting up (`svg-path-draw`) |
-| 6 | Journal | `[data-distort]` | **hover distortion** on the thumbnails (`image-hover-distortion`) |
+| 5 | Process | `[data-path]` | **stroke reveal**: a generated brush-stroke raster paints itself along its path with scroll, steps light up as the tip passes (`stroke-reveal`, `js/stroke-reveal.js`) |
+| 6 | Journal | `[data-distort]` | **hover distortion**: generated thumbnails (`assets/dune|iris|pool.webp`) ripple through one small WebGL pass with a generated noise plate (`image-hover-distortion`, `js/warp-hover.js`) |
 | 7 | CTA | `[data-magnetic]` | **magnetic button** (`magnetic-button`) |
 | — | Footer | `.foot__word` | gradient wordmark, credit line |
 
@@ -52,6 +52,6 @@ and switched off under reduced motion.
   magnetic pull and the distortion; the path is fully drawn and all content is visible.
 - Keyboard focus rings on every link and button; the skip link is first in the tab order.
 - The horizontal gallery becomes a native swipe row under 760 px.
-- No images, no fonts beyond two families, no JavaScript libraries: the page is ~30 KB of HTML/CSS/JS.
+- No fonts beyond two families, no JavaScript libraries: ~30 KB of HTML/CSS/JS plus ~95 KB of generated rasters (stroke, map, three thumbnails, noise plate). Serve over http(s): canvas/WebGL read the rasters.
 
 Crafted by Dr. Swapnil Agrawal.

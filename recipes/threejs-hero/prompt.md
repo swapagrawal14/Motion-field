@@ -14,7 +14,7 @@ Add a **three.js hero object** to [the hero]. A lit object (torus knot or [your 
 
 **Accessibility and fallbacks**
 - `prefers-reduced-motion: reduce`: one still frame, no loop, no pointer.
-- If three.js or WebGL fails, keep a CSS/SVG stand-in so the hero still looks finished.
+- If three.js or WebGL fails, keep a CSS or raster (WebP) stand-in so the hero still looks finished.
 
 **Look**
 Cyan and violet rim light on deep navy, object off-centre with the headline to one side. Vanilla JS + three.js ESM, no build step.

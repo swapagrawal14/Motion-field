@@ -1,7 +1,7 @@
 # Event / invite template — near-black + acid lime
 
 A one-page event site in a poster-like system: near-black, one acid-lime accent, hard grotesque
-(Space Grotesk 700) with IBM Plex Mono labels. **Every visual is CSS or inline SVG — no image files.**
+(Space Grotesk 700) with IBM Plex Mono labels. **Every visual is CSS or a generated raster — no SVG anywhere** (hard rule).
 No build step.
 
 ```text
@@ -23,7 +23,7 @@ Design lint: `python3 tools/design_lint.py templates/event/ --out qa/event-lint`
 | 1 | Hero | `[data-split]`, `[data-cd]` | **letter stagger** on load (`letter-stagger`), live countdown, grid backdrop |
 | 2 | Ticker | `.marquee__track` | **infinite marquee** in accent colour, static wrap on reduced motion (`marquee`) |
 | 3 | Lineup | `[data-tilt]` | **3D card tilt** on six acts (`card-tilt`) |
-| 4 | Schedule | `[data-path]` | **SVG path draw** with the four slots lighting up (`svg-path-draw`) |
+| 4 | Schedule | `[data-path]` | **stroke reveal**: a generated brush-stroke raster (`assets/stroke.webp` + `stroke.map.png`) paints itself along its path with scroll, the four slots light up as the tip passes (`stroke-reveal`, `js/stroke-reveal.js`; serve over http — on `file://` the whole stroke shows) |
 | 5 | Venue | `.venue__map` | CSS map with a pulsing pin (stopped under reduced motion) |
 | 6 | Tickets | `[data-magnetic]` | three tiers + **magnetic button** (`magnetic-button`) |
 | 7 | FAQ | `details` | native accordions, animated `+` marker |
@@ -51,6 +51,6 @@ after the date passes (it clamps at 00).
   tilt, the magnetic pull and the pulsing pin; the timeline is fully drawn and all content is visible.
 - Keyboard focus rings on every link, button and lineup card; the skip link is first in the tab order.
 - FAQ uses native `<details>` — no JS, no ARIA wiring needed.
-- No images, no libraries: ~35 KB of HTML/CSS/JS.
+- No libraries: ~35 KB of HTML/CSS/JS plus one ~65 KB brush-stroke raster and its reveal map.
 
 Crafted by Dr. Swapnil Agrawal.

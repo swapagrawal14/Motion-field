@@ -47,6 +47,12 @@ magnetic buttons. Every move is plain vanilla HTML/CSS/JS with a reduced-motion 
 
 ## What's new in this update
 
+**Latest: No SVG, anywhere.** Every recipe and template is now raster + CSS + canvas/WebGL. `svg-path-draw` became
+**[stroke reveal](recipes/stroke-reveal/)** (a generated brush stroke paints itself along its own path:
+`tools/stroke_map.py` + `assets/stroke-reveal.js`), the image warp is a tiny WebGL pass over generated pictures
+(`assets/warp-hover.js`), favicons are generated PNGs, grain is a generated film-grain WebP, charts and link
+graphs are CSS, and `tools/design_lint.py` fails on any SVG (`--svg-only` for a fast static check).
+
 **Picture first** — [docs/PICTURE_FIRST.md](docs/PICTURE_FIRST.md) is the method behind the 3D portfolio: name one metaphor, generate the first screen as a finished poster, split it into layers, rebuild it pixel-close, then bring every layer to life. It works for any site, web app, game or reel, and has an anti-boring checklist and a comp prompt skeleton. Give any agent this repo and it builds that way.
 
 **Human limb rigs v2** — `python3 tools/limb_rig.py` builds a cut-out puppet from separately generated parts
@@ -126,7 +132,7 @@ shows the end state. Actors that warp must be wrapper divs. Raster FX kit in `as
   an envelope signup, all CSS. `tools/treatments.py` writes it and `tools/brief.py` routes scrapbook,
   Pinterest, moodboard, aesthetic, journal, collage and polaroid briefs to it.
 - **AGENTS.md** — the Chromium system-library step for bare Linux boxes, the rig flow (neutral on green →
-  edit each expression → `rig.py align` → `rig-player.js`) and an optional **No SVG** house rule.
+  edit each expression → `rig.py align` → `rig-player.js`) and the **No SVG** rule (now a hard rule for everything).
 
 **Credits.** The rig technique (edit one neutral, never redraw; register every frame back onto it) comes from
 Swapnil Agrawal's Rigpop family: [rigpop](https://github.com/swapagrawal14/rigpop),
@@ -205,7 +211,8 @@ templates/product-launch/  launch page with hero, tour, spec switcher, roadmap, 
 templates/gallery/    image board: masonry, six hover treatments, custom cursor, pinned strip (vanilla)
 tools/qa.py           Playwright QA runner: screenshots, contact sheet, console/network/overflow/LCP/weight;
                       --record writes a top-to-bottom scroll MP4 (WebM without ffmpeg)
-tools/design_lint.py  accent budget, pinned sections, layout animation and duration gates
+tools/design_lint.py  accent budget, pinned sections, layout animation, duration and the hard No-SVG gate (--svg-only)
+tools/stroke_map.py   generated brush stroke -> reveal map, so it paints itself along its own path
 tools/frames.py       video (ffmpeg) or built-in turntable → WebP frame sequence + poster + manifest
 tools/style_ref.py    reference URL/screenshot → DESIGN.md tokens (palette, type, radii, image prompt)
 tools/brief.py        one-line brief -> register, starter template, recipe shortlist, the big moment
@@ -220,6 +227,8 @@ assets/limb-rig.js    MFLimb canvas player for limb rigs: pose, wave, walk, nod,
 assets/scene.js       MFScene gag engine: actors + timeline steps, load/inview/tap/scroll triggers, seeded raster FX (no SVG)
 assets/fx/            raster FX kit for scene.js + manifest.json
 tools/examples/scene-demo.html  MFScene demo (stomp -> squeeze -> paste ribbon)
+assets/stroke-reveal.js  MFStroke: scroll-painted brush-stroke raster (recipes/stroke-reveal)
+assets/warp-hover.js  MFWarp: WebGL hover displacement over a generated picture
 assets/rigs/          five ready rigs: frog, cat, bird, hamster, snail
 tools/trailer.py      15 s site trailer: cold open (--intro cold|kinetic|card|none) + scroll-through + end card (MP4 with ffmpeg)
 tools/promo.py        launch/promo video: cold open + captioned beats (scroll/zoom/hover/click/type) + CTA card, 16:9 + 9:16
@@ -244,7 +253,7 @@ python3 tools/promo.py http://localhost:8080/templates/product-launch/ --script 
 
 Exit code is non-zero when a gate fails (console errors, failed requests, horizontal overflow, LCP or weight
 over budget), so agents can loop on it. `design_lint.py` adds the gates screenshots cannot see: accent under
-10%, one pinned section at a time, no layout properties animated, no finite motion over 1.4 s.
+10%, one pinned section at a time, no layout properties animated, no finite motion over 1.4 s, no SVG.
 
 ---
 

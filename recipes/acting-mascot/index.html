@@ -147,7 +147,7 @@ html.reduce-motion .mascot[data-pose="idle"] .mascot__pose--idle { animation: no
 <header class="wrap mf-intro">
   <p class="mono mf-eyebrow">Recipe 20 · Characters</p>
   <h1 class="mf-h1">A guide who <span class="soft">acts</span> the page.</h1>
-  <p class="mf-lede">A painted-cutout mascot changes pose as you scroll: idle at the top, reading in the story, surprised at the reveal, waving at the end. Pose first, motion second — the same method as the video pose packs, in SVG.</p>
+  <p class="mf-lede">A painted-cutout mascot changes pose as you scroll: idle at the top, reading in the story, surprised at the reveal, waving at the end. Pose first, motion second — the same method as the video pose packs, with generated raster poses.</p>
   <div class="mf-meta"><span class="mf-pill mf-pill--accent">weight · small</span>
 <span class="mf-pill">deps · none</span>
 <span class="mf-pill">trigger · scroll + buttons</span>
@@ -201,7 +201,7 @@ html.reduce-motion .mascot[data-pose="idle"] .mascot__pose--idle { animation: no
 <section class="wrap mf-notes" aria-label="Notes">
 <article class="mf-note"><span class="mono">Use it for</span><h2>A page with a host</h2><p>Guides, explainers, kids' products, onboarding — anywhere a character can point at the next thing. Keep it to one mascot and four or five poses; more becomes a cartoon, not a website.</p></article>
 <article class="mf-note"><span class="mono">Knobs</span><h2>Tune the acting</h2><ul><li><code>data-pose</code> on the mascot: idle / read / surprised / wave</li><li><code>rootMargin: -42% 0 -42%</code> sets the scroll trigger band</li><li><code>.5s var(--spring)</code> pose transitions</li><li><code>mascot-breathe</code> 4.6 s idle loop</li></ul></article>
-<article class="mf-note"><span class="mono">Reduced motion & perf</span><h2>Instant poses</h2><p>Under reduced motion every transition is removed and the blink stops — the pose still changes instantly, because state is not motion. The SVG is one inline file, no images, no libraries.</p></article>
+<article class="mf-note"><span class="mono">Reduced motion & perf</span><h2>Instant poses</h2><p>Under reduced motion every transition is removed and the blink stops — the pose still changes instantly, because state is not motion. Four transparent WebP poses, no libraries, no SVG.</p></article>
 </section>
 </main>
 <footer class="wrap mf-foot mono"><span>Motion Field · recipe / acting-mascot</span><span>Vanilla HTML, CSS, JS · no build step</span></footer>

@@ -52,7 +52,7 @@ REGISTERS = {
             "elegant", "refined", "quiet", "luxury", "craft", "handmade", "ceramic", "fashion",
         ],
         "template": "templates/portfolio/",
-        "recipes": ["scroll-drift", "svg-path-draw", "letter-stagger", "blur-reveal",
+        "recipes": ["scroll-drift", "stroke-reveal", "letter-stagger", "blur-reveal",
                     "image-hover-distortion", "page-transition", "hover-pulse"],
         "moment": "a scroll-drift hero where the serif headline and the photo separate at different speeds",
         "avoid": [
@@ -210,7 +210,7 @@ def plan_markdown(brief: str, key: str, meta: dict, warns: list[str], stack: str
         "magnetic-button": "the CTA answers the hand",
         "field-cursor": "site-wide pointer language",
         "scroll-drift": "headline and image separate at different speeds",
-        "svg-path-draw": "a hand-drawn line connects two ideas",
+        "stroke-reveal": "a generated brush stroke paints itself between two ideas",
         "letter-stagger": "type arrives with a rhythm",
         "image-hover-distortion": "portfolio images respond to the pointer",
         "page-transition": "chapters feel continuous",
@@ -233,6 +233,9 @@ def plan_markdown(brief: str, key: str, meta: dict, warns: list[str], stack: str
         "## Do not do",
         "",
     ]
+    lines += ["- **No SVG — rasters from image models.** No inline svg elements, .svg files, svg data URIs, SVG filters or "
+              "path animation. Pictures, icons, strokes, grain and favicons are generated rasters (on #00FF00, keyed to "
+              "WebP with tools/cast_cut.py); everything else is CSS, canvas or WebGL."]
     lines += [f"- {a}" for a in reg["avoid"]]
     lines += [
         "",

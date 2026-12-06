@@ -14,6 +14,8 @@ author: Dr. Swapnil Agrawal
 > 3. **Still nothing?** Ask the human to attach images or generate the poster for you. Do not fall back to SVG.
 > Icons = generated WebP or plain text glyphs. Lines and textures = CSS gradients, borders, `clip-path` on
 > raster, or canvas. Before handing over: `python3 tools/no_svg.py <site>` must print `no_svg: PASS`.
+> Line draws: [`recipes/stroke-reveal/`](recipes/stroke-reveal/) (brush raster). Image warps: WebGL `assets/warp-hover.js`.
+> `tools/design_lint.py` runs the same check on every page (`--svg-only` for the static gate alone).
 
 > **Start every build with [docs/PICTURE_FIRST.md](docs/PICTURE_FIRST.md):** poster first, then layers, then motion. That is how this repo avoids the generic AI look.
 
@@ -62,9 +64,9 @@ Why: people remember the moment the page responded to them. Decoration they skip
 |---|---|---|
 | Hero | promise + one CTA in 3 seconds | pinned hero shrink, scroll-scrub video hero, three.js hero object, shader background, letter stagger, text scramble |
 | Logos / proof | trust | infinite marquee (pause on hover) |
-| Features | what it does | blur reveal, card tilt, hover pulse, SVG path draw linking steps |
+| Features | what it does | blur reveal, card tilt, hover pulse, stroke reveal (brush raster) linking steps |
 | Showcase / work | show, don't tell | horizontal scroll section, 3D tilted card wall, image hover distortion |
-| Story / process | sequence | scroll drift, SVG path draw, pinned steps with progress rail |
+| Story / process | sequence | scroll drift, stroke reveal (brush raster), pinned steps with progress rail |
 | Interactive toy | delight, memorable | pointer parallax, shaders, field cursor |
 | Guide / explainer | host the page | character scene (cast entrance + typewriter), acting mascot (4 poses), page transition between chapters |
 | Anywhere | feedback you can hear | UI sound kit — muted by default, opt-in toggle |
@@ -116,9 +118,9 @@ Six questions. A "no" is a bug, not a taste call.
    dog hates". Specific beats polished, every time.
 6. **Would you ship this on your own name?** If you are explaining away a section, cut the section.
 7. **Is anything drawn in code that should have been drawn?** A character or illustration assembled from
-   `<circle>`/`<path>` is clip-art. Generate it on flat magenta, key it out (`tools/cast_cut.py`), ship a
-   transparent WebP. SVG is for icons, charts and stroke paths — not for art. (Under the optional
-   **No SVG** house rule in AGENTS.md §5, not even for those.) Need it to act? Rig it: one neutral, edits of
+   vector shapes is clip-art. Generate it on flat `#00FF00`, key it out (`tools/cast_cut.py`), ship a
+   transparent WebP. **No SVG at all** — not for art, icons, charts or line draws: icons are keyed WebP, charts
+   are CSS, lines are `stroke-reveal` brush rasters, warps are WebGL. Need it to act? Rig it: one neutral, edits of
    that same image for each face, `tools/rig.py align`, `assets/rig-player.js` (AGENTS.md, *Rigged characters*).
 
 `python3 tools/taste_lint.py <target>` scores the first five automatically (type, tokens, motion, uniform

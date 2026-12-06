@@ -11,6 +11,10 @@ tokens to your art direction. **One big moment per screen**; the rest stay quiet
 Every recipe already handles `prefers-reduced-motion`, pauses work offscreen, and animates only
 `transform` / `opacity` / `filter`. Check yours with `python3 tools/qa.py recipes/<slug>/`.
 
+**No SVG — rasters from image models.** No recipe uses inline `svg` elements, SVG files, SVG data URIs or SVG filters;
+pictures, strokes, icons, grain and favicons are generated rasters (keyed to WebP / PNG), everything else is CSS,
+canvas or WebGL. `python3 tools/design_lint.py --svg-only recipes/` must report no SVG.
+
 Weight: **tiny** < 3 KB JS, **small** < 10 KB, **heavy** = pulls a library. Vanilla unless the deps column says otherwise.
 
 ## Scroll-linked & entrances
@@ -21,7 +25,7 @@ Weight: **tiny** < 3 KB JS, **small** < 10 KB, **heavy** = pulls a library. Vani
 | [**Pointer parallax (orbit)**](pointer-parallax/) · [demo](pointer-parallax/index.html) · [prompt](pointer-parallax/prompt.md) | Interactive toy / hero | pointer | bodies at 3 depths follow the pointer with lerp, idle drift on touch | tiny | none |
 | [**Soft-focus reveal**](blur-reveal/) · [demo](blur-reveal/index.html) · [prompt](blur-reveal/prompt.md) | Features / any entrance | entrance (once) | blur → clear + short lift when a block enters view | tiny | none |
 | [**Letter stagger**](letter-stagger/) · [demo](letter-stagger/index.html) · [prompt](letter-stagger/prompt.md) | Hero / section titles | entrance + hover replay | headline letters ease in one by one, replay on hover | tiny | none |
-| ~~SVG path draw~~ **DEPRECATED (no-SVG repo; use canvas/CSS line draw)** [old](svg-path-draw/) · [demo](svg-path-draw/index.html) · [prompt](svg-path-draw/prompt.md) | Process / story | scroll-linked | a line draws (and retraces) with scroll to connect steps | tiny | none |
+| [**Stroke reveal**](stroke-reveal/) · [demo](stroke-reveal/index.html) · [prompt](stroke-reveal/prompt.md) | Process / story | scroll-linked | a generated brush-stroke raster paints itself along its own path (and un-paints) with scroll to connect steps; `tools/stroke_map.py` + `assets/stroke-reveal.js` | small (~65 KB art) | none |
 | [**Hover pulse**](hover-pulse/) · [demo](hover-pulse/index.html) · [prompt](hover-pulse/prompt.md) | Features / pricing cards | hover + focus | cards lift, glow and pulse a ring on hover and keyboard focus | tiny | none |
 
 ## Micro-interactions & backgrounds
@@ -44,7 +48,7 @@ Weight: **tiny** < 3 KB JS, **small** < 10 KB, **heavy** = pulls a library. Vani
 | [**Horizontal scroll section**](horizontal-scroll/) · [demo](horizontal-scroll/index.html) · [prompt](horizontal-scroll/prompt.md) | Showcase / work | scroll-linked (pinned) | vertical scroll drives a sideways gallery; native swipe row on mobile / reduced motion | small | none |
 | [**3D tilted card wall**](card-wall-3d/) · [demo](card-wall-3d/index.html) · [prompt](card-wall-3d/prompt.md) | Showcase / hero backdrop | scroll-linked + pointer | a perspective-tilted wall of preview cards drifting in columns | small–medium (images) | none |
 | [**three.js hero object**](threejs-hero/) · [demo](threejs-hero/index.html) · [prompt](threejs-hero/prompt.md) | Hero | time + pointer + scroll | a lit 3D object that turns with the pointer and scroll; CSS fallback | heavy (~150 KB gz three.js) | three.js (CDN/ESM) |
-| [**Image hover distortion**](image-hover-distortion/) · [demo](image-hover-distortion/index.html) · [prompt](image-hover-distortion/prompt.md) | Showcase / work list | pointer (hover) | images ripple/displace under the pointer; SVG filter (WebGL upgrade path) | small | SVG filter |
+| [**Image hover distortion**](image-hover-distortion/) · [demo](image-hover-distortion/index.html) · [prompt](image-hover-distortion/prompt.md) | Showcase / work list | pointer (hover) | generated pictures ripple/displace under the pointer through one small WebGL pass (`assets/warp-hover.js`) and a generated noise plate | small | WebGL (no library) |
 | [**Infinite marquee**](marquee/) · [demo](marquee/index.html) · [prompt](marquee/prompt.md) | Logos / proof | time (pause on hover) | seamless looping strip of logos or words; static row on reduced motion | tiny | none |
 | [**Page transition**](page-transition/) · [demo](page-transition/index.html) · [prompt](page-transition/prompt.md) | Between pages | click (navigation) | a wipe covers the old page and reveals the next; View Transitions API with curtain fallback | tiny | none |
 | [**Scroll-scrub video hero**](scroll-scrub-hero/) · [demo](scroll-scrub-hero/index.html) · [prompt](scroll-scrub-hero/prompt.md) | Hero | scroll-linked (pinned) | a WebP frame sequence on canvas; scroll position picks the frame (Apple-style) | medium (frames) | none |
@@ -61,10 +65,10 @@ Weight: **tiny** < 3 KB JS, **small** < 10 KB, **heavy** = pulls a library. Vani
 ## Pairing guide
 
 - **Landing page:** pinned-hero-shrink *or* shader-background + text-scramble → marquee (proof) → card-tilt / hover-pulse
-  features → canvas line-draw process → magnetic-button CTA.
+  features → stroke-reveal process → magnetic-button CTA.
 - **Portfolio:** threejs-hero *or* letter-stagger hero → horizontal-scroll or card-wall-3d work → image-hover-distortion
   list → page-transition between case studies → field-cursor site-wide.
-- **Product story:** scroll-scrub-hero (turntable) → svg-path-draw (how it works) → acting-mascot as the guide →
+- **Product story:** scroll-scrub-hero (turntable) → stroke-reveal (how it works) → acting-mascot as the guide →
   magnetic-button CTA.
 - **Never stack two pinned sections back to back**, and keep at most one WebGL context alive per screen.
 
