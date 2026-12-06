@@ -143,6 +143,45 @@ drawing plus edits of that same drawing**; the body never moves, so a face swap 
    change faces. Working demo: [`recipes/rigged-cast/`](recipes/rigged-cast/). For small limb sways on a
    single cutout, `rig.py parts` splits it into pivoted layers (keep swings ≤ 10°).
 
+### Animate ANY image (image → layers → page → reel)
+
+When someone hands you an image they made (a cover, a poster, a 3D render, a character sheet) and says "make it
+move", use `tools/animate_image.py` and the [`recipes/image-to-motion/`](recipes/image-to-motion/) engine.
+Worked example: [`templates/portfolio-3d/`](templates/portfolio-3d/), story in
+[docs/guides/portfolio-3d-how-it-was-made.md](docs/guides/portfolio-3d-how-it-was-made.md).
+
+```bash
+# one command: split into layers -> build the page (-> render the reel)
+python3 tools/animate_image.py auto cover.png --backend ming-space --mode rig --out sites/me --reel
+
+# step by step
+python3 tools/animate_image.py plan    cover.png --name me --out work/me --title PORTFOLIO   # palette, layer plan, prompt pack, ANIMATE.md
+python3 tools/animate_image.py grid    cover.png --out work/me/grid.png                       # % grid to read boxes off
+python3 tools/animate_image.py extract cover.png --backend ming-space --mode design --layers 6 --out work/me --site sites/me
+python3 tools/animate_image.py build   work/me/layers.json --out sites/me
+python3 tools/animate_image.py promo   work/me/layers.json --site sites/me --run              # promo.py --both --sfx, cursor on
+```
+
+**Layer splitting backends** (`extract --backend`):
+
+| Backend | What it runs | Notes |
+|---|---|---|
+| `ming-space` | the public Hugging Face Space `inclusionAI/Ming-Image-0.2-Design-Layer` via `gradio_client` (`/decompose`) | ZeroGPU, 1-12 layers, `--resolution 512|1024`, 12 steps, CFG 2.0. `HF_TOKEN` is optional, but anonymous quota runs out fast |
+| `sglang` | your `sglang serve --model-path .../Ming-Image-0.2-Design-Layer` (`--server http://host:30000`) | `POST /v1/images/edits` with `num_layers`, `response_format=b64_json`; every `data[]` entry is one ordered layer, all saved |
+| `local` | the official `infer.py --task layer-decompose` in a clone of [inclusionAI/Ming-Image](https://github.com/inclusionAI/Ming-Image) (`--ming-repo`) | needs one 80 GB GPU |
+| `chroma` | offline: crop each `--box id=x,y,w,h` (%) and key the flat background (`cast_cut.py`) | no model; the background layer gets the cuts painted out |
+
+**Modes** (`--mode`): `design` (general graphic-design decomposition, `--layers N`), `rig` (character rigging:
+front hair, eyes, brows, mouth, head, topwear, arms, bottomwear, legs, back hair, background, front to back;
+`--parts` to override), `bbox` (`--boxes "id:x0,y0,x1,y1[:target]"`, normalized 0-1, the model's 0-999 scale
+also accepted). `--prompt-file` takes a full Ming layer specification. Raw layers land in `work/me/ming/layer_NN.png`
+(layer 1 front-most) with `ming.json`; `extract` crops them to WebP in `<site>/assets/layers/` and writes
+`layers.json` with positions, z order, depth and motion presets: rig parts share one depth and a `group`, hair
+gets `hair-sway`, eyes `blink`, topwear `breathe`, arms `arm-wave` (hover/click any part); design/bbox layers
+get front-to-back parallax and small ones `bob` + `pop-hover`. **Never fake model output:** if a backend fails,
+`extract` exits 3 with the error and writes nothing; say so and use another backend or the chroma fallback.
+Ming-Image-0.2-Design-Layer is MIT-licensed (inclusionAI, 6B DiT, released 2026-12-01).
+
 `tools/expressions.py` is the sibling path for rigpop-forge packs (face patches on one base; used by
 `recipes/expression-cast/`). Use rig.py + rig-player.js for whole-frame swaps and poses, expressions.py when
 you need Forge interop.
@@ -238,9 +277,16 @@ tools/rig.py        rigging: prompts (edit-prompt pack), align (frames -> WebP +
 tools/expressions.py rigpop-forge face-patch packs (build / bundle / qa / export / import)
 assets/rig-player.js plays rig.py frame-sets: bob, blinks, reactions, chorus, talk, wave; no SVG
 tools/trailer.py     15 s site trailer: cold open (--intro cold|kinetic|card|none) + scroll-through + end card (MP4 with ffmpeg)
-tools/promo.py      launch/promo video: cold open (--intro), captioned beats (scroll/zoom/hover/click/type), end card + CTA, --both 16:9 + 9:16, --sfx
+tools/promo.py      launch/promo video: cold open (--intro), captioned beats (scroll/zoom/hover/click/type), end card + CTA, --both 16:9 + 9:16, --sfx, --cursor
 tools/examples/     promo-shots.json, the promo.py --script example
+tools/animate_image.py image -> layers -> page -> reel: plan, grid, extract (--backend ming-space|sglang|local|chroma), cut, build, promo, auto
+tools/ming_layers.py Ming-Image-0.2-Design-Layer client (HF Space / SGLang / local infer.py; design, rig, bbox modes)
+recipes/image-to-motion/ the layer engine (stage.css + stage.js) and its demo
+templates/portfolio-3d/  Dr. Swapnil Agrawal's 3D cover as a living page; media/ holds its promo
+docs/guides/        how-it-was-made guides (portfolio-3d)
 tools/sfx.py        renders the UI sound kit to WAV (the WebAudio version is assets/ui-sound.js)
 assets/ui-sound.js  procedural WebAudio sound kit, muted by default
 index.html, app.js, styles.css, assets/   the Motion Field showcase site itself
 ```
+
+Crafted by Dr. Swapnil Agrawal.

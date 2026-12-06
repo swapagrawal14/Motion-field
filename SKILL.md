@@ -112,8 +112,18 @@ Six questions. A "no" is a bug, not a taste call.
 grids, placeholder copy). Under 60 means the page would be mistaken for a template — the register is wrong,
 not the code.
 
+## Someone gives you an image and says "make it move"
+Do not redraw it. Split it into layers and keep its own look: `python3 tools/animate_image.py auto <image>
+--backend ming-space --mode design|rig|bbox --out sites/<slug>` (Ming-Image-0.2-Design-Layer, MIT; or `sglang` /
+`local` on a GPU, or the offline `chroma` fallback), then give each layer one motion with a reason: parallax by
+depth, bob for floating props, `hair-sway` / `blink` / `breathe` / `arm-wave` for a character's parts, a `glow`
+in the art's own colour, clicks that open real content. Rebuild big type as HTML letters so it can spring. Engine:
+`recipes/image-to-motion/`; worked example and full story: `templates/portfolio-3d/` and
+`docs/guides/portfolio-3d-how-it-was-made.md`. Never present a layer a model did not return.
+
 ## Honest limits (tell the human)
 - AI images drift; check the set side by side and regenerate outliers.
+- Ming layer splitting needs a big GPU: the free Space has a ZeroGPU quota (an `HF_TOKEN` raises it); occluded parts come back inpainted by the model, so check every layer.
 - Heavy WebGL/three.js costs battery on phones; recipes degrade to a still image on low-power / reduced motion.
 - Scroll-jacking styles (full-page snap, pinned everything) hurt usability; recipes avoid them by default.
 - Facts, prices and claims must be checked by the human before launch.
@@ -122,3 +132,5 @@ not the code.
 - Show art direction + first section screenshots before building everything.
 - Never deploy or publish in the person's name without asking.
 - Credit line exactly as the person specifies (e.g. "Dr. Swapnil Agrawal").
+
+Crafted by Dr. Swapnil Agrawal.

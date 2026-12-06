@@ -30,8 +30,20 @@ magnetic buttons. Every move is plain vanilla HTML/CSS/JS with a reduced-motion 
   `plan` (palette, layer plan, prompt pack), `grid`, `extract` (split into layers), `cut`, `build` (the page from
   `layers.json`), `promo` (the reel). Per-layer effects: bob, sway, pop, spin, tilt, squash, `glow` with its own
   colour, and part presets `hair-sway`, `blink`, `breathe`, `arm-wave`.
+- **Ming-Image layer splitting** — `animate_image.py extract --backend ming-space|sglang|local|chroma --mode
+  design|rig|bbox` (new `tools/ming_layers.py`) splits any image into ordered RGBA layers with
+  [Ming-Image-0.2-Design-Layer](https://huggingface.co/inclusionAI/Ming-Image-0.2-Design-Layer) (inclusionAI, 6B
+  DiT): through its free Hugging Face Space, your own SGLang server or the official `infer.py`. Rig mode returns a
+  character's hair, eyes, brows, mouth, head, garments, arms and legs, which map to `hair-sway`, `blink`,
+  `breathe` and `arm-wave`; bbox mode pulls out objects by box. The offline chroma-key path stays as the fallback.
+  One command: `python3 tools/animate_image.py auto cover.png --backend ming-space --mode rig --out sites/me --reel`.
+- **Guide: [how Portfolio 3D was made](docs/guides/portfolio-3d-how-it-was-made.md)** — source render, layer plan,
+  chroma-green generations, keying, rigging, letters, parallax, rooms, QA gates and the promo, step by step.
 - **`promo.py --cursor`** — a visible pointer glides to every hover/click target and pulses on click.
 - Credit line everywhere is now **Dr. Swapnil Agrawal**.
+
+**Licence note.** Ming-Image-0.2-Design-Layer and the inclusionAI/Ming-Image code are **MIT**-licensed (released
+1 December 2026). Motion Field calls the model (Space, SGLang or your local copy); it does not bundle its weights.
 
 **Earlier: rigged casts and a fifth register**
 
