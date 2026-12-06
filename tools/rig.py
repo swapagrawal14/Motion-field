@@ -17,6 +17,12 @@ one limb changes, then register every edit back onto the neutral so the swap nev
     python3 tools/rig.py parts assets/cast/cat.webp --name cat --out assets/rigs/cat-parts \\
         --part head=70,10,220,190@180,190 --part tail=250,300,104,140@262,420
 
+    # 4. action keyframes (jump, stomp, lay an egg): one neutral -> N whole-body keyframes, registered on the
+    #    feet / centre / head, exported with a "sequences" block the player runs with player.play("jump")
+    python3 tools/rig.py seq-prompts raw/kid.png --name kid --action jump --out rigs/kid/src --style "..."
+    python3 tools/rig.py align rigs/kid/src/kid-neutral-green.png rigs/kid/src/kid-{crouch,launch,air,stomp,recover}.png \
+        --name kid --out assets/rigs/kid --anchor feet --seq jump:12:0 --hold stomp=140
+
 Then drop `assets/rig-player.js` in the page and mount: <div data-rig="assets/rigs/frog/manifest.json"></div>.
 Frames are named by the file stem after the character name ("frog-blink.png" -> "blink"); the reserved
 names the player understands are neutral, blink, smile, sing, surprised, talkA, talkO, waveUp, waveDown, lean.
@@ -60,6 +66,59 @@ POSES = {
     "cheer": "Change ONLY both arms: raised up in a happy cheer, hands open.",
 }
 POSE_ALIAS = {"wave": ["waveUp", "waveDown"]}
+
+# Action keyframes: whole-body poses, each an EDIT of the neutral (never of the previous keyframe).
+ACT_KEEP = ("Edit this exact image. Keep the character's design identical: the same character, same face, same "
+            "proportions, same head size, same scale in the frame, same outfit, same flat colours, same outline weight, "
+            "same drawing style, same solid pure chroma green #00FF00 background, same canvas and framing.")
+ACT_TAIL = ("The whole character stays fully inside the frame with plenty of green around it. No text, no shadow, no "
+            "ground line, no motion lines, no speed lines, no dust, no impact marks, no new objects{extra}, nothing "
+            "touching the edges.")
+ACTIONS = {
+    "jump": [  # anticipation -> launch -> apex -> stomp landing -> recover (6 keys with "squash")
+        ("crouch", "Change ONLY the pose: ANTICIPATION crouch before a big jump. Knees bent deeply, hips low, torso "
+                   "leaning forward, both arms swung down and back behind the body, eyes focused, determined little grin. "
+                   "Feet flat on the same ground line as before."),
+        ("launch", "Change ONLY the pose: LAUNCHING into a jump. Body fully stretched upward, legs straight, toes just "
+                   "leaving the ground, both arms thrown straight up above the head, excited open-mouth smile."),
+        ("air", "Change ONLY the pose: at the TOP of a jump, in mid-air. Knees tucked up toward the chest, both arms "
+                "raised out to the sides, a gleeful wide-open mouth. The whole body is higher in the frame than before."),
+        ("stomp", "Change ONLY the pose: STOMP-LANDING. Both feet slamming flat onto the ground line where the feet "
+                  "were before, knees bent, body compressed low, arms flung out wide to the sides for balance, eyes "
+                  "squeezed, teeth gritted in effort."),
+        ("squash", "Change ONLY the pose: the deepest point of a heavy landing. Feet flat and planted on the ground line, "
+                   "knees bent very deeply into a squat, torso low and forward, hands near the knees, cheeks puffed."),
+        ("recover", "Change ONLY the pose: standing up tall again after a landing, feet planted where they were, both "
+                    "arms spread out wide in a proud 'ta-da!', big happy smile."),
+    ],
+    "lay-egg": [  # for a hen; the egg itself becomes a separate prop in the scene after eggOut
+        ("squat", "Change ONLY the pose: the hen SQUATS low to lay an egg. Legs folded so the body sits lower, feathers "
+                  "fluffed up a little, tail feathers lifted, a focused look."),
+        ("strain", "Change ONLY the pose and face: the hen STRAINS hard. Body puffed round and squeezed, eyes squeezed "
+                   "shut, beak clenched, comb standing up, wings pressed tight to the body. Still squatting low."),
+        ("eggOut", "Change ONLY the pose and face: the egg comes out. One smooth white oval egg is just dropping out "
+                   "below the hen's tail, behind her legs at the bottom, not touching her feet. The hen rises a little, "
+                   "eyes wide in surprise, beak open.", " other than that one egg"),
+        ("proud", "Change ONLY the pose and face: the hen stands tall and PROUD. Chest puffed out, head held high, eyes "
+                  "closed in a satisfied smile, both wings lifted slightly away from the body. No egg in this image."),
+    ],
+    "peck": [
+        ("dip", "Change ONLY the pose: the bird leans forward and dips its head down toward the ground to peck, beak "
+                "nearly at the ground line, tail tipped up. Feet stay planted where they were."),
+        ("peck", "Change ONLY the pose: the beak touches the ground in a quick peck, body tipped fully forward, eyes "
+                 "half closed. Feet stay planted where they were."),
+    ],
+    "squeeze": [
+        ("grip", "Change ONLY the arms and face: both hands clasped together in front of the chest as if gripping "
+                 "something, a determined look."),
+        ("squeeze", "Change ONLY the arms and face: both hands squeezing hard in front of the chest, elbows out, cheeks "
+                    "puffed, eyes squeezed shut, the whole body tensed and slightly shorter."),
+        ("release", "Change ONLY the arms and face: both hands springing open in front of the chest, fingers spread, a "
+                    "delighted open-mouth smile."),
+    ],
+}
+ACTION_ALIAS = {"jump-stomp": "jump", "jump-up": "jump", "land-stomp": "jump", "layegg": "lay-egg", "egg": "lay-egg"}
+ACTION_ANCHOR = {"jump": "feet", "lay-egg": "feet", "peck": "feet", "squeeze": "feet"}
 
 
 # ------------------------------------------------------------------ loading
@@ -106,6 +165,10 @@ def place(src: np.ndarray, shape: tuple[int, int], ox: int, oy: int) -> np.ndarr
 
 
 # ------------------------------------------------------------------ registration
+ACTION_ANCHORS = ("feet", "center", "head", "canvas")
+ANCHORS = ("body", "full", "floor") + ACTION_ANCHORS
+
+
 def is_pose(fid: str) -> bool:
     return any(fid.lower().startswith(p.lower()) for p in list(POSES) + list(POSE_ALIAS))
 
@@ -180,6 +243,78 @@ def register(neutral: np.ndarray, frame: np.ndarray, anchor: str = "body", searc
     return s, (ox - m) / r, (oy - m) / r, v
 
 
+def _mask(alpha: np.ndarray, k: float) -> np.ndarray:
+    im = Image.fromarray(np.clip(alpha, 0, 255).astype(np.uint8))
+    return (np.asarray(im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.BILINEAR)) > 128
+            ).astype(np.float32)
+
+
+def register_action(neutral: np.ndarray, frame: np.ndarray, anchor: str, s: float):
+    """Place an ACTION keyframe (a whole new pose) at a fixed scale s. Returns x, y (frame top-left in neutral
+    pixels) and a fit score.
+
+    feet  : stand on the neutral's floor line (bbox bottom); x where the whole silhouette overlaps the neutral most
+            (a 1-D search, so an egg or a swung arm can't drag the feet sideways)
+    center: silhouette centroid on the neutral's centroid
+    head  : best overlap of the TOP 35 % of the neutral (the head) anywhere in the frame (2-D search); for actions
+            where the head is the steady part (peck, nod, talk-with-arms)
+    """
+    na, fa = neutral[..., 3], frame[..., 3]
+    nb, fb = bbox(na), bbox(fa)
+    if anchor == "center":
+        ny, nx = np.nonzero(na > 128)
+        fy, fx = np.nonzero(fa > 128)
+        return nx.mean() - fx.mean() * s, ny.mean() - fy.mean() * s, None
+    nh = nb[3] - nb[1]
+    score = None
+    x = (nb[0] + nb[2]) / 2 - (fb[0] + fb[2]) / 2 * s
+    y = nb[3] - fb[3] * s
+    for res, rng, step in ((180, 0.3, 2), (420, 6, 1)):
+        r = min(1.0, res / nh)
+        N, F = _mask(na, r), _mask(fa, s * r)
+        m = int(0.6 * max(N.shape)) + F.shape[0]
+        shape = (N.shape[0] + 2 * m, N.shape[1] + 2 * m)
+        Nc = place(N, shape, m, m)
+        if anchor == "head":
+            Nc[m + int((nb[1] + 0.35 * nh) * r):] = 0
+        Nsum = Nc.sum()
+        R = int(rng * max(N.shape)) if rng < 1 else int(rng)
+        cx, cy = int(round(x * r)) + m, int(round(y * r)) + m
+        ys = range(-R, R + 1, step) if anchor == "head" else [0]
+        best = (-1.0, cx, cy)
+        for dy in ys:
+            for dx in range(-R, R + 1, step):
+                P = place(F, shape, cx + dx, cy + dy)
+                inter = (P * Nc).sum()
+                v = inter / (Nsum + (P.sum() if anchor != "head" else inter) - inter + 1e-6) if anchor != "head" \
+                    else inter / (Nsum + 1e-6)
+                if v > best[0]:
+                    best = (v, cx + dx, cy + dy)
+        score, bx, by = best
+        x, y = (bx - m) / r, (by - m) / r
+        if anchor == "feet":
+            y = nb[3] - fb[3] * s  # the floor line is exact, never searched
+    return x, y, score
+
+
+def parse_seq(spec: str):
+    """name:fps:loop[:f1,f2@ms,...]  e.g. jump:12:0  or  egg:8:false:squat,strain@200,eggOut@160,proud"""
+    bits = spec.split(":")
+    if len(bits) < 1 or not bits[0]:
+        raise SystemExit(f"bad --seq '{spec}'. Use name:fps:loop[:frame1,frame2@holdMs,...]")
+    name = bits[0]
+    fps = float(bits[1]) if len(bits) > 1 and bits[1] else 12.0
+    loop = len(bits) > 2 and bits[2].lower() in ("1", "true", "loop", "yes", "y")
+    frames, hold = [], {}
+    if len(bits) > 3 and bits[3]:
+        for f in bits[3].split(","):
+            fid, _, ms = f.strip().partition("@")
+            frames.append(fid)
+            if ms:
+                hold[fid] = int(float(ms))
+    return name, {"frames": frames, "fps": fps if fps != int(fps) else int(fps), "loop": loop, "hold": hold}
+
+
 def transform(frame: np.ndarray, s: float, x: float, y: float, shape: tuple[int, int]) -> np.ndarray:
     """Scale the frame by s and paste at (x, y) in a canvas of `shape` (neutral pixel space)."""
     F = resize_rgba(frame, s)
@@ -211,21 +346,56 @@ def cmd_align(a) -> int:
     out.mkdir(parents=True, exist_ok=True)
     name = a.name or Path(a.neutral).stem.split("-")[0]
     neutral = load_rgba(Path(a.neutral), a.key)
+    nH, nW = neutral.shape[:2]
     x0, y0, x1, y1 = bbox(neutral[..., 3], 8)
     neutral = neutral[y0:y1, x0:x1]
-    m = int(max(neutral.shape[:2]) * a.margin)
+    per = {}
+    for spec in a.frame_anchor:
+        k, _, v = spec.partition("=")
+        if v not in ANCHORS:
+            raise SystemExit(f"bad --frame-anchor '{spec}': anchor must be one of {', '.join(ANCHORS)}")
+        per[k] = v
+    action_mode = a.anchor in ACTION_ANCHORS or any(v in ACTION_ANCHORS for v in per.values()) or bool(a.seq)
+    margin = a.margin if a.margin is not None else (0.6 if action_mode else 0.25)
+    m = int(max(neutral.shape[:2]) * margin)
     shape = (neutral.shape[0] + 2 * m, neutral.shape[1] + 2 * m)
     placed = {"neutral": place(neutral, shape, m, m)}
-    stats = {}
+    stats, order = {}, []
+    nb = bbox(neutral[..., 3])
     for f in a.frames:
         fid = frame_id(Path(f), name)
         if fid in ("neutral", "base"):
             continue
+        anchor = per.get(fid, a.anchor)
         fr = load_rgba(Path(f), a.key)
+        fH, fW = fr.shape[:2]
         fx0, fy0, fx1, fy1 = bbox(fr[..., 3], 8)
         fr = fr[fy0:fy1, fx0:fx1]
+        order.append(fid)
+        if anchor in ACTION_ANCHORS:
+            # a new pose has a new silhouette, so its size can't come from its bbox: every keyframe is an edit of
+            # the same reference canvas, so canvas size carries the scale (pass the green reference as the neutral)
+            same_canvas = abs(nW / nH - fW / fH) < 0.03 * (nW / nH)
+            if a.scale == "canvas" and not same_canvas:
+                print(f"  {fid}: canvas aspect {fW}x{fH} != neutral {nW}x{nH}; falling back to --scale height "
+                      "(pass the neutral-green reference the frames were edited from)")
+            s = (nH / fH if (a.scale == "canvas" and same_canvas) else
+                 (nb[3] - nb[1]) / (fr.shape[0]) if a.scale == "height" else float(a.scale))
+            if anchor == "canvas":
+                x, y, score = fx0 * s - x0, fy0 * s - y0, None
+            else:
+                x, y, score = register_action(neutral, fr, anchor, s)
+            P = transform(fr, s, x + m, y + m, shape)
+            placed[fid] = P
+            st = {"scale": round(s, 4), "dx": round(x, 1), "dy": round(y, 1), "kind": "action", "anchor": anchor}
+            if score is not None:
+                st["fit"] = round(float(score), 3)
+            stats[fid] = st
+            print(f"  {fid:10} {anchor:6} scale {s:.3f}  at ({x:+.0f}, {y:+.0f})" +
+                  (f"  overlap {score:.3f}" if score is not None else ""))
+            continue
         lower = 0.65 if is_pose(fid) else 0.4
-        s, x, y, score = register(neutral, fr, a.anchor, lower=lower)
+        s, x, y, score = register(neutral, fr, anchor, lower=lower)
         P = transform(fr, s, x + m, y + m, shape)
         placed[fid] = P
         bi = body_iou(placed["neutral"], P, lower)
@@ -254,9 +424,33 @@ def cmd_align(a) -> int:
         frames[fid] = fn
         total += (out / fn).stat().st_size
         W, H = im.size
+    sequences = {}
+    holds = {}
+    for spec in a.hold:
+        k, _, v = spec.partition("=")
+        holds[k] = int(float(v))
+    for spec in a.seq:
+        sname, sq = parse_seq(spec)
+        sq["frames"] = sq["frames"] or list(order)
+        missing = [f for f in sq["frames"] if f not in frames]
+        if missing:
+            raise SystemExit(f"--seq {sname}: unknown frame(s) {', '.join(missing)}; have {', '.join(frames)}")
+        for f in sq["frames"]:
+            if f in holds and f not in sq["hold"]:
+                sq["hold"][f] = holds[f]
+        if not sq["hold"]:
+            del sq["hold"]
+        sequences[sname] = sq
+    if sequences:
+        floor = {}
+        for fid, fn in frames.items():
+            al = np.asarray(Image.open(out / fn).getchannel("A"))
+            floor[fid] = bbox(al)[3]
+        print("  floor line (px from top) per frame: " + ", ".join(f"{k} {v}" for k, v in floor.items()))
     manifest = {
         "version": 1, "name": name, "w": W, "h": H, "base": frames["neutral"], "frames": frames,
         "anchor": a.anchor, "align": stats,
+        **({"sequences": sequences} if sequences else {}),
         "hints": {"blinkEvery": [2.6, 6.0], "blinkMs": 120, "talkHoldMs": 90, "react": next(
             (r for r in ("surprised", "smile", "sing") if r in frames), "neutral")},
         "credits": "Frame-set rig by tools/rig.py (Motion Field), technique after Rigpop by Swapnil Agrawal.",
@@ -338,6 +532,63 @@ def cmd_prompts(a) -> int:
     return 0
 
 
+def cmd_seq_prompts(a) -> int:
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    name = a.name or Path(a.neutral).stem
+    src = load_rgba(Path(a.neutral), a.key)
+    x0, y0, x1, y1 = bbox(src[..., 3], 8)
+    src = src[y0:y1, x0:x1]
+    # actions need room: a jump goes up, a stomp goes wide. Keep the figure ~55 % of the canvas height.
+    side = int(max(src.shape[:2]) * a.room)
+    canvas = Image.new("RGBA", (side, side), (0, 255, 0, 255))
+    cut = Image.fromarray(np.clip(src, 0, 255).astype(np.uint8), "RGBA")
+    canvas.alpha_composite(cut, ((side - cut.width) // 2, int(side * 0.62) - cut.height // 2))
+    ref = out / f"{name}-neutral-green.png"
+    canvas.convert("RGB").save(ref)
+
+    keys = []
+    for act in [x.strip() for x in a.action.split(",") if x.strip()]:
+        act = ACTION_ALIAS.get(act, act)
+        if act not in ACTIONS:
+            raise SystemExit(f"unknown action '{act}'. Actions: {', '.join(ACTIONS)} (or pass --frame id=\"...\")")
+        keys += [(act, *k) for k in ACTIONS[act]]
+    for spec in a.frame:
+        fid, _, text = spec.partition("=")
+        keys.append(("custom", fid.strip(), text.strip()))
+    if a.only:
+        want = [x.strip() for x in a.only.split(",")]
+        keys = [k for k in keys if k[1] in want]
+    style = f" Style lock: {a.style}." if a.style else ""
+    who = f" The character is {a.species}." if a.species else ""
+    items = []
+    for k in keys:
+        act, fid, change = k[0], k[1], k[2]
+        extra = k[3] if len(k) > 3 else ""
+        items.append({"id": fid, "action": act, "file": f"{name}-{fid}.png", "reference": ref.name, "kind": "action",
+                      "prompt": f"{ACT_KEEP}{who}{style} {change} {ACT_TAIL.format(extra=extra)}"})
+    acts = list(dict.fromkeys(i["action"] for i in items))
+    anchor = ACTION_ANCHOR.get(acts[0], "feet") if acts else "feet"
+    seqs = " ".join(f"--seq {act}:12:0:" + ",".join(i["id"] for i in items if i["action"] == act) for act in acts)
+    cmd = (f"python3 tools/rig.py align {ref.as_posix()} " + " ".join(f"{out.as_posix()}/{i['file']}" for i in items) +
+           f" --name {name} --out assets/rigs/{name} --anchor {anchor} {seqs}")
+    (out / "seq-prompts.json").write_text(json.dumps({"name": name, "reference": ref.name, "frames": items,
+                                                      "align": cmd}, indent=2))
+    md = [f"# Action keyframes — {name}", "",
+          f"Reference image: `{ref.name}` (the neutral on chroma green, with room to move). **Attach it as the FIRST "
+          "reference to every generation** and edit THAT image every time: never edit the previous keyframe, or the "
+          "design drifts a little more with every step.", "",
+          "Save each result with the file name below (same canvas the model returns), then:", "", "```bash", cmd, "```",
+          "", "Open `check.png`: the onion skin must show feet on one floor line and one head size. A keyframe whose "
+          "head or outfit changed is regenerated, not fixed.", ""]
+    for it in items:
+        md += [f"## {it['action']} · {it['id']} → `{it['file']}`", "", "```text", it["prompt"], "```", ""]
+    (out / "seq-prompts.md").write_text("\n".join(md))
+    print(f"wrote {ref} + seq-prompts.md + seq-prompts.json ({len(items)} keyframes) in {out}")
+    print("align with:  " + cmd)
+    return 0
+
+
 def parse_part(spec: str):
     m = re.match(r"^([A-Za-z][\w-]*)=(\d+),(\d+),(\d+),(\d+)@(\d+),(\d+)(?::([\d.]+))?$", spec.strip())
     if not m:
@@ -393,7 +644,7 @@ def cmd_parts(a) -> int:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="2D rigging: prompt pack, frame aligner, part rig.")
+    ap = argparse.ArgumentParser(description="2D rigging: prompt packs, frame aligner, action sequences, part rig.")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("prompts", help="write an edit-prompt pack + chroma-green reference for the image model")
@@ -413,12 +664,36 @@ def main() -> int:
     p.add_argument("--name", default="")
     p.add_argument("--out", required=True)
     p.add_argument("--key", default="auto", help="RRGGBB or auto (border median); transparent inputs skip keying")
-    p.add_argument("--anchor", choices=["body", "full", "floor"], default="body")
+    p.add_argument("--anchor", choices=list(ANCHORS), default="body",
+                   help="body/full/floor: expression + pose frames (scale fitted). feet/center/head/canvas: ACTION "
+                        "keyframes at a fixed scale, registered on the floor line, the centroid, the head, or the "
+                        "model's own placement on the shared canvas")
+    p.add_argument("--frame-anchor", action="append", default=[], metavar="ID=ANCHOR",
+                   help="per-frame override, e.g. air=canvas to keep the model's jump height")
+    p.add_argument("--scale", default="canvas", help="action frames: canvas (edits of one reference canvas; default), "
+                   "height (bbox height), or a number")
+    p.add_argument("--seq", action="append", default=[], metavar="NAME:FPS:LOOP[:F1,F2@MS,...]",
+                   help="add manifest.sequences[NAME]; frames default to the input order")
+    p.add_argument("--hold", action="append", default=[], metavar="ID=MS", help="extra ms on a frame in every sequence")
     p.add_argument("--max", type=int, default=460, help="longest side of the exported frames")
     p.add_argument("--quality", type=int, default=84)
-    p.add_argument("--margin", type=float, default=0.25, help="room around the neutral for poses (fraction)")
+    p.add_argument("--margin", type=float, default=None,
+                   help="room around the neutral (fraction; 0.25, or 0.6 for action anchors)")
     p.add_argument("--warn", type=float, default=0.9, help="body IoU under this is flagged")
     p.set_defaults(fn=cmd_align)
+
+    p = sub.add_parser("seq-prompts", help="prompt pack for N action keyframes (jump, lay-egg, peck, squeeze, custom)")
+    p.add_argument("neutral", help="the neutral cutout or flat-ground image")
+    p.add_argument("--name", default="")
+    p.add_argument("--out", required=True)
+    p.add_argument("--action", default="jump", help=f"comma list: {', '.join(ACTIONS)}")
+    p.add_argument("--frame", action="append", default=[], metavar='ID="POSE"', help="custom keyframe, repeatable")
+    p.add_argument("--only", default="", help="comma list of keyframe ids to keep")
+    p.add_argument("--species", default="")
+    p.add_argument("--style", default="")
+    p.add_argument("--room", type=float, default=1.8, help="reference canvas side / figure size")
+    p.add_argument("--key", default="auto")
+    p.set_defaults(fn=cmd_seq_prompts)
 
     p = sub.add_parser("parts", help="split a cutout into layers for CSS-transform rotation")
     p.add_argument("cutout")
