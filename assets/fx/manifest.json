@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "note": "Raster FX kit for assets/scene.js. Generated with an image model on flat #00FF00 / #FF00FF (magenta for mint/yellow art so the key cannot eat it), keyed by tools/cast_cut.py. No SVG.",
+  "fx": {
+    "ribbon": {
+      "src": "ribbon.webp",
+      "w": 256,
+      "h": 107,
+      "use": "toothpaste ribbon segment; stream it along a path",
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "splat": {
+      "src": "splat.webp",
+      "w": 256,
+      "h": 145,
+      "use": "paste splat on landing"
+    },
+    "yolk": {
+      "src": "yolk.webp",
+      "w": 256,
+      "h": 163,
+      "use": "egg yolk splash on crack"
+    },
+    "shell": {
+      "src": "shell.webp",
+      "w": 256,
+      "h": 108,
+      "use": "three eggshell shards in one image"
+    },
+    "shell-sheet": {
+      "src": "shell-sheet.webp",
+      "sheet": {
+        "frames": 3,
+        "cols": 3,
+        "random": true
+      },
+      "use": "one shard per particle (random frame)"
+    },
+    "steam": {
+      "src": "steam.webp",
+      "w": 256,
+      "h": 202,
+      "use": "steam puff; stream upward, fade"
+    },
+    "dust": {
+      "src": "dust.webp",
+      "w": 256,
+      "h": 184,
+      "use": "dust puff on landing; burst low spread"
+    },
+    "sparkle": {
+      "src": "sparkle.webp",
+      "w": 250,
+      "h": 256,
+      "use": "sparkle star"
+    },
+    "sparkle-sheet": {
+      "src": "sparkle-sheet.webp",
+      "sheet": {
+        "frames": 6,
+        "cols": 6,
+        "fps": 14
+      },
+      "use": "twinkling sparkle (animated sheet)"
+    },
+    "impact": {
+      "src": "impact.webp",
+      "w": 256,
+      "h": 176,
+      "use": "comic impact burst on a hit"
+    }
+  },
+  "props": {
+    "tube": {
+      "src": "prop-tube.webp",
+      "w": 420,
+      "h": 197,
+      "use": "toothpaste tube prop, nozzle on the right; squeeze from:\"left\""
+    }
+  }
+}
