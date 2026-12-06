@@ -1,6 +1,6 @@
 /* Motion Field — product-launch template.
    Warm paper + vermilion. Instrument Serif for display, Inter for text, JetBrains Mono for labels.
-   Only transform / opacity / filter / stroke-dashoffset are animated. */
+   Only transform / opacity / filter are animated. */
 
 :root {
   --paper: #f4f0e8;
@@ -202,11 +202,13 @@ button, input { font: inherit; color: inherit; }
 @keyframes node-in { to { opacity: 1; transform: none; } }
 
 /* link graph */
-.links { width: 100%; max-width: 460px; }
-.links__wire { fill: none; stroke: var(--line); stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1; animation: wire 1.4s var(--ease-out) forwards; animation-delay: calc(var(--i, 0) * 120ms + 200ms); }
-@keyframes wire { to { stroke-dashoffset: 0; } }
-.links__node circle { fill: var(--paper); stroke: var(--ink); stroke-width: 1.4; opacity: 0; transform: scale(.6); transform-origin: center; transform-box: fill-box; animation: node-pop .5s var(--spring) forwards; animation-delay: calc(var(--i) * 100ms + 500ms); }
-.links__node text { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-anchor: middle; fill: var(--ink); opacity: 0; animation: fade .4s ease forwards; animation-delay: calc(var(--i) * 100ms + 700ms); }
+.links { position: relative; width: 100%; max-width: 460px; aspect-ratio: 4 / 3; }
+.links__wire { position: absolute; height: 1.6px; margin-top: -.8px; background: var(--line); transform-origin: 0 50%;
+  transform: rotate(var(--a)) scaleX(0); animation: wire 1.4s var(--ease-out) forwards; animation-delay: calc(var(--i, 0) * 120ms + 200ms); }
+@keyframes wire { to { transform: rotate(var(--a)) scaleX(1); } }
+.links__node { position: absolute; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--paper); border: 1.4px solid var(--ink);
+  font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--ink); translate: -50% -50%;
+  opacity: 0; transform: scale(.6); animation: node-pop .5s var(--spring) forwards; animation-delay: calc(var(--i) * 100ms + 500ms); }
 @keyframes node-pop { to { opacity: 1; transform: none; } }
 @keyframes fade { to { opacity: 1; } }
 
@@ -308,9 +310,8 @@ html.reduce-motion .row, html.reduce-motion .tree__node, html.reduce-motion .tl_
 html.reduce-motion .chip { animation: none; }
 html.reduce-motion .scrollcue::after { animation: none; }
 html.reduce-motion .marquee__track { animation: none; width: 100%; flex-wrap: wrap; }
-html.reduce-motion .links__wire { animation: none; stroke-dashoffset: 0; }
-html.reduce-motion .links__node circle { animation: none; opacity: 1; transform: none; }
-html.reduce-motion .links__node text { animation: none; opacity: 1; }
+html.reduce-motion .links__wire { animation: none; transform: rotate(var(--a)); }
+html.reduce-motion .links__node { animation: none; opacity: 1; transform: none; }
 html.reduce-motion .sync__bar b { animation: none; transform: scaleX(1); }
 html.reduce-motion .device, html.reduce-motion .hero__stage:hover .device { transform: none; transition: none; }
 html.reduce-motion .progress i { transition: none; }

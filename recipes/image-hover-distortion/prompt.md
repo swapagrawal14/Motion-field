@@ -4,7 +4,7 @@ Paste this to an agent building a page. Replace the bracketed parts.
 
 ---
 
-Add a **hover distortion** to the [portfolio / editorial] images. On hover and keyboard focus, the picture ripples through one small WebGL displacement pass (`assets/warp-hover.js`, `MFWarp.mount(box, { src, noise, strength: 0.06 })`), then settles back to the still image on leave. **No SVG anywhere** — no SVG filters, no `feTurbulence`, no inline `<svg>`.
+Add a **hover distortion** to the [portfolio / editorial] images. On hover and keyboard focus, the picture ripples through one small WebGL displacement pass (`assets/warp-hover.js`, `MFWarp.mount(box, { src, noise, strength: 0.06 })`), then settles back to the still image on leave. **No SVG anywhere** — no SVG filters, no turbulence filter, no inline SVG elements.
 
 **Art**
 - The pictures are rasters from an image model (16:9, no text), WebP ≤ 800 px wide, under 70 KB each.

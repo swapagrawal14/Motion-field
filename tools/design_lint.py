@@ -11,8 +11,14 @@ Checks (each is a FAIL unless noted):
   layout      no transition / @keyframes animating top, left, width, height or margin
   duration    no finite transition or animation longer than --max-duration seconds (default 1.4)
   will-change WARN when more than 8 elements declare will-change at once
+  svg         HARD RULE, no SVG anywhere: inline <svg>, .svg files or refs, image/svg data URIs, the SVG
+              namespace (2000/svg, createElementNS), filter url(#…), <fe…> filter tags, SVG path animation
+              (getTotalLength / getPointAtLength / pathLength). Scans every text file of a local target
+              (html, css, js, json, md, …) or the page, stylesheets and scripts of a URL.
 
-Writes <out>/report.md + report.json. Exit 1 when a gate fails.
+    python3 tools/design_lint.py --svg-only recipes/ templates/      # fast static gate, no browser
+
+Writes <out>/report.md + report.json. Exit 1 when a gate fails (with --svg-only: when any SVG is found).
 Needs: pip install playwright pillow && python3 -m playwright install chromium
 """
 from __future__ import annotations
@@ -22,6 +28,65 @@ import json
 import re
 import sys
 from pathlib import Path
+
+SVG_RES = [
+    ("inline <svg>", re.compile(r"<\s*svg\b", re.I)),
+    (".svg file/ref", re.compile(r"\.svg\b", re.I)),
+    ("svg data URI", re.compile(r"image/svg|%3Csvg", re.I)),
+    ("svg namespace", re.compile(r"2000/svg", re.I)),
+    ("createElementNS", re.compile(r"createElementNS")),
+    ("filter url(#)", re.compile(r"url\(\s*['\"]?(?:#|%23)", re.I)),
+    ("<fe…> filter tag", re.compile(r"<\s*fe[A-Z]\w*")),
+    ("svg path animation", re.compile(r"getTotalLength|getPointAtLength|\bpathLength\s*=")),
+]
+TEXT_EXT = {".html", ".htm", ".css", ".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx", ".json", ".md", ".txt", ".xml", ".vue", ".svelte"}
+SKIP_DIRS = {".git", "node_modules", "__pycache__", "qa", ".venv"}
+
+
+def svg_hits_in_text(text: str, where: str) -> list[str]:
+    hits = []
+    for n, line in enumerate(text.splitlines(), 1):
+        for label, rx in SVG_RES:
+            if rx.search(line):
+                hits.append(f"{where}:{n}: {label}: {line.strip()[:90]}")
+    return hits
+
+
+def svg_scan_paths(paths) -> list[str]:
+    hits = []
+    for root in paths:
+        root = Path(root)
+        files = [root] if root.is_file() else sorted(p for p in root.rglob("*") if p.is_file())
+        for p in files:
+            if any(part in SKIP_DIRS for part in p.parts):
+                continue
+            if p.suffix.lower() == ".svg":
+                hits.append(f"{p}: .svg file")
+                continue
+            if p.suffix.lower() not in TEXT_EXT:
+                continue
+            try:
+                text = p.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+            hits += svg_hits_in_text(text, str(p))
+    return hits
+
+
+def svg_only(targets) -> None:
+    hits = svg_scan_paths(targets)
+    for h in hits:
+        print("  FAIL  svg  " + h)
+    print(f"\n{'No SVG found.' if not hits else str(len(hits)) + ' SVG hit(s): No SVG is a hard rule, use image-model rasters, CSS, canvas or WebGL.'}"
+          f"  ({', '.join(map(str, targets))})")
+    sys.exit(1 if hits else 0)
+
+
+if "--svg-only" in sys.argv:  # static gate, no browser needed
+    _t = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if not _t:
+        sys.exit("usage: design_lint.py --svg-only <path> [<path> ...]")
+    svg_only(_t)
 
 try:
     from playwright.sync_api import sync_playwright
@@ -115,8 +180,10 @@ def main() -> None:
     ap.add_argument("--max-duration", type=float, default=1.4, help="max finite transition/animation seconds (default 1.4)")
     ap.add_argument("--wait", type=int, default=1200, help="ms to wait after load")
     ap.add_argument("--timeout", type=int, default=30)
+    ap.add_argument("--svg-only", action="store_true", help="only the static No-SVG gate over one or more paths (no browser)")
     a = ap.parse_args()
 
+    local_target = None if a.target.startswith(("http://", "https://", "file://")) else a.target
     url, httpd = a.target, None
     if not url.startswith(("http://", "https://", "file://")):
         if not Path(url).exists():
@@ -130,12 +197,23 @@ def main() -> None:
     def gate(name, ok, detail="", warn=False):
         gates.append({"gate": name, "ok": bool(ok), "warn_only": warn, "detail": detail})
 
+    fetched: list[tuple[str, str]] = []
+
+    def grab(resp):
+        try:
+            if resp.request.resource_type in ("document", "stylesheet", "script") or resp.url.lower().split("?")[0].endswith(".svg"):
+                fetched.append((resp.url, resp.text() if resp.request.resource_type != "image" else ".svg"))
+        except Exception:
+            pass
+
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         page = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1).new_page()
+        page.on("response", grab)
         page.goto(url, wait_until="load", timeout=a.timeout * 1000)
         page.wait_for_timeout(a.wait)
         css = page.evaluate(CSS_TEXT_JS)
+        dom_html = page.content()
         data = page.evaluate(COLLECT_JS)
         accent = page.evaluate("() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#3fdcff'")
         shot = out / "shots" / "top.png"
@@ -181,6 +259,16 @@ def main() -> None:
     gate("duration", not long_trans and not long_anim,
          (f"{len(long_trans)} transition(s), {len(long_anim)} animation(s) over {a.max_duration}s" if (long_trans or long_anim)
           else f"no finite motion over {a.max_duration}s"))
+
+    # svg (hard rule): source files for a local target, else what the page loaded + the live DOM
+    if local_target:
+        svg_hits = svg_scan_paths([local_target])
+    else:
+        svg_hits = svg_hits_in_text(dom_html, "DOM")
+        for u, text in fetched:
+            svg_hits += svg_hits_in_text(text, u.rsplit("/", 1)[-1] or u)
+    details["svg"] = svg_hits[:20]
+    gate("svg", not svg_hits, f"{len(svg_hits)} SVG hit(s), e.g. {svg_hits[0]}" if svg_hits else "no SVG (hard rule)")
 
     # will-change (warn only)
     wc = data.get("willChange", [])

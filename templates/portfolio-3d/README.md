@@ -32,7 +32,7 @@ Magnetic **Write to Dr. Swapnil** CTA, UI sounds muted by default (toggle in the
 
 ## Rules it follows
 - **No SVG anywhere** (her house rule): pictures are WebP cutouts, lines and dots are CSS, the favicon is a PNG.
-  `grep -rilE "<svg|\.svg|image/svg" templates/portfolio-3d/` prints nothing.
+  `python3 tools/design_lint.py --svg-only templates/portfolio-3d/` reports no SVG.
 - **Reduced motion**: no parallax, no bob, no entrance, no idle wave; the sheet appears without sliding.
 - **Offscreen / hidden tab**: the parallax loop and the rig loop stop.
 - **Touch**: no pointer parallax, no hover-only meaning (every prop is a button with a label).
