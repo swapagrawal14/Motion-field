@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limb rig demo · Motion Field</title>
+<style>
+  :root { --bg: #f6efe3; --ink: #2b2420; --teal: #2f9a8d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; display: grid; place-items: center; }
+  main { width: min(92vw, 520px); padding: 24px 0 40px; text-align: center; }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  p { margin: 0 0 16px; opacity: .75; font-size: .95rem; }
+  .stage { width: min(92vw, 520px); margin: 0 auto; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+  button { font: inherit; border: 2px solid var(--ink); background: #fff; color: var(--ink); border-radius: 999px;
+    padding: 8px 16px; cursor: pointer; min-height: 44px; }
+  button[aria-pressed="true"], button:hover { background: var(--teal); color: #fff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Limb rig v2</h1>
+  <p>Ten separately generated raster parts with round joint caps, posed on a canvas. No seams at any angle.</p>
+  <div class="stage" id="doc" data-limb-rig="../../assets/rigs/doc-parts/manifest.json" data-limb-action="idle"
+       aria-label="Cartoon dentist character"></div>
+  <div class="bar">
+    <button data-act="wave">Wave</button>
+    <button data-act="walk">Walk</button>
+    <button data-act="nod">Nod</button>
+    <button data-act="point">Point</button>
+    <button data-act="idle">Idle</button>
+    <button data-act="stop">Stop</button>
+  </div>
+</main>
+<script src="../../assets/limb-rig.js"></script>
+<script>
+  const el = document.getElementById("doc");
+  const rig = el.mfLimb;
+  window.__limb = rig; // for screenshots / QA
+  document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-act]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    const act = b.dataset.act;
+    const p = rig[act]();
+    if (act === "wave" || act === "nod") p.then(() => rig.idle());
+  }));
+</script>
+</body>
+</html>

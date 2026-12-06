@@ -19,6 +19,13 @@ magnetic buttons. Every move is plain vanilla HTML/CSS/JS with a reduced-motion 
 
 ## What's new in this update
 
+**Human limb rigs v2** — `python3 tools/limb_rig.py` builds a cut-out puppet from separately generated parts
+(head, torso, upper arm, forearm+hand, thigh, shin+foot), each joint a round cap centred on its pivot, so a wave,
+walk or point never opens a seam. `assets/limb-rig.js` (`MFLimb.mount(el, url)` → `pose()`, `wave()`, `walk()`,
+`nod()`, `point()`, `idle()`, `stop()`) poses it on a canvas; demo `tools/examples/limb-demo.html`.
+
+<p align="center"><img src="assets/rigs/doc-parts/poses.webp" alt="Limb rig: cartoon dentist waving, walking and pointing, joints closed at every angle" width="640"></p>
+
 **Latest: animate any image (Portfolio 3D + image-to-motion)**
 
 <p align="center"><a href="templates/portfolio-3d/media/promo_16x9.mp4"><img src="templates/portfolio-3d/media/promo-preview.gif" alt="Portfolio 3D: Dr. Swapnil Agrawal's 3D cover rebuilt as a living page; letters spring, she waves, props open rooms" width="640"></a><br><sub><b>Portfolio 3D.</b> <a href="templates/portfolio-3d/media/promo_16x9.mp4">▶ Watch the promo with sound</a> · <a href="docs/guides/portfolio-3d-how-it-was-made.md">How it was made</a></sub></p>
@@ -169,6 +176,8 @@ tools/cast_cut.py     generated character -> transparent WebP (magenta / chroma-
 tools/rig.py          rigging: prompts (edit-prompt pack) · seq-prompts (action keyframes) · align (frames -> WebP + manifest, sequences) · parts (pivot layers)
 tools/expressions.py  rigpop-forge face-patch packs (build, bundle, qa, export/import)
 assets/rig-player.js  plays rig.py frame-sets: bob, blinks, tap reactions, chorus, talk, wave, play(name) sequences (no SVG)
+tools/limb_rig.py     human limb rigs v2: per-part prompt pack + build (round joint caps -> seamless wave/walk/point)
+assets/limb-rig.js    MFLimb canvas player for limb rigs: pose, wave, walk, nod, point, idle (no SVG)
 assets/rigs/          five ready rigs: frog, cat, bird, hamster, snail
 tools/trailer.py      15 s site trailer: cold open (--intro cold|kinetic|card|none) + scroll-through + end card (MP4 with ffmpeg)
 tools/promo.py        launch/promo video: cold open + captioned beats (scroll/zoom/hover/click/type) + CTA card, 16:9 + 9:16

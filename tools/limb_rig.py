@@ -25,7 +25,7 @@ Manifest (version 2, mode "limbs"):
                             "z": 2, "size": [w, h], "rest": 0 } }     # draw order, image size, rest angle (deg)
     "root": "torso", "rootAt": [x, y] (canvas px of the torso pivot), "w"/"h" canvas size.
 Overrides: --pivot NAME=x,y and --at NAME=x,y (part / parent px, see check.png), --scale NAME=k, --z, --rest.
-No SVG: every part is a raster WebP from the image model; the player only rotates/translates them on a canvas.
+Raster only: every part is a WebP from the image model; the player only rotates/translates them on a canvas.
 """
 from __future__ import annotations
 
@@ -167,6 +167,36 @@ def peel_halo(a: np.ndarray, steps: int, lum: float = 205.0) -> np.ndarray:
         if not kill.any():
             break
         out[..., 3] = np.where(kill, 0, out[..., 3])
+    return out
+
+
+def open_neck(a: np.ndarray, mode) -> np.ndarray:
+    """Clear the dark outline + chin shadow on top of the torso's neck stub. The torso draws OVER the head's neck,
+    so that outline would show as a line across the throat; once cleared, the head's own neck shows through.
+    mode 'auto': drop top rows until 3 rows in a row have a light centre (skin), capped at 8% of the height;
+    an int clears exactly that many rows."""
+    H, W = a.shape[:2]
+    if str(mode) != "auto":
+        n = int(mode)
+    else:
+        ys = np.nonzero((a[..., 3] > 128).any(axis=1))[0]
+        if not len(ys):
+            return a
+        y, light, n = int(ys[0]), 0, 0
+        while y < min(H, ys[0] + int(0.08 * H)):
+            xs = np.nonzero(a[y, :, 3] > 128)[0]
+            c = a[y, int(xs.mean())] if len(xs) else None
+            lum = 0.0 if c is None else float(c[:3] @ np.array([0.299, 0.587, 0.114], np.float32))
+            light = light + 1 if (c is not None and c[3] > 250 and lum > 135) else 0
+            y += 1
+            if light >= 3:
+                n = y - 3 - int(ys[0])
+                break
+        n = int(ys[0]) + n
+    out = a.copy()
+    out[:n, :, 3] = 0
+    if n + 2 <= H:  # feather the cut so it never reads as an edge
+        out[n:n + 2, :, 3] *= np.array([[0.35], [0.75]], np.float32)
     return out
 
 
@@ -353,6 +383,8 @@ def cmd_build(a) -> int:
     for f in list(scale):
         scale[f] *= ov_scale.get(f, 1.0)
     img = {f: resize(raw[f], scale[f]) for f in raw}
+    if a.open_neck:
+        img["torso"] = open_neck(img["torso"], a.open_neck)
     mask = {f: img[f][..., 3] > 128 for f in img}
 
     # joint geometry
@@ -427,7 +459,7 @@ def cmd_build(a) -> int:
             ys2.append(m[1] * cx + m[3] * cy + m[5])
     x0, x1, y0, y1 = min(xs), max(xs), min(ys2), max(ys2)
     arm = parts["upperArmR"]["size"][1] + parts["forearmR"]["size"][1]
-    padx, padtop, padbot = arm * 0.55, arm * 0.35, 8
+    padx, padtop, padbot = arm * 0.9, arm * 0.35, 8  # room for a horizontal point/reach
     man["w"] = int(math.ceil(x1 - x0 + 2 * padx))
     man["h"] = int(math.ceil(y1 - y0 + padtop + padbot))
     man["rootAt"] = [round(-x0 + padx, 1), round(-y0 + padtop, 1)]
@@ -479,6 +511,7 @@ def main(argv=None) -> int:
     p.add_argument("--key", default="auto")
     p.add_argument("--peel", type=int, default=14, help="px of light sticker-border to peel off each piece (0 = off)")
     p.add_argument("--quality", type=int, default=88)
+    p.add_argument("--open-neck", default="auto", help="clear the torso neck-stub outline: auto | N rows | 0 = off")
     p.add_argument("--pivot", action="append", help="NAME=x,y in the part's exported px")
     p.add_argument("--at", action="append", help="NAME=x,y in the parent's exported px")
     p.add_argument("--scale", action="append", help="DRAWING=k multiplier (head, torso, upperArm, forearm, thigh, shin)")

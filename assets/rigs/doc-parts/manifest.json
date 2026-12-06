@@ -1,0 +1,247 @@
+{
+  "version": 2,
+  "mode": "limbs",
+  "name": "doc",
+  "root": "torso",
+  "w": 1004,
+  "h": 1020,
+  "rootAt": [
+    501.2,
+    628.1
+  ],
+  "parts": {
+    "torso": {
+      "src": "doc-torso.webp",
+      "pivot": [
+        91.9,
+        252.4
+      ],
+      "parent": null,
+      "z": 30,
+      "size": [
+        185,
+        300
+      ],
+      "rest": 0,
+      "kind": "torso"
+    },
+    "head": {
+      "src": "doc-head.webp",
+      "pivot": [
+        82.5,
+        258.8
+      ],
+      "parent": "torso",
+      "z": 20,
+      "size": [
+        166,
+        285
+      ],
+      "rest": 0,
+      "kind": "head",
+      "at": [
+        91.9,
+        32.9
+      ]
+    },
+    "upperArmR": {
+      "src": "doc-upperArm.webp",
+      "pivot": [
+        32.0,
+        32.0
+      ],
+      "parent": "torso",
+      "z": 50,
+      "size": [
+        65,
+        152
+      ],
+      "rest": 7,
+      "kind": "limb",
+      "at": [
+        40.4,
+        58.6
+      ]
+    },
+    "forearmR": {
+      "src": "doc-forearm.webp",
+      "pivot": [
+        37.0,
+        32.0
+      ],
+      "parent": "upperArmR",
+      "z": 40,
+      "size": [
+        74,
+        276
+      ],
+      "rest": -3,
+      "kind": "end",
+      "at": [
+        32.0,
+        118.5
+      ]
+    },
+    "upperArmL": {
+      "src": "doc-upperArm-mirror.webp",
+      "pivot": [
+        32.0,
+        32.0
+      ],
+      "parent": "torso",
+      "z": 50,
+      "size": [
+        65,
+        152
+      ],
+      "rest": -7,
+      "kind": "limb",
+      "at": [
+        143.6,
+        58.6
+      ],
+      "mirrorOf": "upperArmR"
+    },
+    "forearmL": {
+      "src": "doc-forearm-mirror.webp",
+      "pivot": [
+        36.0,
+        32.0
+      ],
+      "parent": "upperArmL",
+      "z": 40,
+      "size": [
+        74,
+        276
+      ],
+      "rest": 3,
+      "kind": "end",
+      "at": [
+        32.0,
+        118.5
+      ],
+      "mirrorOf": "forearmR"
+    },
+    "thighR": {
+      "src": "doc-thigh.webp",
+      "pivot": [
+        41.0,
+        40.5
+      ],
+      "parent": "torso",
+      "z": 12,
+      "size": [
+        83,
+        207
+      ],
+      "rest": 2,
+      "kind": "limb",
+      "at": [
+        51.4,
+        252.4
+      ]
+    },
+    "shinR": {
+      "src": "doc-shin.webp",
+      "pivot": [
+        61.5,
+        41.0
+      ],
+      "parent": "thighR",
+      "z": 10,
+      "size": [
+        104,
+        294
+      ],
+      "rest": -2,
+      "kind": "end",
+      "at": [
+        41.0,
+        170.5
+      ]
+    },
+    "thighL": {
+      "src": "doc-thigh-mirror.webp",
+      "pivot": [
+        41.0,
+        40.5
+      ],
+      "parent": "torso",
+      "z": 12,
+      "size": [
+        83,
+        207
+      ],
+      "rest": -2,
+      "kind": "limb",
+      "at": [
+        132.4,
+        252.4
+      ],
+      "mirrorOf": "thighR"
+    },
+    "shinL": {
+      "src": "doc-shin-mirror.webp",
+      "pivot": [
+        41.5,
+        41.0
+      ],
+      "parent": "thighL",
+      "z": 10,
+      "size": [
+        104,
+        294
+      ],
+      "rest": 2,
+      "kind": "end",
+      "at": [
+        41.0,
+        170.5
+      ],
+      "mirrorOf": "shinR"
+    }
+  },
+  "floor": 1011.0,
+  "hints": {
+    "note": "parts drawn separately with round joint caps; any angle stays closed. Joint limits are advisory.",
+    "limits": {
+      "head": [
+        -25,
+        25
+      ],
+      "upperArmR": [
+        -40,
+        175
+      ],
+      "upperArmL": [
+        -175,
+        40
+      ],
+      "forearmR": [
+        -150,
+        20
+      ],
+      "forearmL": [
+        -20,
+        150
+      ],
+      "thighR": [
+        -60,
+        60
+      ],
+      "thighL": [
+        -60,
+        60
+      ],
+      "shinR": [
+        -5,
+        110
+      ],
+      "shinL": [
+        -110,
+        5
+      ]
+    }
+  },
+  "credits": "Limb rig by tools/limb_rig.py (Motion Field), parts generated separately by an image model."
+}

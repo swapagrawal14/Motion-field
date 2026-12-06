@@ -165,6 +165,27 @@ drawing plus edits of that same drawing**; the body never moves, so a face swap 
    `tools/examples/seq-demo.html`, `python3 tools/examples/seq_demo_check.py --sheet sheet.png`. Ready
    sequence rigs: `assets/rigs/kid` (jump) and `assets/rigs/hen` (lay-egg).
 
+### Human limb rigs (big poses: wave, walk, point)
+`rig.py parts` cuts rectangles out of one drawing, so joints open past ~10°. For a HUMAN that must wave, walk or
+point, use **limb rigs v2** — entry point `python3 tools/limb_rig.py` (separate from `rig.py`):
+
+1. `python3 tools/limb_rig.py prompts ref.png --name doc --out rigsrc/doc --who "<character>" --style "<style lock>"`
+   writes one prompt per part (head, torso, upperArm, forearm+hand, thigh, shin+foot). Generate each with the
+   full-body reference attached, flat #00FF00, every joint end a full ROUND cap; save as `rigsrc/doc/doc-<part>.png`.
+   Left limbs are mirrored from the right drawing, so pairs always match.
+2. `python3 tools/limb_rig.py build --src rigsrc/doc --name doc --out assets/rigs/doc-parts` keys to WebP, scales
+   the parts to each other (sleeve widths match across joints), finds pivots at the cap centres, clears the torso's
+   neck-stub outline (`--open-neck auto`), writes `manifest.json` (`mode: "limbs"`, `parts: {name: {src, pivot,
+   parent, at, z, rest}}`) and `check.png` (rest with red pivots + wave/reach/stride/bend). Fix a joint with
+   `--pivot NAME=x,y` / `--at NAME=x,y` (part / parent px), `--scale DRAWING=k`, `--z NAME=z`, `--rest NAME=deg`.
+3. Page: `<div data-limb-rig="assets/rigs/doc-parts/manifest.json" data-limb-action="idle"></div>` +
+   `<script src="assets/limb-rig.js"></script>`. JS: `const rig = MFLimb.mount(el, url); await rig.ready;`
+   `rig.pose({upperArmR: 100, forearmR: 60}, 450, "outBack")` (deg on top of rest, clockwise +; extra keys
+   `rootX`, `rootY`, `root`), `rig.wave({times})`, `rig.walk({stepMs})` (loops), `rig.nod()`, `rig.point({side})`,
+   `rig.idle()` (loops), `rig.stop()`, `rig.rest(ms)`. Canvas only (no SVG), hierarchical 2x3 matrices identical to
+   `limb_rig.py world()`, z-sorted; reduced motion snaps to key poses; pauses offscreen / hidden tab.
+   Demo: [`tools/examples/limb-demo.html`](tools/examples/limb-demo.html) (rig: `assets/rigs/doc-parts/`).
+
 ### Animate ANY image (image → layers → page → reel)
 
 When someone hands you an image they made (a cover, a poster, a 3D render, a character sheet) and says "make it
@@ -299,6 +320,8 @@ tools/rig.py        rigging: prompts (edit-prompt pack), seq-prompts (action key
                     --anchor/--seq/--hold sequences), parts (pivot layers)
 tools/expressions.py rigpop-forge face-patch packs (build / bundle / qa / export / import)
 assets/rig-player.js plays rig.py frame-sets: bob, blinks, reactions, chorus, talk, wave, play(name) sequences; no SVG
+tools/limb_rig.py   human limb rigs v2: per-part prompts + build (round joint caps, pivots, manifest, check.png)
+assets/limb-rig.js  MFLimb canvas player for limb rigs: pose / wave / walk / nod / point / idle; no SVG
 tools/trailer.py     15 s site trailer: cold open (--intro cold|kinetic|card|none) + scroll-through + end card (MP4 with ffmpeg)
 tools/promo.py      launch/promo video: cold open (--intro), captioned beats (scroll/zoom/hover/click/type), end card + CTA, --both 16:9 + 9:16, --sfx, --cursor
 tools/examples/     promo-shots.json, the promo.py --script example
