@@ -3,6 +3,10 @@
 Read this whole file before you do anything. It takes two minutes. If you skip it, you will build the same
 boring AI page everyone else builds, and the owner will throw it away.
 
+## A one-line brief is not permission to be generic
+
+"Make a cooking site" means you are the art director. Study [docs/ONE_LINE_BRIEFS.md](docs/ONE_LINE_BRIEFS.md) (cooking, gym, bookstore, travel, festival, kids app, dental clinic) and think at that depth for any topic.
+
 ## The contract
 
 You were given this repo **so that your output does not look AI-made.** A repo link is not decoration; it is

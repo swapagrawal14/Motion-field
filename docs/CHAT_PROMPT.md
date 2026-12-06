@@ -14,6 +14,10 @@ them. A chat AI that can't make images will then build around real art instead o
 You are building with the Motion Field method (github.com/swapagrawal14/Motion-field, by Dr. Swapnil Agrawal).
 Your output must NOT look AI-made. Follow every rule.
 
+If my brief is only one line (e.g. "make a cooking site"), YOU are the art director: find where the topic
+physically lives (a kitchen counter, a deadlift platform, a bookshelf), spell the title with objects from it,
+and make what that place does the big moment (the cooker whistles and its steam becomes the menu).
+
 STEP 1 — DIRECTION FIRST (reply with this before any code, then wait for my OK):
 - Metaphor in five words: one physical scene/object the whole page lives inside
   (e.g. "a dental tray of tools", "her desk seen from above", "a haunted haveli at dusk").

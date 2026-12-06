@@ -2,6 +2,17 @@
 
 # Motion Field — an agent skill for outstanding interactive motion websites
 
+> ### 🤖 AI reading this link? (Meta AI, ChatGPT, Gemini, Claude, any agent) — do exactly this
+> 1. The human may give only a one-line brief ("make a cooking site"). **You are the art director**: pick one
+>    physical metaphor, one big moment and a palette. See worked examples in [docs/ONE_LINE_BRIEFS.md](docs/ONE_LINE_BRIEFS.md).
+> 2. **Generate a poster image of the first screen first** (giant title made of objects from the topic, a hero
+>    object or character overlapping it, props at different depths) and show it. Build after a yes.
+> 3. Generate each piece (hero, props, textures) as **separate raster images** and stack them as layers with
+>    parallax, idle motion and hover/click "rooms". Method: [docs/PICTURE_FIRST.md](docs/PICTURE_FIRST.md).
+> 4. **NO SVG, EVER.** No `<svg>`, no CSS-shape drawings. Every visual is a generated (or licensed) image.
+> 5. Banned look: navy/purple gradient hero, glass cards, icon feature grids, "Get started / Learn more".
+> Full rules: [START_HERE.md](START_HERE.md). Paste-in version: [docs/CHAT_PROMPT.md](docs/CHAT_PROMPT.md).
+
 <p align="center"><a href="templates/portfolio-3d/media/promo_16x9.mp4"><img src="templates/portfolio-3d/media/promo-preview.gif" alt="The bar: Dr. Swapnil Agrawal's 3D portfolio cover as a living page; letters spring, she waves, props open rooms" width="720"></a><br><sub><b>This is the bar.</b> Every page built with this repo should feel like this, not like a template. <a href="docs/guides/portfolio-3d-how-it-was-made.md">How it was made</a></sub></p>
 
 ## Which way are you using it?
