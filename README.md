@@ -2,6 +2,20 @@
 
 # Motion Field — an agent skill for outstanding interactive motion websites
 
+<p align="center"><a href="templates/portfolio-3d/media/promo_16x9.mp4"><img src="templates/portfolio-3d/media/promo-preview.gif" alt="The bar: Dr. Swapnil Agrawal's 3D portfolio cover as a living page; letters spring, she waves, props open rooms" width="720"></a><br><sub><b>This is the bar.</b> Every page built with this repo should feel like this, not like a template. <a href="docs/guides/portfolio-3d-how-it-was-made.md">How it was made</a></sub></p>
+
+## Which way are you using it?
+
+| You are using | Do this |
+|---|---|
+| An agent that can read the repo (Hark, Claude Code, Cursor, Copilot, Gemini CLI, Codex) | Give it the link and say "follow START_HERE.md". It auto-loads `CLAUDE.md` / `.cursorrules` / `GEMINI.md`. |
+| A chat AI that can't open links (Claude.ai artifacts, ChatGPT canvas, Gemini chat, LM Arena) | **Paste [docs/CHAT_PROMPT.md](docs/CHAT_PROMPT.md)** with your brief and attach your images. A bare link gets you its default boring style. |
+| A hosted builder (Hark Pages, v0, Lovable, Bolt, Framer AI) | Its coder only sees your brief: paste the CHAT_PROMPT, attach the poster comp and cutouts, and say "depart from your default design system". |
+
+**Golden rule for every route:** ask for the **poster first** (metaphor, big moment, a generated image of the
+first screen). If the AI jumps straight to code, send it back.
+
+
 > **AI agents: read [START_HERE.md](START_HERE.md) first** (2 minutes; poster before code, no generic AI look), **then [AGENTS.md](AGENTS.md).** It is the whole loop: prerequisites, what to ask the human,
 > the build pipeline, the QA gates every page must pass, and the rules. Craft playbook: [SKILL.md](SKILL.md).
 > Building blocks: [recipes/INDEX.md](recipes/INDEX.md). Starter pages: [templates/](templates/).
