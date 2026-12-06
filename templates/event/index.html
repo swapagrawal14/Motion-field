@@ -79,14 +79,15 @@
     <p class="eyebrow mono" data-swap="schedule.eyebrow">Schedule · one evening</p>
     <h2 class="section-title" data-swap="schedule.title">Doors at six. Done by ten.</h2>
     <div class="schedule__path" data-path>
-      <svg viewBox="0 0 1000 260" role="img" aria-label="A timeline from doors at 18:00 to the last set at 22:00">
-        <path class="ghost" d="M40 200C220 200 220 60 420 60S600 210 760 150S900 60 960 60" fill="none"/>
-        <path class="line" d="M40 200C220 200 220 60 420 60S600 210 760 150S900 60 960 60" pathLength="1" fill="none"/>
-        <g class="node" data-node="0" transform="translate(40 200)"><circle r="6"/><text y="34">18:00</text></g>
-        <g class="node" data-node="1" transform="translate(420 60)"><circle r="6"/><text y="-18">19:00</text></g>
-        <g class="node" data-node="2" transform="translate(760 150)"><circle r="6"/><text y="34">21:00</text></g>
-        <g class="node" data-node="3" transform="translate(960 60)"><circle r="6"/><text y="-18">22:00</text></g>
-      </svg>
+      <div class="path-art" role="img" aria-label="A brush line running from doors at 18:00 to the last set at 22:00">
+        <!-- the line is a generated brush-stroke raster, painted along its own path by js/stroke-reveal.js (no SVG) -->
+        <img class="path-ghost" src="assets/stroke.webp" alt="" width="1200" height="320">
+        <canvas class="path-line" width="1200" height="320"></canvas>
+        <div class="path-node" data-node="0"><i></i><span>18:00</span></div>
+        <div class="path-node path-node--up" data-node="1"><i></i><span>19:00</span></div>
+        <div class="path-node" data-node="2"><i></i><span>21:00</span></div>
+        <div class="path-node path-node--up" data-node="3"><i></i><span>22:00</span></div>
+      </div>
     </div>
     <ol class="schedule__list">
       <li class="slot" data-step="0"><span class="mono">18:00</span><b data-swap="schedule.1.title">Doors &amp; records</b><span data-swap="schedule.1.body">Bar open, warm-up set, the room fills.</span></li>
@@ -142,6 +143,7 @@
   </div>
 </footer>
 
+<script src="js/stroke-reveal.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -147,7 +147,7 @@
     .to('.hero__title .w > span', { yPercent: 0, duration: 1.3, stagger: 0.07 }, 0.15)
     .to('[data-hero-fade]', { opacity: 1, duration: 1, stagger: 0.12 }, 0.6)
     .from('.eyebrow', { opacity: 0, y: 12, duration: 0.9 }, 0.1)
-    .fromTo('.dev__chart path:last-child', { '--draw': 520 }, { '--draw': 0, duration: 2.2, ease: 'power3.inOut' }, 0.4)
+    .fromTo('.dev__plot', { '--draw': 100 }, { '--draw': 0, duration: 2.2, ease: 'power3.inOut' }, 0.4)
     .from('[data-device]', { opacity: 0, duration: 1.6 }, 0.35)
     .from('[data-nav]', { opacity: 0, y: -20, duration: 1, clearProps: 'transform,opacity' }, 0.2);
 

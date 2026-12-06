@@ -63,7 +63,7 @@
   /* ---- drawn process path ---- */
   const pathWrap = document.querySelector("[data-path]");
   if (pathWrap) {
-    const line = pathWrap.querySelector(".line");
+    let line = null; // MFStroke handle once the raster has loaded
     const nodes = [...pathWrap.querySelectorAll("[data-node]")];
     const steps = [...document.querySelectorAll("[data-step]")];
     const cut = [0.02, 0.34, 0.66, 0.99];
@@ -74,7 +74,7 @@
       return Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (r.height + vh * 0.55)));
     };
     const apply = (p) => {
-      line.style.strokeDashoffset = String(1 - p);
+      if (line) line.set(p);
       nodes.forEach((n, i) => n.classList.toggle("is-on", p >= cut[i] - 0.02));
       steps.forEach((s, i) => s.classList.toggle("is-on", p >= cut[i] - 0.02));
     };
@@ -90,6 +90,16 @@
     addEventListener("scroll", kick, { passive: true });
     document.addEventListener("motionchange", kick);
     cur = target(); apply(cur);
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    if (window.MFStroke) {
+      MFStroke.mount(pathWrap.querySelector(".path-line"), { src: "assets/stroke.webp", map: "assets/stroke.map.png", color: accent || undefined })
+        .then((l) => {
+          line = l;
+          nodes.forEach((n, i) => { const [x, y] = l.head(cut[i]); n.style.setProperty("--x", x.toFixed(4)); n.style.setProperty("--y", y.toFixed(4)); });
+          pathWrap.classList.add("is-ready"); apply(cur);
+        })
+        .catch(() => pathWrap.classList.add("is-static")); // file:// blocks pixel reads: show the whole stroke
+    } else pathWrap.classList.add("is-static");
   }
 
   /* ---- card tilt ---- */
@@ -160,27 +170,11 @@
     stats.forEach((s) => io.observe(s));
   }
 
-  /* ---- journal image distortion ---- */
-  const filter = document.getElementById("warp");
-  const map = filter?.querySelector("feDisplacementMap");
-  const turb = filter?.querySelector("feTurbulence");
-  if (map && turb && !reduced()) {
-    document.querySelectorAll("[data-distort]").forEach((fig) => {
-      const img = fig.querySelector(".post__thumb");
-      let raf = 0, cur = 0, target = 0;
-      const tick = (now) => {
-        raf = 0;
-        cur += (target - cur) * 0.12;
-        if (Math.abs(target - cur) < 0.15) cur = target;
-        map.setAttribute("scale", cur.toFixed(2));
-        if (target > 0) turb.setAttribute("baseFrequency", (0.012 + Math.sin(now / 380) * 0.004).toFixed(4) + " " + (0.02 + Math.cos(now / 430) * 0.006).toFixed(4));
-        if (cur !== target || target > 0) raf = requestAnimationFrame(tick);
-      };
-      const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
-      fig.addEventListener("pointerenter", () => { target = 20; kick(); });
-      fig.addEventListener("pointerleave", () => { target = 0; kick(); });
-      fig.addEventListener("focus", () => { target = 20; kick(); });
-      fig.addEventListener("blur", () => { target = 0; kick(); });
+  /* ---- journal image warp: generated rasters through one small WebGL displacement pass (js/warp-hover.js) ---- */
+  if (window.MFWarp) {
+    document.querySelectorAll("[data-distort]").forEach((post) => {
+      const thumb = post.querySelector(".post__thumb"), img = thumb?.querySelector("img");
+      if (img) MFWarp.mount(thumb, { src: img.dataset.warpSrc || img.src, noise: "assets/warp-noise.webp", strength: 0.07, hoverEl: post }).catch(() => {});
     });
   }
 })();

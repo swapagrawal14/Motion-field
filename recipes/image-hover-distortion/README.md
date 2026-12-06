@@ -1,6 +1,6 @@
 # Image hover distortion
 
-On hover the image warps through an animated SVG displacement map — the grain shifts and the edges breathe, then it settles when the pointer leaves. Tiny (one filter, no library), with a WebGL upgrade path for full grids.
+On hover a generated picture warps through a drifting displacement map — the surface shifts, the edges hold, then it settles when the pointer leaves. One tiny WebGL pass per image (`assets/warp-hover.js`, global `MFWarp`). **No SVG**: the pictures and the noise plate are rasters from an image model.
 
 Demo: [`index.html`](index.html).
 
@@ -9,36 +9,42 @@ Demo: [`index.html`](index.html).
 - Portfolio covers, editorial cards, product photography that should feel alive.
 - Anywhere a flat image is the only static thing in an otherwise kinetic layout.
 
-Keep the displacement subtle (scale 20–30). Strong values look like a broken image, not a design choice. For a grid of many images, move this to a single WebGL pass instead of one SVG filter per image.
+Keep the push subtle (strength 0.04–0.08). Strong values look like a broken image, not a design choice.
 
 ## How it works
 
-1. One SVG `<filter id="warp">` combines `feTurbulence` (fractal noise) with `feDisplacementMap`, whose `scale` starts at 0.
-2. On hover/focus, a rAF loop lerps `scale` to 26 and slowly oscillates `baseFrequency`, so the grain keeps moving instead of freezing.
-3. On leave/blur the target returns to 0 and the loop stops when settled.
-4. The figure also scales to 1.015 for a little physical push; reduced motion removes the filter entirely.
+1. Each figure holds a plain `<img>` (the generated picture, WebP). `MFWarp.mount(box, {src, noise})` lays a `<canvas>` over it.
+2. The fragment shader samples the picture at `uv + (noise.rg − 0.5) × amount`, reading the noise plate twice at different scales and drift directions so the ripple keeps moving instead of freezing. Edges are faded out of the push so the frame never tears.
+3. On hover/focus a rAF loop lerps `amount` to 1; on leave it returns to 0, the canvas fades out and the loop stops — the `<img>` underneath is the resting state.
+4. `art/warp-noise.webp` (256 px, tileable, red = x push, green = y push) is a generated film-grain plate, block-averaged and smoothed so it reads as liquid, not static.
+
+## Making the art
+
+- Pictures: ask an image model for the subject (16:9, no text), export WebP ≤ 800 px wide, under 70 KB.
+- Noise plate: generate a flat film-grain texture, average it down to ~6×6, tile and bicubic-upscale to a seamless 256 px plate, put two different crops in the red and green channels.
 
 ## Knobs
 
 | Knob | Where | Default | Effect |
 |---|---|---|---|
-| strength | JS | `0 → 26` | displacement scale; 15–30 is the useful range. |
-| grain | JS | `0.012 0.02` | base frequency; smaller = bigger waves. |
-| detail | SVG | `numOctaves 2` | 1 is smoother and cheaper. |
-| in/out | JS | `0.12` | lerp speed in and out. |
-| `prefers-reduced-motion` | CSS | filter off | the image stays perfectly still. |
+| `strength` | `MFWarp.mount` | `0.05` (demo 0.06) | max uv push at full warp. |
+| `scale` | `MFWarp.mount` | `1.6` | noise tiling; higher = finer ripples. |
+| `speed` | `MFWarp.mount` | `1` | drift of the noise plate. |
+| `hoverEl` | `MFWarp.mount` | the box | element whose hover/focus drives the warp (e.g. a whole card). |
+| in/out | `warp-hover.js` | `0.1` | lerp speed in and out. |
 
 ## Reduced motion
 
-`filter: none` removes the displacement entirely; the image is static and the figure does not scale. No listeners do anything.
+`MotionPref` / `prefers-reduced-motion`: the shader never runs and the plain `<img>` stays perfectly still.
 
 ## Performance
 
-- SVG filters run on the GPU in modern browsers, but they are not free — this recipe animates one figure at a time, only while hovered.
-- The rAF loop stops when `scale` returns to 0.
-- For a grid of 6+ images, use a single WebGL plane with a noise texture instead of six SVG filters.
+- One quad, two texture reads per pixel; the canvas only draws while its figure is hovered or focused.
+- Device pixel ratio is capped at 2; the canvas follows the box with a `ResizeObserver`.
+- Serve over http(s) and keep images same-origin (WebGL textures). No WebGL → the image is simply still.
 
 ## Files
 
-- `index.html` – self-contained demo (HTML, CSS and JS inline; Google Fonts via CDN only).
+- `index.html` – demo (inline HTML/CSS/JS, loads `../../assets/warp-hover.js`).
+- `art/` – `dune.webp`, `pool.webp`, `iris.webp` (generated pictures), `warp-noise.webp` (generated displacement plate).
 - `prompt.md` – copy-paste prompt for an agent.

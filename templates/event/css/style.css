@@ -84,13 +84,19 @@ a { color: inherit; text-decoration: none; }
 /* schedule */
 .schedule { padding-block: clamp(60px, 9vw, 110px); border-top: 1px solid var(--line); }
 .schedule__path { margin-top: 24px; }
-.schedule__path svg { width: 100%; height: auto; overflow: visible; }
-.ghost { stroke: rgba(245,245,242,.14); stroke-width: 2; stroke-dasharray: 2 10; fill: none; }
-.line { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 10px var(--glow)); }
-.node circle { fill: #101014; stroke: rgba(245,245,242,.35); stroke-width: 2; transition: fill .4s, stroke .4s, r .4s; }
-.node text { fill: var(--faint); font: 500 14px var(--mono); }
-.node.is-on circle { fill: var(--accent); stroke: var(--accent); r: 8; }
-.node.is-on text { fill: var(--ink); }
+.path-art { position: relative; width: 100%; aspect-ratio: 1200 / 320; }
+.path-art img, .path-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.path-ghost { opacity: .14; filter: grayscale(1); }
+.path-line { filter: drop-shadow(0 0 10px var(--glow)); }
+.is-static .path-ghost { opacity: 1; filter: none; }
+.path-node { position: absolute; left: calc(var(--x, 0) * 100%); top: calc(var(--y, 0) * 100%); width: 0; height: 0; opacity: 0; transition: opacity .4s; }
+.is-ready .path-node { opacity: 1; }
+.path-node i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: #101014;
+  border: 2px solid rgba(245,245,242,.35); transition: background .4s, border-color .4s, transform .4s; }
+.path-node span { position: absolute; left: 0; top: 18px; transform: translateX(-50%); white-space: nowrap; color: var(--faint); font: 500 14px var(--mono); transition: color .4s; }
+.path-node--up span { top: auto; bottom: 18px; }
+.path-node.is-on i { background: var(--accent); border-color: var(--accent); transform: scale(1.3); }
+.path-node.is-on span { color: var(--ink); }
 .schedule__list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 6px; }
 .slot { padding: 16px; border-radius: 16px; border: 1px solid var(--line); display: grid; gap: 4px; opacity: .55; transition: opacity .4s, border-color .4s, background .4s; }
 .slot.is-on { opacity: 1; border-color: rgba(198,255,61,.4); background: rgba(29,29,35,.7); }

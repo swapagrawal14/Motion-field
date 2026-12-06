@@ -62,11 +62,10 @@
           <div class="dev dev--back"><i></i><i></i><i></i></div>
           <div class="dev dev--front">
             <div class="dev__bar"><span></span><span></span><span></span><b></b></div>
-            <svg class="dev__chart" viewBox="0 0 300 120" preserveAspectRatio="none">
-              <defs><linearGradient id="devfill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2de2ff" stop-opacity=".35"/><stop offset="1" stop-color="#2de2ff" stop-opacity="0"/></linearGradient></defs>
-              <path d="M0 92 C30 86 45 60 75 64 S120 96 150 70 S200 22 230 34 S275 52 300 18 V120 H0Z" fill="url(#devfill)"/>
-              <path d="M0 92 C30 86 45 60 75 64 S120 96 150 70 S200 22 230 34 S275 52 300 18" fill="none" stroke="#2de2ff" stroke-width="2.5"/>
-            </svg>
+            <div class="dev__chart">
+              <!-- chart = CSS: clip-path polygons over gradients (no SVG); --draw wipes it in -->
+              <div class="dev__plot"><i class="dev__area"></i><i class="dev__line"></i></div>
+            </div>
             <div class="dev__rows"><i></i><i></i><i></i></div>
             <div class="dev__pills"><span class="on"></span><span></span><span></span></div>
           </div>
@@ -166,7 +165,7 @@
       </div>
     </section>
 
-    <!-- ============ 5. PROCESS (scrubbed progress rail; swap for svg-path-draw if you want a drawn line) ============ -->
+    <!-- ============ 5. PROCESS (scrubbed progress rail; swap for stroke-reveal if you want a painted line) ============ -->
     <section class="section process" id="process">
       <div class="wrap">
         <header class="section__head">

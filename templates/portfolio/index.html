@@ -110,14 +110,15 @@
     <p class="eyebrow mono" data-swap="process.eyebrow">Process</p>
     <h2 class="section-title" data-swap="process.title">Four steps, one line.</h2>
     <div class="process__path" data-path>
-      <svg viewBox="0 0 1000 300" role="img" aria-label="A line connecting the four process steps: listen, design, build, tune">
-        <path class="ghost" d="M40 220C200 220 200 80 380 80S520 230 700 160S860 60 960 60" fill="none"/>
-        <path class="line" d="M40 220C200 220 200 80 380 80S520 230 700 160S860 60 960 60" pathLength="1" fill="none"/>
-        <g class="node" data-node="0" transform="translate(40 220)"><circle r="6"/><text y="34">Listen</text></g>
-        <g class="node" data-node="1" transform="translate(380 80)"><circle r="6"/><text y="-18">Design</text></g>
-        <g class="node" data-node="2" transform="translate(700 160)"><circle r="6"/><text y="34">Build</text></g>
-        <g class="node" data-node="3" transform="translate(960 60)"><circle r="6"/><text y="-18">Tune</text></g>
-      </svg>
+      <div class="path-art" role="img" aria-label="A brush line connecting the four process steps: listen, design, build, tune">
+        <!-- the line is a generated brush-stroke raster, painted along its own path by js/stroke-reveal.js (no SVG) -->
+        <img class="path-ghost" src="assets/stroke.webp" alt="" width="1200" height="586">
+        <canvas class="path-line" width="1200" height="586"></canvas>
+        <div class="path-node" data-node="0"><i></i><span>Listen</span></div>
+        <div class="path-node path-node--up" data-node="1"><i></i><span>Design</span></div>
+        <div class="path-node" data-node="2"><i></i><span>Build</span></div>
+        <div class="path-node path-node--up" data-node="3"><i></i><span>Tune</span></div>
+      </div>
     </div>
     <div class="process__steps">
       <article class="step" data-step="0"><span class="mono">01</span><h3>Listen</h3><p data-swap="process.1.body">One page of questions. The action, the audience, the references, the thing we must not break.</p></article>
@@ -132,15 +133,15 @@
     <h2 class="section-title" data-swap="journal.title">Notes from the desk.</h2>
     <div class="journal__list">
       <a class="post" href="#" data-distort data-swap="journal.1.link">
-        <span class="post__thumb post__thumb--a" aria-hidden="true"></span>
+        <span class="post__thumb"><img src="assets/dune.webp" alt="" width="320" height="179" loading="lazy" decoding="async" data-warp-src="assets/dune.webp"></span>
         <span class="post__body"><b data-swap="journal.1.title">Why every site needs a reduced-motion path</b><span class="mono" data-swap="journal.1.meta">Motion · 6 min</span></span>
       </a>
       <a class="post" href="#" data-distort data-swap="journal.2.link">
-        <span class="post__thumb post__thumb--b" aria-hidden="true"></span>
+        <span class="post__thumb"><img src="assets/iris.webp" alt="" width="320" height="179" loading="lazy" decoding="async" data-warp-src="assets/iris.webp"></span>
         <span class="post__body"><b data-swap="journal.2.title">Pinned sections: when to hold, when to let go</b><span class="mono" data-swap="journal.2.meta">Layout · 4 min</span></span>
       </a>
       <a class="post" href="#" data-distort data-swap="journal.3.link">
-        <span class="post__thumb post__thumb--c" aria-hidden="true"></span>
+        <span class="post__thumb"><img src="assets/pool.webp" alt="" width="320" height="179" loading="lazy" decoding="async" data-warp-src="assets/pool.webp"></span>
         <span class="post__body"><b data-swap="journal.3.title">A type scale you can defend</b><span class="mono" data-swap="journal.3.meta">Type · 5 min</span></span>
       </a>
     </div>
@@ -166,13 +167,9 @@
   </div>
 </footer>
 
-<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
-  <filter id="warp" x="-10%" y="-10%" width="120%" height="120%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="8" result="noise"/>
-    <feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>
-</svg>
 
+<script src="js/stroke-reveal.js"></script>
+<script src="js/warp-hover.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
