@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "name": "kid",
+  "w": 383,
+  "h": 460,
+  "base": "kid-neutral.webp",
+  "frames": {
+    "neutral": "kid-neutral.webp",
+    "crouch": "kid-crouch.webp",
+    "launch": "kid-launch.webp",
+    "air": "kid-air.webp",
+    "stomp": "kid-stomp.webp",
+    "squash": "kid-squash.webp",
+    "recover": "kid-recover.webp"
+  },
+  "anchor": "feet",
+  "align": {
+    "crouch": {
+      "scale": 1.0332,
+      "dx": -79.7,
+      "dy": -18.5,
+      "kind": "action",
+      "anchor": "feet",
+      "fit": 0.513
+    },
+    "launch": {
+      "scale": 1.0332,
+      "dx": -74.1,
+      "dy": -27.8,
+      "kind": "action",
+      "anchor": "feet",
+      "fit": 0.653
+    },
+    "air": {
+      "scale": 1.0332,
+      "dx": -92.3,
+      "dy": 0.6,
+      "kind": "action",
+      "anchor": "canvas"
+    },
+    "stomp": {
+      "scale": 1.0332,
+      "dx": -144.0,
+      "dy": -5.0,
+      "kind": "action",
+      "anchor": "feet",
+      "fit": 0.556
+    },
+    "squash": {
+      "scale": 1.0332,
+      "dx": -23.8,
+      "dy": -9.2,
+      "kind": "action",
+      "anchor": "feet",
+      "fit": 0.756
+    },
+    "recover": {
+      "scale": 1.0332,
+      "dx": -131.4,
+      "dy": 0.1,
+      "kind": "action",
+      "anchor": "feet",
+      "fit": 0.741
+    }
+  },
+  "sequences": {
+    "jump": {
+      "frames": [
+        "crouch",
+        "launch",
+        "air",
+        "stomp",
+        "squash",
+        "recover"
+      ],
+      "fps": 12,
+      "loop": false,
+      "hold": {
+        "stomp": 140
+      }
+    }
+  },
+  "hints": {
+    "blinkEvery": [
+      2.6,
+      6.0
+    ],
+    "blinkMs": 120,
+    "talkHoldMs": 90,
+    "react": "neutral"
+  },
+  "credits": "Frame-set rig by tools/rig.py (Motion Field), technique after Rigpop by Swapnil Agrawal."
+}

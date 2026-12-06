@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "name": "hen",
+  "w": 394,
+  "h": 460,
+  "base": "hen-neutral.webp",
+  "frames": {
+    "neutral": "hen-neutral.webp",
+    "squat": "hen-squat.webp",
+    "strain": "hen-strain.webp",
+    "eggOut": "hen-eggOut.webp",
+    "proud": "hen-proud.webp"
+  },
+  "anchor": "feet",
+  "align": {
+    "squat": {
+      "scale": 1.0947,
+      "dx": -3.0,
+      "dy": 21.0,
+      "kind": "action",
+      "anchor": "feet",
+      "fit": 0.803
+    },
+    "strain": {
+      "scale": 1.0947,
+      "dx": 0.0,
+      "dy": -40.3,
+      "kind": "action",
+      "anchor": "feet",
+      "fit": 0.917
+    },
+    "eggOut": {
+      "scale": 1.0947,
+      "dx": 1.5,
+      "dy": -18.4,
+      "kind": "action",
+      "anchor": "feet",
+      "fit": 0.82
+    },
+    "proud": {
+      "scale": 1.0947,
+      "dx": -79.8,
+      "dy": -56.7,
+      "kind": "action",
+      "anchor": "feet",
+      "fit": 0.779
+    }
+  },
+  "sequences": {
+    "lay-egg": {
+      "frames": [
+        "squat",
+        "strain",
+        "eggOut",
+        "proud"
+      ],
+      "fps": 10,
+      "loop": false,
+      "hold": {
+        "strain": 220,
+        "eggOut": 320
+      }
+    }
+  },
+  "hints": {
+    "blinkEvery": [
+      2.6,
+      6.0
+    ],
+    "blinkMs": 120,
+    "talkHoldMs": 90,
+    "react": "neutral"
+  },
+  "credits": "Frame-set rig by tools/rig.py (Motion Field), technique after Rigpop by Swapnil Agrawal."
+}
