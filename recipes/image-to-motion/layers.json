@@ -1,0 +1,378 @@
+{
+  "name": "image-to-motion-demo",
+  "display_name": "Dr. Swapnil Agrawal",
+  "credit": "Worked example: Dr. Swapnil Agrawal's 3D portfolio cover, rebuilt by tools/animate_image.py · Motion Field",
+  "source": "templates/portfolio-3d (cover render by Dr. Swapnil Agrawal)",
+  "palette": {
+    "bg": "#ECE8DE",
+    "ink": "#141212",
+    "accent": "#D61E24"
+  },
+  "title": {
+    "text": "PORTFOLIO",
+    "x": 50,
+    "y": 52,
+    "size": "min(19.6vw, 42svh)",
+    "extrude": true,
+    "effect": "spring",
+    "color": "#D61E24",
+    "mobile": {
+      "y": 30,
+      "size": "20.5vw"
+    }
+  },
+  "layers": [
+    {
+      "id": "plane",
+      "role": "prop",
+      "desc": "paper plane",
+      "src": "../../templates/portfolio-3d/assets/props/plane.webp",
+      "size": [
+        440,
+        247
+      ],
+      "x": 30,
+      "y": 12,
+      "w": 10,
+      "z": 2,
+      "depth": 0.9,
+      "effects": [
+        "bob",
+        "spin-hover"
+      ],
+      "open": "contact",
+      "label": "Paper plane: contact",
+      "tip": "Say hello",
+      "fly": [
+        -120,
+        40
+      ],
+      "mobile": {
+        "x": 8,
+        "y": 12,
+        "w": 22
+      }
+    },
+    {
+      "id": "plane2",
+      "role": "prop",
+      "desc": "second paper plane",
+      "src": "../../templates/portfolio-3d/assets/props/plane.webp",
+      "size": [
+        440,
+        247
+      ],
+      "x": 22,
+      "y": 23,
+      "w": 8,
+      "z": 2,
+      "depth": 0.6,
+      "effects": [
+        "sway"
+      ],
+      "bob_s": 4.4,
+      "bob_d": -1.2,
+      "fly": [
+        -120,
+        40
+      ],
+      "mobile": {
+        "x": 2,
+        "y": 20,
+        "w": 17
+      }
+    },
+    {
+      "id": "book",
+      "role": "prop",
+      "desc": "horror book with a skull",
+      "src": "../../templates/portfolio-3d/assets/props/book.webp",
+      "size": [
+        440,
+        422
+      ],
+      "x": 66,
+      "y": 11,
+      "w": 10,
+      "z": 2,
+      "depth": 0.7,
+      "effects": [
+        "bob",
+        "glow"
+      ],
+      "bob_s": 6,
+      "bob_d": -2,
+      "open": "books",
+      "label": "Horror book: Books & Horror",
+      "tip": "Books & Horror",
+      "sfx": "boing",
+      "fly": [
+        120,
+        -20
+      ],
+      "mobile": {
+        "x": 73,
+        "y": 11,
+        "w": 22
+      },
+      "glow": "rgba(214,30,36,.7)"
+    },
+    {
+      "id": "her",
+      "role": "character",
+      "desc": "Dr. Swapnil Agrawal on a giant molar",
+      "rig": true,
+      "src": "../../templates/portfolio-3d/assets/rigs/swapnil/manifest.json",
+      "aspect": "425 / 778",
+      "x": 34.6,
+      "y": 6,
+      "w": 30.8,
+      "z": 3,
+      "depth": 0.25,
+      "effects": [],
+      "wave": true,
+      "label": "Dr. Swapnil Agrawal as a 3D character on a giant molar",
+      "zones": [
+        {
+          "x": 8,
+          "y": 62,
+          "w": 80,
+          "h": 35,
+          "open": "dental",
+          "label": "Dental Tools"
+        }
+      ],
+      "mobile": {
+        "x": 12.5,
+        "y": 33,
+        "w": 75
+      }
+    },
+    {
+      "id": "laptop",
+      "role": "prop",
+      "desc": "laptop",
+      "src": "../../templates/portfolio-3d/assets/props/laptop.webp",
+      "size": [
+        440,
+        404
+      ],
+      "x": 62,
+      "y": 36,
+      "w": 9,
+      "z": 4,
+      "depth": 0.5,
+      "effects": [
+        "bob",
+        "tilt"
+      ],
+      "bob_s": 4.8,
+      "bob_d": -0.6,
+      "open": "builds",
+      "label": "Laptop: AI Builds",
+      "tip": "AI Builds",
+      "mobile": {
+        "x": 75,
+        "y": 50,
+        "w": 21
+      }
+    },
+    {
+      "id": "book2",
+      "role": "prop",
+      "desc": "horror book with an eye",
+      "src": "../../templates/portfolio-3d/assets/props/book_eye.webp",
+      "size": [
+        440,
+        393
+      ],
+      "x": 64,
+      "y": 56,
+      "w": 11,
+      "z": 4,
+      "depth": 1.2,
+      "effects": [
+        "bob",
+        "pop-hover",
+        "squash-click"
+      ],
+      "bob_s": 5,
+      "bob_d": -1.6,
+      "open": "books",
+      "label": "Second horror book: Books & Horror",
+      "tip": "Books & Horror",
+      "fly": [
+        120,
+        -20
+      ],
+      "mobile": {
+        "x": 71,
+        "y": 70,
+        "w": 24
+      }
+    },
+    {
+      "id": "laptop2",
+      "role": "prop",
+      "desc": "second laptop",
+      "src": "../../templates/portfolio-3d/assets/props/laptop.webp",
+      "size": [
+        440,
+        404
+      ],
+      "x": 26.5,
+      "y": 54,
+      "w": 10,
+      "z": 4,
+      "depth": 1.1,
+      "effects": [
+        "bob",
+        "pop-hover"
+      ],
+      "bob_s": 5.6,
+      "bob_d": -3,
+      "open": "builds",
+      "label": "Second laptop: AI Builds",
+      "tip": "AI Builds",
+      "mobile": {
+        "x": 3,
+        "y": 54,
+        "w": 22
+      }
+    }
+  ],
+  "particles": {
+    "kind": "sparkle",
+    "count": 34,
+    "color": "#FFFFFF"
+  },
+  "rooms": [
+    {
+      "id": "dental",
+      "title": "Dental Tools",
+      "lede": "Browser tools for dental students.",
+      "items": [
+        {
+          "title": "Taar Ortho Appliance Lab",
+          "href": "https://taar-ortho-lab.vercel.app",
+          "link": "taar-ortho-lab.vercel.app"
+        },
+        {
+          "title": "Ceph-trace",
+          "href": "https://ceph-trace.vercel.app",
+          "link": "ceph-trace.vercel.app"
+        },
+        {
+          "title": "OPG Lens",
+          "href": "https://opg-lens.vercel.app",
+          "link": "opg-lens.vercel.app"
+        },
+        {
+          "title": "Occlusion Lab",
+          "href": "https://occlusion-lab.vercel.app",
+          "link": "occlusion-lab.vercel.app"
+        },
+        {
+          "title": "RPD Studio",
+          "href": "https://rpd-studio-pied.vercel.app",
+          "link": "rpd-studio-pied.vercel.app"
+        }
+      ]
+    },
+    {
+      "id": "builds",
+      "title": "AI Builds",
+      "lede": "Open-source tools for making things move.",
+      "items": [
+        {
+          "title": "video-director-skill",
+          "text": "Videos as code for agents.",
+          "href": "https://github.com/swapagrawal14/video-director-skill",
+          "link": "github / video-director-skill"
+        },
+        {
+          "title": "Motion-field",
+          "text": "This repo: web motion recipes and QA gates.",
+          "href": "https://github.com/swapagrawal14/Motion-field",
+          "link": "github / Motion-field"
+        },
+        {
+          "title": "Rigpop family",
+          "text": "Talking characters and rigging.",
+          "href": "https://github.com/swapagrawal14/rigpop",
+          "link": "github / rigpop"
+        },
+        {
+          "title": "doodle-mirror",
+          "text": "A Halloween doodle costume lens.",
+          "href": "https://github.com/swapagrawal14/doodle-mirror",
+          "link": "github / doodle-mirror"
+        },
+        {
+          "title": "udaipur-clay-city",
+          "text": "A claymation, playable 3D Udaipur.",
+          "href": "https://github.com/swapagrawal14/udaipur-clay-city",
+          "link": "github / udaipur-clay-city"
+        }
+      ]
+    },
+    {
+      "id": "books",
+      "title": "Books & Horror",
+      "lede": "Four books with Notion Press.",
+      "items": [
+        {
+          "title": "Akalpnik Banjaran",
+          "text": "Horror novel, 2022"
+        },
+        {
+          "title": "History and Future of AI",
+          "text": "Non-fiction, 2023"
+        },
+        {
+          "title": "Future of Energy",
+          "text": "Non-fiction"
+        },
+        {
+          "title": "Anime AI Planner",
+          "text": "Anime-themed weekly planner"
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "title": "Say hello",
+      "items": [
+        {
+          "title": "LinkedIn",
+          "href": "https://www.linkedin.com/in/swapnil-agrawal-109a3321b",
+          "link": "swapnil-agrawal"
+        },
+        {
+          "title": "YouTube",
+          "href": "https://www.youtube.com/channel/UC52Fsc8lKtYL5yRJWUj3Hbw",
+          "link": "Swap's AI World"
+        },
+        {
+          "title": "X",
+          "href": "https://x.com/ai_artist1411",
+          "link": "@ai_artist1411"
+        },
+        {
+          "title": "GitHub",
+          "href": "https://github.com/swapagrawal14",
+          "link": "swapagrawal14"
+        }
+      ]
+    }
+  ],
+  "page": {
+    "lang": "en",
+    "description": "Image to motion: a flat 3D cover rebuilt as parallax layers, a blinking, waving rig, springy letters, particles and rooms. Built by tools/animate_image.py.",
+    "cta": {
+      "label": "Write to Dr. Swapnil",
+      "href": "mailto:swapagrawal1411@gmail.com"
+    }
+  },
+  "site_assets": "assets"
+}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dr. Swapnil Agrawal · Portfolio</title>
+<meta name="description" content="Image to motion: a flat 3D cover rebuilt as parallax layers, a blinking, waving rig, springy letters, particles and rooms. Built by tools/animate_image.py.">
+<link rel="stylesheet" href="stage.css">
+<style>
+@font-face { font-family: "Oswald"; src: url("../../templates/portfolio-3d/assets/fonts/oswald-var-latin.woff2") format("woff2"); font-weight: 200 700; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../../templates/portfolio-3d/assets/fonts/inter-var-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --bg: #ECE8DE; --ink: #141212; --accent: #D61E24; --muted: color-mix(in srgb, #141212 62%, #ECE8DE); --surface: color-mix(in srgb, #fff 45%, #ECE8DE);
+  --itm-title: #D61E24; --itm-sheet-bg: #ECE8DE; --itm-sheet-ink: #141212; --r: 22px; --pad: clamp(20px, 4.4vw, 64px); }
+html { background: var(--bg); color: var(--ink); }
+body { margin: 0; font: 400 17px/1.55 "Inter", system-ui, sans-serif; overflow-x: clip; }
+a { color: inherit; } :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 8px; }
+.itm-bar { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; gap: 16px; align-items: center; padding: 16px var(--pad);
+  font: 700 14px/1 "Inter", sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--accent);
+  background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); }
+.itm-bar > span { flex: 1; height: 2px; background: currentColor; }
+.itm-bar button { font: 600 12px/1 "Inter", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); min-height: 36px;
+  padding: 8px 12px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent); background: transparent; cursor: pointer; }
+.itm-room { max-width: 1200px; margin: 0 auto; padding: clamp(64px, 8vw, 120px) var(--pad) 0; scroll-margin-top: 70px; }
+.itm-room h2, .itm-sheet__title { margin: 0 0 12px; font: 700 clamp(44px, 7vw, 96px)/.9 "Oswald", sans-serif; text-transform: uppercase; }
+.itm-room__lede { color: var(--muted); max-width: 52ch; margin: 0 0 28px; }
+.itm-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.itm-card { display: flex; flex-direction: column; gap: 8px; padding: 24px; border-radius: var(--r); background: var(--surface);
+  box-shadow: 0 24px 60px -30px rgba(0,0,0,.35); transition: transform .45s cubic-bezier(.34,1.56,.64,1); }
+.itm-card:hover { transform: translateY(-6px) rotate(-.6deg); }
+.itm-card h3 { margin: 0; font: 600 24px/1.05 "Oswald", sans-serif; text-transform: uppercase; }
+.itm-card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+.itm-card a { margin-top: auto; font-weight: 600; font-size: 14px; min-height: 44px; display: inline-flex; align-items: center; word-break: break-word; }
+.itm-sheet__top { display: flex; justify-content: flex-end; }
+.itm-sheet__close { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--ink); background: transparent; font-weight: 600; cursor: pointer; }
+.itm-cta { display: flex; justify-content: center; padding: clamp(64px, 8vw, 120px) var(--pad); }
+.itm-cta a { display: inline-grid; place-items: center; width: 210px; aspect-ratio: 1; border-radius: 50%; background: var(--accent); color: #fff;
+  text-decoration: none; text-align: center; padding: 24px; font: 600 21px/1.05 "Oswald", sans-serif; text-transform: uppercase;
+  box-shadow: 0 24px 44px -18px color-mix(in srgb, var(--accent) 80%, #000); transition: translate .5s cubic-bezier(.34,1.56,.64,1); }
+.itm-foot { padding: 40px var(--pad); color: var(--muted); font-size: 14px; text-align: center; }
+</style>
+<!-- built by tools/animate_image.py (Motion Field, credit: Dr. Swapnil Agrawal). house-rule: no-svg -->
+</head>
+<body>
+<header class="itm-bar"><b>Dr. Swapnil Agrawal</b><span aria-hidden="true"></span><button type="button" data-sfx-toggle aria-pressed="false">Sound <span data-sfx-status>muted</span></button></header>
+<main>
+<section class="itm-stage" data-itm-stage aria-label="Dr. Swapnil Agrawal">
+<h1 class="itm-title itm-title--extrude" data-itm-title data-effect="spring" data-sfx="boing" style="--x:50%;--y:52%;--fs:min(19.6vw, 42svh);--z:1;--mty:30%;--mfs:20.5vw">PORTFOLIO</h1>
+<div class="itm-layer" data-effect="bob spin-hover" data-depth="0.9" style="--x:30%;--y:12%;--w:10%;--z:2;--mx:8%;--my:12%;--mw:22%;--fx:-120px;--fy:40px"><button type="button" class="itm-hit" data-open="contact" data-sfx="pop" aria-label="Paper plane: contact"><img src="../../templates/portfolio-3d/assets/props/plane.webp" width="440" height="247" alt=""><span class="itm-tip">Say hello</span></button></div>
+<div class="itm-layer" data-effect="sway" data-depth="0.6" style="--x:22%;--y:23%;--w:8%;--z:2;--mx:2%;--my:20%;--mw:17%;--bob-s:4.4s;--bob-d:-1.2s;--fx:-120px;--fy:40px"><img src="../../templates/portfolio-3d/assets/props/plane.webp" width="440" height="247" alt="second paper plane"></div>
+<div class="itm-layer" data-effect="bob glow" data-depth="0.7" style="--x:66%;--y:11%;--w:10%;--z:2;--mx:73%;--my:11%;--mw:22%;--bob-s:6s;--bob-d:-2s;--fx:120px;--fy:-20px;--glow:rgba(214,30,36,.7)"><button type="button" class="itm-hit" data-open="books" data-sfx="boing" aria-label="Horror book: Books &amp; Horror"><img src="../../templates/portfolio-3d/assets/props/book.webp" width="440" height="422" alt=""><span class="itm-tip">Books &amp; Horror</span></button></div>
+<div class="itm-layer itm-layer--rig" data-effect="" data-depth="0.25" style="--x:34.6%;--y:6%;--w:30.8%;--z:3;--mx:12.5%;--my:33%;--mw:75%;--ar:425 / 778">
+  <div class="itm-rig" data-rig="../../templates/portfolio-3d/assets/rigs/swapnil/manifest.json" data-rig-hover="off" data-rig-bob="3" role="img" aria-label="Dr. Swapnil Agrawal as a 3D character on a giant molar"></div>
+  <button class="itm-zone" type="button" data-wave data-sfx="pop" style="left:18%;right:18%;top:0;height:50%" aria-label="Say hi: Dr. Swapnil Agrawal as a 3D character on a giant molar waves"><span class="itm-tip">Hi!</span></button>
+  <button class="itm-zone" type="button" data-open="dental" data-sfx="pop" style="left:8%;top:62%;width:80%;height:35%" aria-label="Dental Tools"><span class="itm-tip">Dental Tools</span></button>
+</div>
+<div class="itm-layer" data-effect="bob tilt" data-depth="0.5" style="--x:62%;--y:36%;--w:9%;--z:4;--mx:75%;--my:50%;--mw:21%;--bob-s:4.8s;--bob-d:-0.6s"><button type="button" class="itm-hit" data-open="builds" data-sfx="pop" aria-label="Laptop: AI Builds"><img src="../../templates/portfolio-3d/assets/props/laptop.webp" width="440" height="404" alt=""><span class="itm-tip">AI Builds</span></button></div>
+<div class="itm-layer" data-effect="bob pop-hover squash-click" data-depth="1.2" style="--x:64%;--y:56%;--w:11%;--z:4;--mx:71%;--my:70%;--mw:24%;--bob-s:5s;--bob-d:-1.6s;--fx:120px;--fy:-20px"><button type="button" class="itm-hit" data-open="books" data-sfx="pop" aria-label="Second horror book: Books &amp; Horror"><img src="../../templates/portfolio-3d/assets/props/book_eye.webp" width="440" height="393" alt=""><span class="itm-tip">Books &amp; Horror</span></button></div>
+<div class="itm-layer" data-effect="bob pop-hover" data-depth="1.1" style="--x:26.5%;--y:54%;--w:10%;--z:4;--mx:3%;--my:54%;--mw:22%;--bob-s:5.6s;--bob-d:-3s"><button type="button" class="itm-hit" data-open="builds" data-sfx="pop" aria-label="Second laptop: AI Builds"><img src="../../templates/portfolio-3d/assets/props/laptop.webp" width="440" height="404" alt=""><span class="itm-tip">AI Builds</span></button></div>
+<canvas class="itm-particles" data-itm-particles="sparkle" data-count="34" data-color="#FFFFFF" aria-hidden="true"></canvas>
+</section>
+<section class="itm-room" id="dental" data-room aria-labelledby="dental-h">
+  <h2 id="dental-h">Dental Tools</h2>
+  <p class="itm-room__lede">Browser tools for dental students.</p>
+  <ul class="itm-cards"><li class="itm-card"><h3>Taar Ortho Appliance Lab</h3><a href="https://taar-ortho-lab.vercel.app" target="_blank" rel="noopener">taar-ortho-lab.vercel.app</a></li><li class="itm-card"><h3>Ceph-trace</h3><a href="https://ceph-trace.vercel.app" target="_blank" rel="noopener">ceph-trace.vercel.app</a></li><li class="itm-card"><h3>OPG Lens</h3><a href="https://opg-lens.vercel.app" target="_blank" rel="noopener">opg-lens.vercel.app</a></li><li class="itm-card"><h3>Occlusion Lab</h3><a href="https://occlusion-lab.vercel.app" target="_blank" rel="noopener">occlusion-lab.vercel.app</a></li><li class="itm-card"><h3>RPD Studio</h3><a href="https://rpd-studio-pied.vercel.app" target="_blank" rel="noopener">rpd-studio-pied.vercel.app</a></li></ul>
+</section>
+<section class="itm-room" id="builds" data-room aria-labelledby="builds-h">
+  <h2 id="builds-h">AI Builds</h2>
+  <p class="itm-room__lede">Open-source tools for making things move.</p>
+  <ul class="itm-cards"><li class="itm-card"><h3>video-director-skill</h3><p>Videos as code for agents.</p><a href="https://github.com/swapagrawal14/video-director-skill" target="_blank" rel="noopener">github / video-director-skill</a></li><li class="itm-card"><h3>Motion-field</h3><p>This repo: web motion recipes and QA gates.</p><a href="https://github.com/swapagrawal14/Motion-field" target="_blank" rel="noopener">github / Motion-field</a></li><li class="itm-card"><h3>Rigpop family</h3><p>Talking characters and rigging.</p><a href="https://github.com/swapagrawal14/rigpop" target="_blank" rel="noopener">github / rigpop</a></li><li class="itm-card"><h3>doodle-mirror</h3><p>A Halloween doodle costume lens.</p><a href="https://github.com/swapagrawal14/doodle-mirror" target="_blank" rel="noopener">github / doodle-mirror</a></li><li class="itm-card"><h3>udaipur-clay-city</h3><p>A claymation, playable 3D Udaipur.</p><a href="https://github.com/swapagrawal14/udaipur-clay-city" target="_blank" rel="noopener">github / udaipur-clay-city</a></li></ul>
+</section>
+<section class="itm-room" id="books" data-room aria-labelledby="books-h">
+  <h2 id="books-h">Books &amp; Horror</h2>
+  <p class="itm-room__lede">Four books with Notion Press.</p>
+  <ul class="itm-cards"><li class="itm-card"><h3>Akalpnik Banjaran</h3><p>Horror novel, 2022</p></li><li class="itm-card"><h3>History and Future of AI</h3><p>Non-fiction, 2023</p></li><li class="itm-card"><h3>Future of Energy</h3><p>Non-fiction</p></li><li class="itm-card"><h3>Anime AI Planner</h3><p>Anime-themed weekly planner</p></li></ul>
+</section>
+<section class="itm-room" id="contact" data-room aria-labelledby="contact-h">
+  <h2 id="contact-h">Say hello</h2>
+  <ul class="itm-cards"><li class="itm-card"><h3>LinkedIn</h3><a href="https://www.linkedin.com/in/swapnil-agrawal-109a3321b" target="_blank" rel="noopener">swapnil-agrawal</a></li><li class="itm-card"><h3>YouTube</h3><a href="https://www.youtube.com/channel/UC52Fsc8lKtYL5yRJWUj3Hbw" target="_blank" rel="noopener">Swap&#x27;s AI World</a></li><li class="itm-card"><h3>X</h3><a href="https://x.com/ai_artist1411" target="_blank" rel="noopener">@ai_artist1411</a></li><li class="itm-card"><h3>GitHub</h3><a href="https://github.com/swapagrawal14" target="_blank" rel="noopener">swapagrawal14</a></li></ul>
+</section>
+<div class="itm-cta"><a href="mailto:swapagrawal1411@gmail.com" data-magnetic data-sfx="success">Write to Dr. Swapnil</a></div>
+</main>
+<footer class="itm-foot">Worked example: Dr. Swapnil Agrawal&#x27;s 3D portfolio cover, rebuilt by tools/animate_image.py · Motion Field</footer>
+<script src="../../assets/ui-sound.js" defer></script>
+<script src="../../assets/rig-player.js" defer></script>
+<script src="stage.js" defer></script>
+</body>
+</html>

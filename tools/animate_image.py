@@ -305,6 +305,10 @@ def pos_style(L: dict) -> str:
             st.append(f"--{k.replace('_', '-')}:{L[k]}s")
     if L.get("fly"):
         st.append(f"--fx:{L['fly'][0]}px;--fy:{L['fly'][1]}px")
+    if L.get("glow"):  # per-layer glow colour for the "glow" effect (any CSS colour)
+        st.append(f"--glow:{L['glow']}")
+    if L.get("origin"):  # transform-origin for sway / wave / blink presets, e.g. "50% 8%"
+        st.append(f"--o:{L['origin']}")
     return ";".join(st)
 
 
@@ -357,7 +361,7 @@ a { color: inherit; } :focus-visible { outline: 3px solid var(--ink); outline-of
 .itm-bar { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; gap: 16px; align-items: center; padding: 16px var(--pad);
   font: 700 14px/1 "Inter", sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--accent);
   background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); }
-.itm-bar span { flex: 1; height: 2px; background: currentColor; }
+.itm-bar > span { flex: 1; height: 2px; background: currentColor; }
 .itm-bar button { font: 600 12px/1 "Inter", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); min-height: 36px;
   padding: 8px 12px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent); background: transparent; cursor: pointer; }
 .itm-room { max-width: 1200px; margin: 0 auto; padding: clamp(64px, 8vw, 120px) var(--pad) 0; scroll-margin-top: 70px; }

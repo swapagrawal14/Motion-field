@@ -1,0 +1,102 @@
+/* Motion Field · image-to-motion stage (stage.css + stage.js)
+ * A flat image rebuilt as layers: letters, cutouts, a rigged character, particles. No SVG.
+ * Positions are % of the stage: --x --y (top-left of the layer), --w (width), optional mobile --mx --my --mw.
+ * Credit: Dr. Swapnil Agrawal · Motion Field. */
+.itm-stage { --itm-ease: cubic-bezier(.2, .8, .2, 1); --itm-spring: cubic-bezier(.34, 1.56, .64, 1);
+  position: relative; height: 100svh; min-height: 560px; overflow: clip; perspective: 1400px;
+  background: var(--itm-bg, radial-gradient(120% 80% at 50% 38%, #F4F1EA 0%, #ECE8DE 55%, #E2DDD0 100%)); }
+.itm-particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: var(--pz, 6); }
+
+/* title: one span per letter; optional 3D extrusion */
+.itm-title { position: absolute; left: var(--x, 50%); top: var(--y, 50%); z-index: var(--z, 1); margin: 0; display: flex;
+  justify-content: center; transform: translate(-50%, -50%); white-space: nowrap; user-select: none;
+  font: 700 var(--fs, 18vw)/.86 var(--itm-display, "Oswald", "Arial Narrow", sans-serif); color: var(--itm-title, #D61E24); }
+.itm-l { position: relative; display: inline-block; isolation: isolate; transform-origin: 50% 100%;
+  transition: transform .55s var(--itm-spring); cursor: pointer; }
+.itm-title--extrude .itm-l { color: transparent; }
+.itm-title--extrude .itm-l::before, .itm-title--extrude .itm-l::after { content: attr(data-l); position: absolute; left: 0; top: 0; pointer-events: none; }
+.itm-title--extrude .itm-l::before { z-index: -1; color: var(--itm-side, #8E0F14);
+  text-shadow: -.006em .003em 0 var(--itm-side, #8E0F14), -.012em .006em 0 var(--itm-side, #8E0F14), -.018em .009em 0 var(--itm-side, #8E0F14),
+    -.024em .012em 0 var(--itm-side, #8E0F14), -.030em .015em 0 var(--itm-side, #8E0F14), -.04em .06em .06em rgba(0,0,0,.22); }
+.itm-title--extrude .itm-l::after { z-index: 1; color: transparent;
+  background-image: linear-gradient(176deg, var(--itm-face-hi, #EE3E43), var(--itm-title, #D61E24) 30%, var(--itm-face-lo, #AD131A));
+  -webkit-background-clip: text; background-clip: text; } /* clip AFTER the image: the shorthand would reset it */
+[data-effect~="spring"] .itm-l:hover, .itm-l.is-pop { transform: translateY(-.07em) rotate(-3deg) scale(1.05); }
+[data-effect~="spring"] .itm-l:nth-child(even):hover { transform: translateY(-.07em) rotate(3deg) scale(1.05); }
+
+/* layers */
+.itm-layer { position: absolute; left: var(--x); top: var(--y); width: var(--w); z-index: var(--z, 3); }
+.itm-layer--rig { aspect-ratio: var(--ar, 1 / 1.8); }
+.itm-hit { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; position: relative; color: inherit; font: inherit; }
+.itm-hit img, .itm-layer > img { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 18px rgba(40, 20, 10, .22));
+  transition: transform .45s var(--itm-spring), filter .3s var(--itm-ease); }
+.itm-zone { position: absolute; border: 0; background: none; padding: 0; cursor: pointer; border-radius: 40%; }
+.itm-zone:focus-visible { outline: 2px dashed currentColor; outline-offset: -8px; border-radius: 50%; }
+.itm-rig { position: absolute; inset: 0; pointer-events: none; }
+.itm-rig .rig__bob, .itm-rig img { width: 100%; height: 100%; }
+.itm-tip { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translate(-50%, 6px); opacity: 0; pointer-events: none;
+  background: #141212; color: #F6F3EC; font: 600 12px/1 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+  padding: 8px 11px; border-radius: 999px; white-space: nowrap; transition: opacity .2s, transform .3s var(--itm-spring); }
+.itm-hit:hover .itm-tip, .itm-hit:focus-visible .itm-tip, .itm-zone:hover .itm-tip, .itm-zone:focus-visible .itm-tip { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: none) { .itm-tip { display: none; } }
+
+/* effects menu (data-effect on a layer; combine freely) */
+[data-effect~="bob"] > .itm-hit, [data-effect~="bob"] > img { animation: itm-bob var(--bob-s, 5.2s) ease-in-out var(--bob-d, 0s) infinite alternate; }
+[data-effect~="sway"] > .itm-hit, [data-effect~="sway"] > img { animation: itm-sway var(--bob-s, 4.6s) ease-in-out var(--bob-d, 0s) infinite alternate; transform-origin: 50% 0; }
+@keyframes itm-bob { from { transform: translate3d(0, -6px, 0) rotate(-2deg); } to { transform: translate3d(0, 8px, 0) rotate(2.5deg); } }
+@keyframes itm-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+[data-effect~="pop-hover"] .itm-hit:hover img, [data-effect~="pop-hover"] .itm-hit:focus-visible img { transform: scale(1.12) rotate(-6deg); }
+[data-effect~="spin-hover"] .itm-hit:hover img { transform: rotate(18deg) scale(1.08); }
+[data-effect~="glow"] .itm-hit:hover img, [data-effect~="glow"] .itm-hit:focus-visible img {
+  filter: drop-shadow(0 0 22px var(--glow, rgba(255, 220, 120, .85))) drop-shadow(0 0 6px var(--glow, rgba(255, 220, 120, .85))); }
+
+/* part presets for split layers (a Ming rig decomposition, or any cut-out part). --o = transform-origin */
+[data-effect~="hair-sway"] > img, [data-effect~="hair-sway"] > .itm-hit { transform-origin: var(--o, 50% 6%);
+  animation: itm-hair var(--bob-s, 5.4s) ease-in-out var(--bob-d, 0s) infinite alternate; }
+@keyframes itm-hair { from { transform: rotate(-1.4deg) skewX(.6deg); } to { transform: rotate(1.4deg) skewX(-.6deg); } }
+[data-effect~="blink"] > img, [data-effect~="blink"] > .itm-hit { transform-origin: var(--o, 50% 55%);
+  animation: itm-blink var(--blink-s, 4.6s) linear var(--bob-d, 0s) infinite; }
+@keyframes itm-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }
+[data-effect~="breathe"] > img, [data-effect~="breathe"] > .itm-hit { transform-origin: var(--o, 50% 100%);
+  animation: itm-breathe var(--bob-s, 4.2s) ease-in-out var(--bob-d, 0s) infinite alternate; }
+@keyframes itm-breathe { to { transform: scale(1.012, 1.018); } }
+[data-effect~="arm-wave"] > img, [data-effect~="arm-wave"] > .itm-hit { transform-origin: var(--o, 50% 8%); transition: transform .5s var(--itm-spring); }
+.is-waving[data-effect~="arm-wave"] > img, .is-waving[data-effect~="arm-wave"] > .itm-hit { animation: itm-wave .36s ease-in-out 5 alternate; }
+@keyframes itm-wave { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.itm-layer[data-group] { pointer-events: none; }
+.itm-layer[data-group] > img { pointer-events: auto; cursor: pointer; }
+[data-effect~="tilt"] { transform-style: preserve-3d; }
+[data-effect~="tilt"] .itm-hit img { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.itm-hit:active img { transform: scale(.94); transition-duration: .12s; }
+.is-squash { animation: itm-squash .6s var(--itm-spring); }
+@keyframes itm-squash { 30% { transform: scale(1.12, .86); } 60% { transform: scale(.94, 1.08); } }
+
+/* entrance (cold open): letters rise, layers fly in, rigs drop */
+.itm-js .itm-l { animation: itm-rise .9s var(--itm-spring) backwards; animation-delay: calc(var(--i, 0) * 55ms + 80ms); }
+.itm-js .itm-layer { animation: itm-fly .9s var(--itm-ease) backwards; animation-delay: calc(var(--k, 0) * 70ms + 200ms); }
+.itm-js .itm-layer--rig { animation: itm-drop 1.1s var(--itm-spring) backwards .35s; }
+@keyframes itm-rise { from { transform: translate3d(0, 55%, 0) scale(.9); opacity: 0; } }
+@keyframes itm-fly { from { transform: translate3d(var(--fx, 0), var(--fy, 50px), 0) scale(.6) rotate(-12deg); opacity: 0; } }
+@keyframes itm-drop { 0% { transform: translate3d(0, -16%, 0) scale(.92); opacity: 0; } 60% { opacity: 1; } }
+
+/* the room sheet */
+.itm-sheet { border: 0; padding: 0; margin: 0; max-width: none; max-height: none; width: 100%; height: 100%; background: transparent; }
+.itm-sheet::backdrop { background: rgba(20, 14, 12, .38); backdrop-filter: blur(3px); }
+.itm-sheet[open] { display: flex; align-items: flex-end; justify-content: center; }
+.itm-sheet__panel { position: relative; width: min(1100px, 100%); max-height: 78svh; overflow: auto; overscroll-behavior: contain;
+  background: var(--itm-sheet-bg, #ECE8DE); color: var(--itm-sheet-ink, #141212); border-radius: 28px 28px 0 0;
+  padding: clamp(20px, 3vw, 36px) clamp(18px, 3.4vw, 44px) 28px; box-shadow: 0 -30px 80px -30px rgba(0,0,0,.5);
+  animation: itm-up .55s var(--itm-ease, ease); }
+.itm-sheet.is-closing .itm-sheet__panel { animation: itm-down .3s cubic-bezier(.4, 0, 1, 1) forwards; }
+@keyframes itm-up { from { transform: translate3d(0, 102%, 0); } }
+@keyframes itm-down { to { transform: translate3d(0, 102%, 0); } }
+.itm-sheet__body > * > * { animation: itm-deal .6s cubic-bezier(.34, 1.56, .64, 1) backwards; animation-delay: calc(var(--k, 0) * 70ms + 120ms); }
+@keyframes itm-deal { from { opacity: 0; transform: translate3d(0, 40px, 0) rotate(var(--tilt, -3deg)) scale(.94); } }
+
+@media (max-width: 760px) {
+  .itm-layer { left: var(--mx, var(--x)); top: var(--my, var(--y)); width: var(--mw, var(--w)); }
+  .itm-title { left: var(--mtx, var(--x, 50%)); top: var(--mty, var(--y, 50%)); font-size: var(--mfs, var(--fs, 18vw)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .itm-stage *, .itm-sheet * { animation: none !important; transition-duration: .01ms !important; }
+}
