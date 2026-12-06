@@ -19,6 +19,8 @@ magnetic buttons. Every move is plain vanilla HTML/CSS/JS with a reduced-motion 
 
 ## What's new in this update
 
+**Picture first** — [docs/PICTURE_FIRST.md](docs/PICTURE_FIRST.md) is the method behind the 3D portfolio: name one metaphor, generate the first screen as a finished poster, split it into layers, rebuild it pixel-close, then bring every layer to life. It works for any site, web app, game or reel, and has an anti-boring checklist and a comp prompt skeleton. Give any agent this repo and it builds that way.
+
 **Human limb rigs v2** — `python3 tools/limb_rig.py` builds a cut-out puppet from separately generated parts
 (head, torso, upper arm, forearm+hand, thigh, shin+foot), each joint a round cap centred on its pivot, so a wave,
 walk or point never opens a seam. `assets/limb-rig.js` (`MFLimb.mount(el, url)` → `pose()`, `wave()`, `walk()`,

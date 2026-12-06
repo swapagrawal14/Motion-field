@@ -4,6 +4,8 @@ description: Build outstanding interactive websites and web apps with purposeful
 author: Dr. Swapnil Agrawal
 ---
 
+> **Start every build with [docs/PICTURE_FIRST.md](docs/PICTURE_FIRST.md):** poster first, then layers, then motion. That is how this repo avoids the generic AI look.
+
 # Motion Field — web motion skill
 
 > **Agents:** start with [AGENTS.md](AGENTS.md) (prerequisites, what to ask first, pipeline, **QA gates**, rules).

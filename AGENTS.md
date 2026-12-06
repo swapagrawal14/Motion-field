@@ -37,6 +37,13 @@ child in it, it is D. Flat fills, thick outlines, overshoot springs, copy that t
 If `brief.py` says the register is a coin flip, ask the human for one reference **before** building. One
 question, not a survey.
 
+### 0b. Picture first (this is what makes it not look AI-made)
+
+Before any code, follow [docs/PICTURE_FIRST.md](docs/PICTURE_FIRST.md): name one metaphor and one big moment,
+**generate the first screen as a finished poster**, show it to the human, split it into layers, rebuild it
+pixel-close in the browser, then bring every layer to life. It works for sites, web apps, games and reels.
+Run its anti-boring checklist before handing over.
+
 ## 1. Prerequisites
 
 | Need | Why | Check |
