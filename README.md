@@ -245,3 +245,7 @@ python3 -m http.server 8080   # then open http://localhost:8080
 ---
 
 Crafted by Dr. Swapnil Agrawal.
+
+## License
+
+[MIT](LICENSE) © 2026 Dr. Swapnil Agrawal. Free to use, fork and modify; keep the copyright notice.
