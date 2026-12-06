@@ -1,5 +1,7 @@
 # AGENTS.md — quickstart for AI agents
 
+> **Read [START_HERE.md](START_HERE.md) first.** Its hard rules override anything below. Using a hosted builder (Hark Pages, v0, Lovable, Bolt)? Its section on platforms is mandatory.
+
 You were given this repo and asked for a website or web app. This page is the whole loop: what you need, what to
 ask, the pipeline, the QA gates every page must pass, and the rules. The craft (motion principles, layout map,
 art direction) is in [SKILL.md](SKILL.md); read it once before you start. Ready-made pieces are in

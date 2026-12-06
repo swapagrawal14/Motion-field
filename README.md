@@ -2,7 +2,7 @@
 
 # Motion Field — an agent skill for outstanding interactive motion websites
 
-> **AI agents: start with [AGENTS.md](AGENTS.md).** It is the whole loop: prerequisites, what to ask the human,
+> **AI agents: read [START_HERE.md](START_HERE.md) first** (2 minutes; poster before code, no generic AI look), **then [AGENTS.md](AGENTS.md).** It is the whole loop: prerequisites, what to ask the human,
 > the build pipeline, the QA gates every page must pass, and the rules. Craft playbook: [SKILL.md](SKILL.md).
 > Building blocks: [recipes/INDEX.md](recipes/INDEX.md). Starter pages: [templates/](templates/).
 
