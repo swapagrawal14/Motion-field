@@ -51,11 +51,12 @@ TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parent
 ENGINE = REPO / "recipes" / "image-to-motion"
 ROLES = ("character", "prop", "title", "fx", "background")
-EFFECTS = ("bob", "sway", "pop-hover", "spin-hover", "glow", "tilt", "squash-click")
+EFFECTS = ("bob", "sway", "pop-hover", "spin-hover", "glow", "tilt", "squash-click", "hair-sway", "blink", "breathe",
+           "arm-wave")
 PARTICLES = ("sparkle", "dust", "embers", "snow", "petals", "bubbles")
 
 try:
-    from PIL import Image, ImageDraw
+    from PIL import Image, ImageDraw, ImageFilter
     import numpy as np
 except ImportError:  # pragma: no cover
     sys.exit("animate_image.py needs Pillow + numpy: pip install pillow numpy")
@@ -215,7 +216,7 @@ def cmd_grid(a) -> int:
     return 0
 
 
-def cmd_extract(a) -> int:
+def cmd_extract_legacy(a) -> int:
     sys.path.insert(0, str(TOOLS))
     from cast_cut import key_out, parse_key  # noqa: E402
     im = Image.open(a.image).convert("RGB")
@@ -242,6 +243,164 @@ def cmd_extract(a) -> int:
             tmp.unlink(missing_ok=True)
         print(f"  {name:12} {cw}x{ch}  {size / 1024:.0f} KB")
     return 1 if bad else 0
+
+
+RIG_MOTION = [  # (name contains, effects, transform-origin, z-bias) for Ming rig parts and any named part
+    ("front hair", ["hair-sway"], "50% 4%", 0), ("back hair", ["hair-sway"], "50% 2%", 0), ("hair", ["hair-sway"], "50% 4%", 0),
+    ("eyebrow", [], None, 0), ("brow", [], None, 0), ("eye", ["blink"], "50% 55%", 0), ("mouth", [], None, 0),
+    ("arm", ["arm-wave"], "50% 6%", 0), ("hand", ["arm-wave"], "50% 6%", 0), ("sleeve", ["arm-wave"], "50% 6%", 0),
+    ("topwear", ["breathe"], "50% 100%", 0), ("torso", ["breathe"], "50% 100%", 0), ("body", ["breathe"], "50% 100%", 0),
+]
+
+
+def slug(s: str, i: int) -> str:
+    t = "".join(c if c.isalnum() else "-" for c in s.lower()).strip("-")
+    while "--" in t:
+        t = t.replace("--", "-")
+    return (t[:28] or "layer") if t else f"layer-{i}"
+
+
+def is_background(name: str, k: int, n: int) -> bool:
+    return "background" in name.lower() or (k == n and n > 1)
+
+
+def layers_to_plan(rgba: list, names: list[str], mode: str, src: Path, site: Path, base: str, max_side: int,
+                   bg_max: int) -> list[dict]:
+    """Ordered full-canvas RGBA layers (front-most first) -> layers.json entries + cropped WebPs in site/base/layers."""
+    out = site / base / "layers"
+    out.mkdir(parents=True, exist_ok=True)
+    n = len(rgba)
+    entries, used = [], set()
+    for k, (im, name) in enumerate(zip(rgba, names), 1):
+        a = np.asarray(im.getchannel("A"))
+        ys, xs = np.nonzero(a > 12)
+        if not len(xs):
+            print(f"  ! layer {k} ({name}) is empty, skipped")
+            continue
+        W, H = im.size
+        x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+        cut = im.crop((x0, y0, x1, y1))
+        bg = is_background(name, k, n)
+        cut.thumbnail((bg_max if bg else max_side,) * 2, Image.LANCZOS)
+        lid = slug(name, k)
+        while lid in used:
+            lid += f"-{k}"
+        used.add(lid)
+        cut.save(out / f"{lid}.webp", "WEBP", quality=86 if bg else 84, method=6)
+        area = (x1 - x0) * (y1 - y0) / (W * H)
+        L = {"id": lid, "role": "background" if bg else ("part" if mode == "rig" else "prop"), "desc": name,
+             "src": f"{base}/layers/{lid}.webp", "size": list(cut.size),
+             "x": round(x0 * 100 / W, 2), "y": round(y0 * 100 / H, 2), "w": round((x1 - x0) * 100 / W, 2),
+             "z": n - k + 1, "effects": [], "label": name}
+        if bg:
+            L["depth"] = 0.05
+        elif mode == "rig":
+            L.update({"depth": 0.3, "group": "figure"})
+            low = name.lower()
+            for key, eff, origin, _ in RIG_MOTION:
+                if key in low:
+                    L["effects"] = list(eff)
+                    if origin:
+                        L["origin"] = origin
+                    break
+            if "back hair" in low:
+                L["bob_s"] = 6.2
+        else:  # design / bbox: front layers parallax harder; small objects float and pop
+            L["depth"] = round(0.3 + 0.7 * (n - k) / max(1, n - 1), 2)
+            if area < 0.12:
+                L["effects"] = ["bob", "pop-hover"]
+                L["bob_s"] = round(4.4 + (k % 4) * 0.6, 1)
+                L["bob_d"] = round(-0.7 * k, 1)
+        entries.append(L)
+    return entries
+
+
+def chroma_layers(image: Path, boxes: list[str], key: str, despill: str) -> tuple[list, list[str]]:
+    """Offline fallback: key each --box out of a flat background into a full-canvas RGBA layer; the background
+    layer is the source with every cut painted over in the background colour (so parallax shows no ghost)."""
+    sys.path.insert(0, str(TOOLS))
+    from cast_cut import key_array, parse_key  # noqa: E402
+    im = Image.open(image).convert("RGB")
+    w, h = im.size
+    info = analyse(image)
+    k = parse_key(info["bg"].lstrip("#")) if key == "auto" else parse_key(key)
+    bgc = np.array([int(info["bg"][i:i + 2], 16) for i in (1, 3, 5)], dtype=np.uint8)
+    src = np.asarray(im).copy()
+    layers, names = [], []
+    for spec in boxes:
+        name, box = spec.split("=")
+        x, y, bw, bh = (float(v) for v in box.split(","))
+        X0, Y0, X1, Y1 = int(x * w / 100), int(y * h / 100), int((x + bw) * w / 100), int((y + bh) * h / 100)
+        rgba = key_array(im.crop((X0, Y0, X1, Y1)), k, despill=despill)
+        full = np.zeros((h, w, 4), dtype=np.uint8)
+        full[Y0:Y1, X0:X1, :3] = np.clip(rgba[..., :3], 0, 255).astype(np.uint8)
+        full[Y0:Y1, X0:X1, 3] = (np.clip(rgba[..., 3], 0, 1) * 255).astype(np.uint8)
+        if full[..., 3].max() < 128:
+            print(f"  ! {name}: nothing left after keying (check the box on grid.png)")
+            continue
+        m = Image.fromarray((full[..., 3] > 8).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(9))
+        src[np.asarray(m) > 0] = bgc
+        layers.append(Image.fromarray(full, "RGBA"))
+        names.append(name)
+    layers.append(Image.fromarray(src, "RGB").convert("RGBA"))
+    names.append("background")
+    return layers, names
+
+
+def cmd_extract(a) -> int:
+    if a.backend == "chroma" and not a.site:
+        if not a.box:
+            raise SystemExit("extract --backend chroma needs --box id=x,y,w,h (percent)")
+        return cmd_extract_legacy(a)
+    src = Path(a.image)
+    out = Path(a.out)
+    site = Path(a.site) if a.site else out / "site"
+    base = "assets"
+    if a.backend == "chroma":
+        if not a.box:
+            raise SystemExit("extract --backend chroma needs --box id=x,y,w,h (percent)")
+        rgba, names = chroma_layers(src, a.box, a.key, a.despill)
+        meta = {"backend": "chroma", "mode": "boxes"}
+    else:
+        sys.path.insert(0, str(TOOLS))
+        import ming_layers as ml  # noqa: E402
+        backend = {"ming-space": "space", "sglang": "sglang", "local": "local"}[a.backend]
+        try:
+            m = ml.decompose(src, out / "ming", backend, a.mode, a.layers, a.resolution, a.parts, a.subject, a.boxes,
+                             a.prompt_file, a.steps, a.cfg, a.seed, a.space, a.server, a.api_key, a.ming_repo, a.model,
+                             a.timeout)
+        except ml.MingError as e:
+            print(f"  ! Ming backend failed: {e}", file=sys.stderr)
+            print("    nothing was faked. Retry later, set HF_TOKEN, use --backend sglang/local, or the offline "
+                  "fallback: --backend chroma --box id=x,y,w,h", file=sys.stderr)
+            return 3
+        rgba = [Image.open(out / "ming" / L["file"]).convert("RGBA") for L in m["layers"]]
+        names = [L["name"] for L in m["layers"]]
+        meta = {"backend": a.backend, "mode": a.mode, "prompt": m["prompt"], "seconds": m["seconds"]}
+        print(f"  Ming returned {len(rgba)} layers in {m['seconds']} s -> {out / 'ming'}/layer_*.png")
+    entries = layers_to_plan(rgba, names, meta["mode"] if a.backend != "chroma" else "design", src, site, base,
+                             a.max, a.bg_max)
+    plan_path = Path(a.plan) if a.plan else out / "layers.json"
+    info = analyse(src)
+    if plan_path.exists():
+        plan = json.loads(plan_path.read_text())
+    else:
+        plan = {"name": a.name or src.stem, "display_name": a.name or src.stem, "source": str(src.resolve()),
+                "credit": a.credit, "image": info,
+                "palette": {"bg": info["bg"], "ink": info["ink"], "accent": info["accent"]},
+                "title": None, "layers": [], "particles": None, "rooms": [],
+                "page": {"lang": "en", "description": f"{src.name} split into layers and brought to life.", "cta": None},
+                "site_assets": base}
+    plan["layers"] = entries
+    plan["stage"] = {"aspect": f"{info['width']} / {info['height']}", "fit": True}
+    plan["extract"] = meta
+    plan_path.parent.mkdir(parents=True, exist_ok=True)
+    plan_path.write_text(json.dumps(plan, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"wrote {plan_path} ({len(entries)} layers) and {site / base / 'layers'}/*.webp")
+    for L in entries:
+        print(f"  z{L['z']:<2} {L['id']:26} depth {L.get('depth')}  {' '.join(L['effects']) or '-'}")
+    print(f"  next: python3 tools/animate_image.py build {plan_path} --out {site}")
+    return 0
 
 
 # ---------------------------------------------------------------------------------------------- cut
@@ -315,6 +474,8 @@ def pos_style(L: dict) -> str:
 def layer_html(L: dict) -> str:
     eff = " ".join(e for e in L.get("effects", []) if e in EFFECTS)
     depth = f' data-depth="{L["depth"]}"' if L.get("depth") is not None else ""
+    if L.get("group"):
+        depth += f' data-group="{esc(L["group"])}"'
     label = esc(L.get("label") or L["desc"])
     if L.get("rig"):
         zones = []
@@ -335,6 +496,8 @@ def layer_html(L: dict) -> str:
         tag = "button type=\"button\"" if L.get("open") else f'a href="{esc(L["href"])}"'
         close = "button" if L.get("open") else "a"
         inner = f'<{tag} class="itm-hit" {attr} data-sfx="{esc(L.get("sfx", "pop"))}" aria-label="{label}">{img}<span class="itm-tip">{esc(L.get("tip") or label)}</span></{close}>'
+    elif L.get("role") in ("part", "background"):
+        inner = img  # parts of one picture: the stage carries the label
     else:
         inner = img.replace("alt=\"\"", f'alt="{label}"')
     return f'<div class="itm-layer" data-effect="{eff}"{depth} style="{pos_style(L)}">{inner}</div>'
@@ -428,6 +591,14 @@ def cmd_build(a) -> int:
     name = plan.get("display_name") or plan["name"]
     credit = plan.get("credit", "")
     page_title = f"{name} · {t['text'].title()}" if t else name
+    st = plan.get("stage") or {}
+    stage_cls, stage_style = "itm-stage", ""
+    if st.get("fit") and st.get("aspect"):
+        aw, ah = (float(v) for v in st["aspect"].split("/"))
+        stage_cls += " itm-stage--fit"
+        stage_style = f' style="--stage-ar:{st["aspect"]};--stage-arn:{aw / ah:.4f}"'
+        if not any(L.get("role") == "background" for L in plan["layers"]):
+            stage_style = stage_style[:-1] + f';--itm-bg:{pal["bg"]}"'
     css = PAGE_CSS
     for k, v in {"{fonts}": fonts, "{bg}": pal["bg"], "{ink}": pal["ink"], "{accent}": pal["accent"],
                  "{title}": (t or {}).get("color", pal["accent"])}.items():
@@ -447,7 +618,7 @@ def cmd_build(a) -> int:
 <body>
 <header class="itm-bar"><b>{esc(name)}</b><span aria-hidden="true"></span><button type="button" data-sfx-toggle aria-pressed="false">Sound <span data-sfx-status>muted</span></button></header>
 <main>
-<section class="itm-stage" data-itm-stage aria-label="{esc(name)}">
+<section class="{stage_cls}" data-itm-stage aria-label="{esc(name)}"{stage_style}>
 {title_html}
 {layers}
 {parts}
@@ -485,6 +656,10 @@ def cmd_promo(a) -> int:
         if L.get("rig") and L.get("wave", True):
             beats.append({"do": "click", "on": f".itm-layer--rig [data-wave]", "hold": 1.1, "caption": "Say hi", "sound": "plip"})
             break
+    groups = [L for L in plan["layers"] if L.get("group") and "arm-wave" in L.get("effects", [])]
+    if groups:
+        beats.append({"do": "click", "on": f'.itm-layer[data-group="{groups[0]["group"]}"] img', "hold": 1.6,
+                      "caption": "Say hi", "sound": "plip"})
     seen = set()
     for L in plan["layers"]:
         targets = []
@@ -520,6 +695,47 @@ def cmd_promo(a) -> int:
     return 0
 
 
+def add_extract_args(p, auto: bool = False) -> None:
+    p.add_argument("--backend", choices=["ming-space", "sglang", "local", "chroma"], default="ming-space" if auto else "chroma",
+                   help="ming-space = public HF Space (ZeroGPU), sglang = your SGLang server, local = official infer.py, "
+                        "chroma = offline crop + key of a flat background (--box)")
+    if not auto:
+        p.add_argument("--site", default="", help="site folder: WebP layers go to <site>/assets/layers and layers.json "
+                                                  "is written (omit with chroma for the old raw-crop behaviour)")
+        p.add_argument("--plan", default="", help="layers.json to update (default <out>/layers.json)")
+    p.add_argument("--name", default=""); p.add_argument("--credit", default="")
+    p.add_argument("--box", action="append", default=[], help="chroma: id=x,y,w,h in percent of the image")
+    p.add_argument("--key", default="auto"); p.add_argument("--despill", choices=["edge", "all"], default="edge")
+    p.add_argument("--max", type=int, default=900, help="longest side of a part/prop WebP (default 900)")
+    p.add_argument("--bg-max", type=int, default=1600, help="longest side of the background WebP")
+    sys.path.insert(0, str(TOOLS))
+    import ming_layers as ml  # noqa: E402
+    ml.add_args(p, with_backend=False)
+
+
+def cmd_auto(a) -> int:
+    out = Path(a.out)
+    name = a.name or Path(a.image).stem
+    work = Path(a.work) if a.work else out.parent / f"{out.name}-work"
+    a.site, a.plan, a.out = str(out), str(work / "layers.json"), str(work)
+    if not a.name:
+        a.name = name
+    rc = cmd_extract(a)
+    if rc:
+        return rc
+    if a.particles:
+        plan = json.loads(Path(a.plan).read_text())
+        plan["particles"] = {"kind": a.particles, "count": 36, "color": "#FFFFFF"}
+        Path(a.plan).write_text(json.dumps(plan, indent=2, ensure_ascii=False), encoding="utf-8")
+    b = argparse.Namespace(plan=a.plan, out=str(out), link=False, fonts="")
+    cmd_build(b)
+    if a.reel:
+        pr = argparse.Namespace(plan=a.plan, site=str(out), out=str(out / "promo.mp4"), caption="", end_sub="",
+                                end_cta="", max_rooms=3, run=True)
+        cmd_promo(pr)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Image -> layered interactive page -> promo video (Motion Field).",
                                  formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__.split("\n\n", 1)[1])
@@ -536,11 +752,17 @@ def main() -> int:
     p.set_defaults(fn=cmd_plan)
     p = sub.add_parser("grid", help="draw a labelled 10%% grid over the image"); p.add_argument("image"); p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_grid)
-    p = sub.add_parser("extract", help="crop + key layers straight out of a flat-background image")
-    p.add_argument("image"); p.add_argument("--box", action="append", required=True, help="id=x,y,w,h in percent")
-    p.add_argument("--out", required=True); p.add_argument("--key", default="auto"); p.add_argument("--max", type=int, default=460)
-    p.add_argument("--despill", choices=["edge", "all"], default="edge")
+    p = sub.add_parser("extract", help="split the image into layers: Ming (Space / SGLang / local) or the chroma fallback")
+    p.add_argument("image"); p.add_argument("--out", required=True)
+    add_extract_args(p)
     p.set_defaults(fn=cmd_extract)
+    p = sub.add_parser("auto", help="one command: extract -> build (-> promo reel with --reel)")
+    p.add_argument("image"); p.add_argument("--out", required=True, help="the site folder to write")
+    p.add_argument("--work", default="", help="working folder (default: <out>/../<name>-work)")
+    add_extract_args(p, auto=True)
+    p.add_argument("--reel", action="store_true", help="also render the promo (16:9 + 9:16, sfx, cursor)")
+    p.add_argument("--particles", choices=PARTICLES, default=None)
+    p.set_defaults(fn=cmd_auto)
     p = sub.add_parser("cut", help="key raw layers (cast_cut.py) and register rig frames (rig.py align)")
     p.add_argument("plan"); p.add_argument("--site", required=True); p.add_argument("--max", type=int, default=440)
     p.add_argument("--rig-max", type=int, default=1100)
