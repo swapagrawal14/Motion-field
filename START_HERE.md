@@ -13,6 +13,16 @@ the method. Your job is not "make a website for X". Your job is:
 
 ## Hard rules (break one = the work is rejected)
 
+0. **NO SVG. EVER. (owner's hard rule, applies to every page, app, game, reel and asset from this repo.)**
+   No `<svg>`, no `.svg` files, no SVG data URIs, no SVG filters/masks/clipPaths, no JS that creates SVG, no
+   illustrations faked with CSS shapes either. Favicon and icons included. Every visual is a **raster image**:
+   1. **Generate it** with an image generation/editing model (characters, props, textures, icons, backgrounds),
+      on flat chroma green/magenta, then cut out with `tools/cast_cut.py` to transparent WebP.
+   2. **No image model?** Use real, properly licensed images from the internet (Openverse, Unsplash, Pexels,
+      Wikimedia Commons, the brand's own photos), cut out and colour-matched so they look like one art direction.
+   3. **Still nothing?** Ask the human to attach images or generate the poster for you. Do not fall back to SVG.
+   Icons = generated WebP or plain text glyphs. Lines and textures = CSS gradients, borders, `clip-path` on
+   raster, or canvas. Before handing over: `python3 tools/no_svg.py <site>` must print `no_svg: PASS`.
 1. **No code before a poster.** First output is `comp.png`: a generated raster image of the whole first
    screen (giant type, a character or hero object, props at different depths, a named palette). Show it to the
    human. Build only after a yes.

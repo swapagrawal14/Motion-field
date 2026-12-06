@@ -37,11 +37,19 @@ STEP 2 — BUILD (single HTML file, vanilla JS/CSS, no frameworks needed):
 - Magnetic main button, a custom cursor or cursor trail that fits the metaphor, a sound toggle muted by default.
 - prefers-reduced-motion respected, keyboard focus visible, alt text, fast (no heavy libs unless needed).
 
+NO SVG — HARD RULE, NO EXCEPTIONS: no <svg>, no .svg, no SVG data URIs, no SVG filters/masks/clipPaths,
+no JS-created SVG, and no illustrations faked with CSS shapes or divs. Every visual is a raster image:
+(1) generate it with your image model if you have one; (2) otherwise use my attached images; (3) otherwise
+use real, properly licensed photos/illustrations from the internet (Openverse, Unsplash, Pexels, Wikimedia)
+by URL, cut out and colour-matched; (4) otherwise STOP and ask me for images. Icons = images or text glyphs.
+If your answer contains "<svg" it is rejected.
+
 BANNED unless I ask: dark navy/purple gradient hero, glassmorphism cards, 3-column icon feature grid,
 "Get started"/"Learn more" button pairs, gradient blobs, emoji as icons, Inter everywhere, generic stock
 layouts, fade-up on every block, SVG clip-art people.
 
 STEP 3 — SELF-CHECK before you hand over (write the answers):
+- Search your code for "svg": the count must be 0.
 - Could this page belong to any other brand if the name changed? (must be no)
 - Which banned default were you tempted by, and what did you do instead?
 - What reacts in the first 2 seconds? What is the big moment?

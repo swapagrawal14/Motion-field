@@ -1,3 +1,5 @@
+> **DEPRECATED: do not use.** The repo is no-SVG. For a line-draw effect use canvas or CSS borders over raster art.
+
 # SVG path draw
 
 A single SVG path traces a journey between steps and retraces when you scroll back. The stroke is scrubbed by scroll progress; the nodes light up as the line reaches them.

@@ -21,7 +21,7 @@ Weight: **tiny** < 3 KB JS, **small** < 10 KB, **heavy** = pulls a library. Vani
 | [**Pointer parallax (orbit)**](pointer-parallax/) · [demo](pointer-parallax/index.html) · [prompt](pointer-parallax/prompt.md) | Interactive toy / hero | pointer | bodies at 3 depths follow the pointer with lerp, idle drift on touch | tiny | none |
 | [**Soft-focus reveal**](blur-reveal/) · [demo](blur-reveal/index.html) · [prompt](blur-reveal/prompt.md) | Features / any entrance | entrance (once) | blur → clear + short lift when a block enters view | tiny | none |
 | [**Letter stagger**](letter-stagger/) · [demo](letter-stagger/index.html) · [prompt](letter-stagger/prompt.md) | Hero / section titles | entrance + hover replay | headline letters ease in one by one, replay on hover | tiny | none |
-| [**SVG path draw**](svg-path-draw/) · [demo](svg-path-draw/index.html) · [prompt](svg-path-draw/prompt.md) | Process / story | scroll-linked | a line draws (and retraces) with scroll to connect steps | tiny | none |
+| ~~SVG path draw~~ **DEPRECATED (no-SVG repo; use canvas/CSS line draw)** [old](svg-path-draw/) · [demo](svg-path-draw/index.html) · [prompt](svg-path-draw/prompt.md) | Process / story | scroll-linked | a line draws (and retraces) with scroll to connect steps | tiny | none |
 | [**Hover pulse**](hover-pulse/) · [demo](hover-pulse/index.html) · [prompt](hover-pulse/prompt.md) | Features / pricing cards | hover + focus | cards lift, glow and pulse a ring on hover and keyboard focus | tiny | none |
 
 ## Micro-interactions & backgrounds
@@ -61,7 +61,7 @@ Weight: **tiny** < 3 KB JS, **small** < 10 KB, **heavy** = pulls a library. Vani
 ## Pairing guide
 
 - **Landing page:** pinned-hero-shrink *or* shader-background + text-scramble → marquee (proof) → card-tilt / hover-pulse
-  features → svg-path-draw process → magnetic-button CTA.
+  features → canvas line-draw process → magnetic-button CTA.
 - **Portfolio:** threejs-hero *or* letter-stagger hero → horizontal-scroll or card-wall-3d work → image-hover-distortion
   list → page-transition between case studies → field-cursor site-wide.
 - **Product story:** scroll-scrub-hero (turntable) → svg-path-draw (how it works) → acting-mascot as the guide →

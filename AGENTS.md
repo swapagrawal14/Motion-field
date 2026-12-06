@@ -284,14 +284,23 @@ pinned sections shorter on mobile, menu works.
 
 ## 5. Rules
 
+- **NO SVG. EVER. (owner's hard rule, applies to every page, app, game, reel and asset from this repo.)**
+  No `<svg>`, no `.svg` files, no SVG data URIs, no SVG filters/masks/clipPaths, no JS that creates SVG, no
+  illustrations faked with CSS shapes either. Favicon and icons included. Every visual is a **raster image**:
+  1. **Generate it** with an image generation/editing model (characters, props, textures, icons, backgrounds),
+     on flat chroma green/magenta, then cut out with `tools/cast_cut.py` to transparent WebP.
+  2. **No image model?** Use real, properly licensed images from the internet (Openverse, Unsplash, Pexels,
+     Wikimedia Commons, the brand's own photos), cut out and colour-matched so they look like one art direction.
+  3. **Still nothing?** Ask the human to attach images or generate the poster for you. Do not fall back to SVG.
+  Icons = generated WebP or plain text glyphs. Lines and textures = CSS gradients, borders, `clip-path` on
+  raster, or canvas. Before handing over: `python3 tools/no_svg.py <site>` must print `no_svg: PASS`.
 - **Illustrations are generated cutouts, never inline SVG.** A character built out of `<circle>` and
   `<path>` reads as clip-art next to a drawn one — and clients notice immediately. Generate the character on
   a **flat magenta `#FF00FF`** background (no shadow, no ground), key it out with `tools/cast_cut.py`, ship a
   transparent WebP under 40 KB, and give every image `width`/`height`/`alt`. SVG stays legitimate for icons,
   logos, charts and stroke-drawn paths — just not for characters or art. See `assets/cast/README.md` and
   `assets/mascot/README.md` for the exact prompt skeleton.
-- **Optional house rule: No SVG.** When the owner says "no SVG" (or `PLAN.md` / the brief carries
-  `house-rule: no-svg`), it is a hard filter: no `<svg>`, no `.svg` files or data URIs, no SVG filters or
+- **No SVG details** (this is always on, not optional): no `<svg>`, no `.svg` files or data URIs, no SVG filters or
   masks, favicon included. Icons become WebP or text glyphs, textures and tape become CSS gradients and
   `clip-path`, line draws become CSS borders or canvas. Check before handing over:
   `grep -rilE "<svg|\.svg|image/svg" <site>/` must print nothing. `recipes/rigged-cast/` and register

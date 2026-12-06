@@ -4,6 +4,17 @@ description: Build outstanding interactive websites and web apps with purposeful
 author: Dr. Swapnil Agrawal
 ---
 
+> **NO SVG. EVER. (owner's hard rule, applies to every page, app, game, reel and asset from this repo.)**
+> No `<svg>`, no `.svg` files, no SVG data URIs, no SVG filters/masks/clipPaths, no JS that creates SVG, no
+> illustrations faked with CSS shapes either. Favicon and icons included. Every visual is a **raster image**:
+> 1. **Generate it** with an image generation/editing model (characters, props, textures, icons, backgrounds),
+>    on flat chroma green/magenta, then cut out with `tools/cast_cut.py` to transparent WebP.
+> 2. **No image model?** Use real, properly licensed images from the internet (Openverse, Unsplash, Pexels,
+>    Wikimedia Commons, the brand's own photos), cut out and colour-matched so they look like one art direction.
+> 3. **Still nothing?** Ask the human to attach images or generate the poster for you. Do not fall back to SVG.
+> Icons = generated WebP or plain text glyphs. Lines and textures = CSS gradients, borders, `clip-path` on
+> raster, or canvas. Before handing over: `python3 tools/no_svg.py <site>` must print `no_svg: PASS`.
+
 > **Start every build with [docs/PICTURE_FIRST.md](docs/PICTURE_FIRST.md):** poster first, then layers, then motion. That is how this repo avoids the generic AI look.
 
 # Motion Field — web motion skill
