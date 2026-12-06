@@ -47,6 +47,8 @@ call-to-action button. --duration sets the rough length (default 20 s).
   "title_hold": 1.6,                       seconds the card intro stays up
   "end": {"title": "...", "sub": "...", "cta": "Join the waitlist", "hold": 2.4},
   "look": {"bg": "page", "fg": "page", "accent": "#ff5a36", "font": "Inter"},
+  "cursor": true,                          a visible pointer glides to each hover/click target (--cursor)
+  "cursor_s": 0.45,                        its glide time per target
   "caption_style": "lower",               "lower" = lower-third pill over the shot (default),
                                            "card"  = a full caption card before the beat
   "beats": [ BEAT, ... ]
@@ -91,7 +93,28 @@ CAPTION_CSS = """
   font: 650 clamp(17px, 3.1vw, 34px)/1.15 var(--mf-font); letter-spacing: -.02em; text-align: left; }
 #mf-promo-cap.is-in { transform: translate(-50%, 0); opacity: 1; }
 @media (max-aspect-ratio: 3/4) { #mf-promo-cap { bottom: 9vh; } }
+#mf-cursor { position: fixed; left: 0; top: 0; z-index: 2147482400; width: 30px; height: 30px; margin: -15px 0 0 -15px;
+  border-radius: 50%; pointer-events: none; opacity: 0; background: rgba(255,255,255,.55); border: 2.5px solid #111;
+  box-shadow: 0 6px 16px rgba(0,0,0,.28); transition: opacity .25s ease; }
+#mf-cursor::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+  border-radius: 50%; background: #111; }
+#mf-cursor.is-on { opacity: 1; }
+#mf-cursor.is-press { animation: mf-press .42s cubic-bezier(.34,1.56,.64,1); }
+#mf-cursor.is-press::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--mf-accent);
+  animation: mf-ring .5s ease-out forwards; }
+@keyframes mf-press { 40% { transform: scale(.72); } }
+@keyframes mf-ring { to { transform: scale(2.6); opacity: 0; } }
 """
+
+CURSOR_JS = """([sel, s]) => { const e = document.querySelector(sel); if (!e) return false;
+  let c = document.getElementById('mf-cursor');
+  if (!c) { c = document.createElement('div'); c.id = 'mf-cursor'; document.documentElement.appendChild(c);
+    c.style.transform = `translate(${innerWidth * .62}px, ${innerHeight * .72}px)`; }
+  const r = e.getBoundingClientRect();
+  const x = Math.min(innerWidth - 20, Math.max(20, r.left + r.width / 2)), y = Math.min(innerHeight - 20, Math.max(20, r.top + r.height / 2));
+  void c.offsetWidth; c.classList.add('is-on');
+  c.style.transition = `transform ${s}s cubic-bezier(.45,0,.2,1), opacity .25s ease`;
+  c.style.transform = `translate(${x}px, ${y}px)`; return true; }"""
 
 AUTO_JS = """(n) => {
   const vis = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
@@ -133,6 +156,8 @@ class PromoDirector(Director):
     def __init__(self, page, look: dict):
         super().__init__(page, look)
         self.zoomed = False
+        self.cursor_s = .45  # glide seconds (script "cursor_s")
+        self.cursor = False  # --cursor / script "cursor": a visible pointer glides to every hover/click target
 
     def resolve_look(self):
         super().resolve_look()
@@ -273,8 +298,13 @@ class PromoDirector(Director):
     def _act(self, sel: str, how: str, sound: str | None, gain: float):
         try:
             loc = self.page.locator(sel).first
+            if self.cursor and self.page.evaluate(CURSOR_JS, [sel, self.cursor_s]):
+                self.hold(self.cursor_s + .04)
+                if how == "click":
+                    self.page.evaluate("() => { const c = document.getElementById('mf-cursor'); c.classList.remove('is-press');"
+                                       " void c.offsetWidth; c.classList.add('is-press'); }")
             try:
-                getattr(loc, how)(timeout=1500)
+                getattr(loc, how)(timeout=600)
             except Exception:  # noqa: BLE001
                 # layers that bob or drift forever never pass Playwright's "stable" check: act on them anyway
                 getattr(loc, how)(timeout=1500, force=True)
@@ -329,6 +359,8 @@ def record(url: str, aspect: str, out: Path, a, script: dict) -> tuple[Path, Pro
         browser, ctx, page, d0, rec, size = open_recording(pw, url, aspect, None, None, look, a.timeout)
         d = PromoDirector(page, look)
         d.t0 = d0.t0
+        d.cursor = bool(a.cursor or script.get("cursor"))
+        d.cursor_s = float(script.get("cursor_s", .45))
         subtitle = a.subtitle or script.get("subtitle") or page.evaluate(
             "() => document.querySelector('meta[name=description]')?.content || ''")
         if len(subtitle) > 90:
@@ -379,6 +411,8 @@ def main() -> None:
     ap.add_argument("--max-beats", type=int, default=5, help="max sections for auto beats (default 5)")
     ap.add_argument("--sfx", action="store_true", help="score it with tools/sfx.py, synced to the beats")
     ap.add_argument("--audio", default=None, help="music file to mux (looped/trimmed to length)")
+    ap.add_argument("--cursor", action="store_true",
+                    help="show a pointer that glides to each hover/click target and pulses on click (script: \"cursor\": true)")
     ap.add_argument("--timeout", type=int, default=30)
     a = ap.parse_args()
     if a.audio and not Path(a.audio).exists():

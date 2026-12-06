@@ -1,0 +1,100 @@
+{
+  "intro": "cold",
+  "cursor": true,
+  "look": {
+    "bg": "#ECE8DE",
+    "fg": "#141212",
+    "accent": "#D61E24",
+    "font": "Oswald"
+  },
+  "caption_style": "lower",
+  "beats": [
+    {
+      "do": "wait",
+      "s": 0.8,
+      "caption": "Her 3D cover, now alive",
+      "hold": 0
+    },
+    {
+      "do": "hover",
+      "on": ".word .l[data-l='P']",
+      "hold": 0.2,
+      "caption": "Every letter springs"
+    },
+    {
+      "do": "click",
+      "on": ".word .l[data-l='O']",
+      "hold": 0.25,
+      "sound": "boing"
+    },
+    {
+      "do": "click",
+      "on": ".word .l[data-l='R']",
+      "hold": 0.35,
+      "sound": "boing"
+    },
+    {
+      "do": "click",
+      "on": ".hit--her",
+      "hold": 1.1,
+      "caption": "Say hi, she waves back",
+      "sound": "plip"
+    },
+    {
+      "do": "click",
+      "on": ".prop--book1 .bob",
+      "hold": 1.3,
+      "caption": "Horror book → Books & Horror"
+    },
+    {
+      "do": "click",
+      "on": ".sheet__close",
+      "hold": 0.3,
+      "sound": "swish"
+    },
+    {
+      "do": "click",
+      "on": ".prop--laptop1 .bob",
+      "hold": 1.3,
+      "caption": "Laptop → AI Builds"
+    },
+    {
+      "do": "click",
+      "on": ".sheet__close",
+      "hold": 0.3,
+      "sound": "swish"
+    },
+    {
+      "do": "click",
+      "on": ".hit--tooth",
+      "hold": 1.3,
+      "caption": "The tooth → Dental Tools"
+    },
+    {
+      "do": "click",
+      "on": ".sheet__close",
+      "hold": 0.3,
+      "sound": "swish"
+    },
+    {
+      "do": "scroll",
+      "to": ".cta-wrap",
+      "s": 0.9,
+      "offset": 0.5,
+      "caption": "Paper planes land here",
+      "hold": 0.2
+    },
+    {
+      "do": "hover",
+      "on": ".cta",
+      "hold": 0.8
+    }
+  ],
+  "end": {
+    "title": "Dr. Swapnil Agrawal",
+    "sub": "Dentist · AI Builder · Designer · Author",
+    "cta": "Open the portfolio →",
+    "hold": 2.2
+  },
+  "cursor_s": 0.38
+}
