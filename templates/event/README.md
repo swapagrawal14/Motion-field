@@ -53,4 +53,4 @@ after the date passes (it clamps at 00).
 - FAQ uses native `<details>` — no JS, no ARIA wiring needed.
 - No images, no libraries: ~35 KB of HTML/CSS/JS.
 
-Crafted by Swapnil Agrawal (BDS intern).
+Crafted by Dr. Swapnil Agrawal.

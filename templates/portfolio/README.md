@@ -54,4 +54,4 @@ and switched off under reduced motion.
 - The horizontal gallery becomes a native swipe row under 760 px.
 - No images, no fonts beyond two families, no JavaScript libraries: the page is ~30 KB of HTML/CSS/JS.
 
-Crafted by Swapnil Agrawal (BDS intern).
+Crafted by Dr. Swapnil Agrawal.

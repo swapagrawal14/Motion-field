@@ -43,7 +43,7 @@ Acting (all transform/opacity, nothing finite over 1.4 s):
 
 Sections carry data-beat="hero|menu|gang|chorus|order|footer" for the trailer. Hinglish microcopy,
 warm and playful; prices marked as samples. README ends with exactly:
-"Crafted by [Swapnil Agrawal (BDS intern)]."
+"Crafted by [Dr. Swapnil Agrawal]."
 
 Gate: python3 tools/qa.py recipes/expression-cast/ --ignore-host fonts.googleapis.com --ignore-host
 fonts.gstatic.com exits 0; tools/design_lint.py and tools/taste_lint.py recipes/expression-cast/ pass; no

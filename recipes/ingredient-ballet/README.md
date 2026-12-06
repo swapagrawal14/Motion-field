@@ -73,4 +73,4 @@ With `prefers-reduced-motion: reduce` there is no scrub and no lerp. The stage s
 - `fonts/`: self-hosted woff2 + OFL licences.
 - `prompt.md`: copy-paste prompt for an agent.
 
-Crafted by Swapnil Agrawal (BDS intern).
+Crafted by Dr. Swapnil Agrawal.

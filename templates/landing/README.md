@@ -54,7 +54,7 @@ Smooth scroll is **Lenis** (`window.lenis`, driven by `tools/qa.py`) synced to G
 5. **Add / remove sections.** Each `<section>` is independent. Reveals hook onto `[data-reveal]` (single
    element) and `[data-stagger]` (animates its children). Don't add a second pinned section right after the hero.
 6. **Links.** Nav anchors use `#features`, `#showcase`, `#process`, `#cta`; Lenis smooth-scrolls any `a[href^="#"]`.
-7. **Credit.** Keep `Designed & built by Swapnil Agrawal (BDS intern)` in the footer unless the owner says otherwise.
+7. **Credit.** Keep `Designed & built by Dr. Swapnil Agrawal` in the footer unless the owner says otherwise.
 8. **QA** with `tools/qa.py` and look at the contact sheet before showing anyone.
 
 ## Knobs

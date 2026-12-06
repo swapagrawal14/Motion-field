@@ -201,4 +201,4 @@ python3 -m http.server 8080   # then open http://localhost:8080
 
 ---
 
-Crafted by Swapnil Agrawal (BDS intern).
+Crafted by Dr. Swapnil Agrawal.

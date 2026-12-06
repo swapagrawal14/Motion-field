@@ -27,4 +27,4 @@ register: study it, don't clone it. A new brief gets a new cast, a new palette a
   the body stays pixel-identical and only the face changes. `tools/rig.py prompts` writes those edit prompts,
   `tools/rig.py align` registers the results, and `assets/rig-player.js` plays them (see `recipes/rigged-cast/`).
 
-Reference made by Swapnil Agrawal (BDS intern) with her agent.
+Reference made by Dr. Swapnil Agrawal with her agent.

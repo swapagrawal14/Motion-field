@@ -82,4 +82,4 @@ zero overflow at 390 and 1440, nothing stuck invisible with reduced motion.
 For frame-sequence recipes, build the frames with `python3 tools/frames.py` (video via ffmpeg, or the built-in
 turntable via Playwright) and keep the sequence under ~30 frames.
 
-Crafted by Swapnil Agrawal (BDS intern).
+Crafted by Dr. Swapnil Agrawal.

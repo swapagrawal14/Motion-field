@@ -64,4 +64,4 @@ QA: `python3 tools/qa.py templates/store/ --out qa/store` · `python3 tools/desi
   the bag label collapses to the icon + count.
 - ≈ 480 KB total at first load (six product images, two font files).
 
-Crafted by Swapnil Agrawal (BDS intern).
+Crafted by Dr. Swapnil Agrawal.
