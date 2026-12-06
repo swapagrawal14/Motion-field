@@ -6,7 +6,7 @@
 <title>Pointer parallax · Motion Field recipe</title>
 <meta name="description" content="Layered scene where each layer shifts with the pointer at its own depth, with an idle drift on touch.">
 <meta name="theme-color" content="#070d1a">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23070d1a'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%233fdcff'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEnklEQVR42sWXTWxUVRTHf+e+N30d6My0IPKpAdEYlpJQoibqyg9WhMSYmBgUNuxcm5ho4kdMWOEKEuNHAuxg2QgLQ9SECEYWJn4hAgWpbSidmXY689677xwXb6Yghva12HiTO5ncvJz/Off+z/+cI9xeAZAB9FU27hJ43bBhgYcAx9KWGlwT5JzB58n0nyN3Y8mdB1F106OoHkJkFwIYvZ/7WMKcLbMRnHszbl7/vYcpc+Ar1z6HC04ibghTA7QbudynB7dtiRNMp9BsT9waPwMEAkhUe3gz6i+A1MA8ELI8y4OEYA1c+ETcGL3iALPMH0bccoOT2zaPuJpl/jBgElXXvwDuS8z0Psi2aHIi4kBfDMK+6kFEtt3x5ovgl+R7qQ4YK53BDswoCi7OIWGQsyv1WOrz8yAAV9h/hxkGOySqbNCiTJcgwLfbWDxL30AVV6vlzGo08DNNXFQmKK/AsqxwhoSFwV1AWp9icNs2Nr6xl9qTz+BWr0dV8BNj1M9+zY2jX9D6+SfC2iCmWuwRo8oGKxJ5Wp9iy759bP3offrXVIg7EM+CJN1vSuBvzfDHe28zdvRTwuogpgvfRBBGlXeLgG/et5/HPznEmv6IdeoZCiFRaMdgsZHNZOAiHtj1Esn4XzS/P0tQXkGXX/e2P98NiHNknQ6VRzaz/atvGKj1sSWCVBx9ApMerk6CxKAZWOKxzKNpzI+vPE/7yiVcfxnmeY75aescWTzLxr37YbAfEkWcoyR5ztbjO0qF5d9bmhKsrLD25dfQuIMskKbzqp55T99AlepTz2Ito6mO0Tb0O5jx0GyBeDDtKb6CCNlsi8r2nYSV2oIZEc4nMpamhKtXEaxah8Z5JDebOZZYFzzLHTDVfJtiaUJYGyKsDZJO3kRKpXtyoZDum+ZAKEjWra7WAyYvnpphWYp5n0dtVlCR7olqSBji63XSiTEQw1JDPajPy5ZlYJnmxPMplqaYT0CEdGoS32wgQTivM27+FAzxM02mvj2DKwlZkmBeuzvLo/UpliZYkmA+ReMYF0VM//Advlmfk+0lOWCqBNEKxo5/RjLRQBA0bmNpgvoETRM0SdAkzv/HnZyEM9NMnDiGi8oLKqJb6PFduczsxV+5/MFbuP4ISz2+NY2222injcZttNNBZ1uYGeHgEKMff8jsxV8IyuUFubCgEmJG0F9m+sJ54htXqQ0/TVCp5tftE8hybQgGqlgac/XgO0ycOEZYrRWqB4VqQa8Y+Wad8tbHeHDPq1S276Q0tBqA9NYk0xfOMXHyOO1LvxUG7zmwqHKsnTZZp004UCGsDoLcXY7LiyrH0lfZcE1gU1fLpEABRZzDsgzL/Fy2SBDkURfL/56WXXcC57ttVbE7M5uLUMISEpby40WIT7clQ+C8Q+zI7QlisR2/LQb0rmkFEDvi4ubYKVM7jTiX9+3LvjzinKmdjptjpxwgEoQHMG3kQ8OyOpEPJqYNCcIDgDjAxY3Ry2i2G2wKcWGXJNl/MBjyD1viQrApNNsdN0Yv0+2jMyCIW+NnEDeM6khOdQmW2vT/O226tlRHEDfcmwt7w+n/Op7/DcaohoxXX5QoAAAAAElFTkSuQmCC">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -40,7 +40,7 @@ body { min-height: 100vh; font: 16px/1.6 var(--sans); color: var(--ink); backgro
   radial-gradient(1100px 620px at 85% -8%, rgba(63, 220, 255, .09), transparent 62%),
   radial-gradient(900px 540px at -10% 30%, rgba(70, 96, 255, .07), transparent 60%), var(--bg);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-img, svg, canvas { display: block; max-width: 100%; }
+img, canvas { display: block; max-width: 100%; }
 button { font: inherit; color: inherit; }
 a { color: inherit; }
 ::selection { background: var(--accent); color: var(--accent-ink); }
