@@ -44,6 +44,8 @@ the method. Your job is not "make a website for X". Your job is:
 7. **Something reacts within 2 seconds without a scroll**: blink, parallax, hover, a cursor follower.
 8. **Prove it**: desktop + mobile screenshots and the gates in AGENTS.md §4 before you call it done.
 
+**On Hark?** Follow [docs/HARK.md](docs/HARK.md) step by step.
+
 ## If you build through a platform (Hark Pages, v0, Lovable, Bolt, Replit, Framer AI…)
 
 Platforms often hand the actual coding to **another model that only sees your brief, not this repo.** That

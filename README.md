@@ -21,6 +21,7 @@
 |---|---|
 | An agent that can read the repo (Hark, Claude Code, Cursor, Copilot, Gemini CLI, Codex) | Give it the link and say "follow START_HERE.md". It auto-loads `CLAUDE.md` / `.cursorrules` / `GEMINI.md`. |
 | A chat AI that can't open links (Claude.ai artifacts, ChatGPT canvas, Gemini chat, LM Arena) | **Paste [docs/CHAT_PROMPT.md](docs/CHAT_PROMPT.md)** with your brief and attach your images. A bare link gets you its default boring style. |
+| **Hark** (Hark Pages) | Say "use Motion-field, follow docs/HARK.md". It covers generate_image layers, passing assets, and "depart from the default design". |
 | A hosted builder (Hark Pages, v0, Lovable, Bolt, Framer AI) | Its coder only sees your brief: paste the CHAT_PROMPT, attach the poster comp and cutouts, and say "depart from your default design system". |
 
 **NO SVG, ever.** Every visual is a generated (or licensed) raster image; `python3 tools/no_svg.py <site>` must pass. Older pages still being purged are legacy, not examples.
