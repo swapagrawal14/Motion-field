@@ -18,14 +18,14 @@
   var LAYOUTS = {
     wide: {
       ratio: 16 / 9,
-      kid: { at: [7, 79], w: 9 }, kidLand: [19.5, 66.6], jumpH: 24,
-      tube: { at: [24, 79.5], w: 22 },
-      dish: { at: [46.5, 79.5], w: 9 },
-      brush: { at: [49, 74.3], w: 14 },
-      ribbon: { path: [[34.9, 72.6], [38.6, 60.5], [42.9, 69.4]], size: [2.1, 2.4], pile: [0.11, 0] },
-      hen: { at: [63, 79], w: 10.5 }, egg: { at: [66.3, 78.4], w: 1.7 }, eggH: 26, eggMs: 680,
-      pan: { at: [86.7, 77], w: 22 }, panIn: [82.3, 71.2], fried: { at: [82.3, 70.6], w: 8.6 },
-      doc: { y: 77.5, w: 20, from: -14 },
+      kid: { at: [7.5, 77], w: 12 }, kidLand: [21.5, 61.2], jumpH: 26,
+      tube: { at: [27, 77.5], w: 28 },
+      dish: { at: [52, 77.5], w: 11 },
+      brush: { at: [55, 71], w: 18 },
+      ribbon: { path: [[40.3, 68.6], [44, 58], [47, 64.4]], size: [1.45, 1.55], pile: [0.07, 0], count: 40 },
+      hen: { at: [68.5, 77], w: 13.5 }, egg: { at: [72.7, 76.1], w: 2.16 }, eggH: 12, eggMs: 640,
+      pan: { at: [88, 74], w: 24 }, panIn: [83.4, 67.8], fried: { at: [83.4, 67.2], w: 10 },
+      doc: { y: 75.5, w: 26, from: -16 },
       grab: { upperArmL: -26, forearmL: -6, head: 8, root: 3 }, grabArc: 3, grabSpin: 0,
       point: { upperArmR: 86, forearmR: 4, head: -10, root: -2 },
       docX: "auto",
@@ -36,7 +36,7 @@
       tube: { at: [36, 43.4], w: 36 },
       dish: { at: [72, 43.4], w: 16 },
       brush: { at: [74, 39.5], w: 24 },
-      ribbon: { path: [[53.6, 38.6], [58.2, 28.5], [63.8, 35.6]], size: [3.3, 3.7], pile: [0.17, 0] },
+      ribbon: { path: [[53.2, 38.6], [58.6, 30.5], [64.3, 35.5]], size: [2.9, 3.1], pile: [0.065, 0], count: 40 },
       hen: { at: [20, 86], w: 19 }, egg: { at: [25.9, 85.5], w: 3 }, eggH: 30, eggMs: 900,
       pan: { at: [88, 85.5], w: 30 }, panIn: [82.3, 82.6], fried: { at: [82.3, 81.8], w: 11.5 },
       doc: { y: 88, w: 36, from: -24 },
@@ -84,6 +84,15 @@
   }
 
   // ---------------------------------------------------------------- helpers
+  // a smooth parabola through [start, apex, end] (quadratic Bezier sampled), so the paste flies in a real arc
+  function curve(p3) {
+    var a = p3[0], m = p3[1], b = p3[2], c = [2 * m[0] - (a[0] + b[0]) / 2, 2 * m[1] - (a[1] + b[1]) / 2], out = [];
+    for (var i = 0; i <= 14; i++) {
+      var t = i / 14, u = 1 - t;
+      out.push([u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]);
+    }
+    return out;
+  }
   function apply(M, x, y) { return [M[0] * x + M[2] * y + M[4], M[1] * x + M[3] * y + M[5]]; }
   var HAND = [37, 232], FACE = [86, 140];        // forearm-part px of the palm, head-part px of the smile
   var GRIP = [0.80, 0.605];                       // grip point on brush-paste.webp (fraction of its box)
@@ -111,8 +120,8 @@
     if (docX === "auto") { var h0 = handPct(full(L.grab), 0, L.doc.y); docX = rest[0] - h0[0]; }
     L._docX = docX;
     var raiseHand = handPct(full(RAISE), docX, L.doc.y), face = handPct(full(RAISE), docX, L.doc.y, "head", FACE);
-    var R = L.ribbon, rp = R.path, land = rp[rp.length - 1];
-    var bristles = [land[0] + R.pile[0] * 13, land[1] - 1];
+    var R = L.ribbon, rp = curve(R.path), land = rp[rp.length - 1];
+    var bristles = [land[0] + R.pile[0] * 20, land[1] - 2.5];
     held.style.width = L.brush.w + "%";
 
     var tl = [
@@ -128,18 +137,18 @@
       { actor: "kid", do: "frame", id: "stomp", after: "jump", label: "stomp", sfx: "thud" },
       { actor: "kid", do: "squash", amount: 0.3, ms: 360, with: "stomp" },
       { actor: "tube", do: "squash", amount: 0.16, ms: 260, with: "stomp" },
-      { actor: "tube", do: "squeeze", from: "left", amount: 0.6, reach: 0.8, ms: 950, ease: "out", with: "stomp", label: "sq", sfx: "squish" },
+      { actor: "tube", do: "squeeze", from: "left", amount: 0.42, reach: 0.68, ms: 950, ease: "out", with: "stomp", label: "sq", sfx: "squish" },
       { do: "fx", sprite: "dust", at: [L.kidLand[0], L.kidLand[1] + 1], emit: "burst", count: 6, spread: 80, dir: -90, speed: [10, 20], gravity: 20, size: [4, 7], life: 650, layer: "back", with: "stomp" },
       { do: "fx", sprite: "impact", at: [L.kidLand[0] - 4, L.kidLand[1] - 4], emit: "burst", count: 1, speed: 0, gravity: 0, size: L.kid.w * 0.9, life: 300, with: "stomp" },
       { do: "shake", px: 5, ms: 260, with: "stomp" },
-      { do: "fx", sprite: "ribbon", emit: "stream", count: 26, ms: 700, with: "sq", delay: 120, path: rp, pathMs: 460,
-        stick: true, pile: R.pile, orient: true, size: R.size, layer: "front", label: "ribbon", clear: 1220 },
+      { do: "fx", sprite: "media/paste-seg.webp", emit: "stream", count: R.count, ms: 760, with: "sq", delay: 120, path: rp, pathMs: 480,
+        stick: true, pile: R.pile, orient: true, pop: false, size: R.size, layer: "front", label: "ribbon", clear: 1300 },
       { actor: "kid", do: "frame", id: "squash", with: "stomp", delay: 170 },
       { actor: "kid", do: "frame", id: "recover", with: "stomp", delay: 520 },
       { actor: "kid", do: "arc", to: L.kid.at, height: L.jumpH * 0.45, ms: 460, with: "stomp", delay: 760 },
       { actor: "kid", do: "frame", id: "neutral", with: "stomp", delay: 1220 },
       { actor: "kid", do: "squash", amount: 0.18, ms: 320, with: "prev" },
-      { actor: "brushP", do: "show", with: "ribbon", delay: 1160, label: "pasted", sfx: "ding" },
+      { actor: "brushP", do: "show", with: "ribbon", delay: 1240, label: "pasted", sfx: "ding" },
       { actor: "brush", do: "hide", with: "pasted" },
       { actor: "brushP", do: "squash", amount: -0.1, ms: 360, with: "pasted" },
       { do: "fx", sprite: "sparkle-sheet", at: bristles, emit: "burst", count: 6, spread: 150, dir: -90, speed: [8, 18], gravity: -4, size: [1.4, 2.4], life: 900, with: "pasted" },
@@ -158,7 +167,7 @@
       { actor: "fried", do: "squash", amount: 0.22, ms: 420, with: "crack", delay: 200 },
       { actor: "pan", do: "shake", px: 3, ms: 220, with: "crack" },
       { do: "sfx", name: "sizzle", with: "crack", delay: 150 },
-      { do: "fx", sprite: "steam", at: [L.fried.at[0], L.fried.at[1] - 3], emit: "stream", count: 9, ms: 1500, dir: -90, spread: 30, speed: [5, 9], gravity: -4, size: [L.fried.w * 0.5, L.fried.w * 0.75], grow: 0.6, life: 1300, layer: "front", with: "crack", delay: 120 },
+      { do: "fx", sprite: "steam", at: [L.fried.at[0], L.fried.at[1] - 3], emit: "stream", count: 9, ms: 1500, dir: -90, spread: 30, speed: [5, 9], gravity: -4, size: [L.fried.w * 0.32, L.fried.w * 0.48], grow: 0.5, life: 1200, layer: "front", with: "crack", delay: 120 },
       { do: "fx", sprite: "sparkle-sheet", at: [L.fried.at[0], L.fried.at[1] - 2], emit: "stream", count: 8, ms: 900, spread: 160, dir: -90, speed: [8, 16], gravity: -2, size: [1.2, 2.2], life: 800, with: "crack", delay: 200 },
       // ---- beat 3: doctor's orders (poses run in onFrame from the "doc" label)
       { actor: "doc", do: "move", to: [docX, L.doc.y], ms: WALK, ease: "out", after: "crack", delay: 700, label: "doc" },
@@ -233,7 +242,7 @@
       held.style.visibility = "visible";
     } else held.style.visibility = "hidden";
 
-    var c = t < T.lay ? "<b>1</b>The stomp" : t < T.doc ? "<b>2</b>Breakfast, direct" : "<b>3</b>Doctor's orders";
+    var c = t < T.lay ? "<b>1</b>The stomp" : t < T.doc ? "<b>2</b>Breakfast, direct" : t < T.doc + WALK + 3100 ? "<b>3</b>Doctor's orders" : "<b>The end</b>Brush after breakfast";
     if (c !== lastCard) { card.innerHTML = c; lastCard = c; }
     reel.style.transform = "scaleX(" + (scene.duration ? t / scene.duration : 0).toFixed(4) + ")";
   }

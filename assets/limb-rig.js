@@ -87,6 +87,7 @@
       ctx.imageSmoothingQuality = "high";
       for (var i = 0; i < order.length; i++) {
         var n = order[i], m = M[n];
+        if (!imgs[n]) continue;                       // a resize can land before the parts finish loading
         ctx.setTransform(m[0] * k, m[1] * k, m[2] * k, m[3] * k, m[4] * k, m[5] * k);
         ctx.drawImage(imgs[n], 0, 0);
       }

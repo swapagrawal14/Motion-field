@@ -56,6 +56,9 @@ button[aria-pressed="true"] { background: var(--mint); color: #fff; }
 .actor img, .held { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .rig { width: 10%; }
 .fried img { transform: scaleY(.84); }
+.grounded::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: -3%; height: 14%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(70, 35, 10, .32), rgba(70, 35, 10, 0)); }
+@media (min-width: 641px) { .set { transform: scale(1.2); transform-origin: 70% 100%; } }
 .held { position: absolute; left: 0; top: 0; z-index: 30; visibility: hidden; will-change: transform; }
 .vignette { position: absolute; inset: 0; z-index: 70; pointer-events: none; border-radius: inherit;
   box-shadow: inset 0 0 90px rgba(90, 45, 10, .28); }
@@ -128,14 +131,14 @@ footer { max-width: 1120px; margin: 0 auto; padding: 20px clamp(18px, 5vw, 56px)
         <source media="(max-width: 640px)" srcset="media/set-tall.webp" width="896" height="1200">
         <img class="set" src="media/set-wide.webp" width="1376" height="768" alt="">
       </picture>
-      <div class="actor" id="tube"><img src="../../assets/fx/prop-tube.webp" width="420" height="197" alt=""></div>
-      <div class="actor" id="dish"><img src="media/dish.webp" width="640" height="258" alt=""></div>
+      <div class="actor grounded" id="tube"><img src="../../assets/fx/prop-tube.webp" width="420" height="197" alt=""></div>
+      <div class="actor grounded" id="dish"><img src="media/dish.webp" width="640" height="258" alt=""></div>
       <div class="actor" id="brush"><img src="media/brush.webp" width="640" height="151" alt=""></div>
       <div class="actor" id="brushP"><img src="media/brush-paste.webp" width="640" height="199" alt=""></div>
-      <div class="actor" id="pan"><img src="media/pan.webp" width="640" height="211" alt=""></div>
+      <div class="actor grounded" id="pan"><img src="media/pan.webp" width="640" height="211" alt=""></div>
       <div class="actor fried" id="fried"><img src="media/fried-egg.webp" width="640" height="346" alt=""></div>
       <div class="actor" id="egg"><img src="media/egg.webp" width="365" height="482" alt=""></div>
-      <div class="rig" id="hen" data-rig="../../assets/rigs/hen/manifest.json" data-rig-hover="off"></div>
+      <div class="rig grounded" id="hen" data-rig="../../assets/rigs/hen/manifest.json" data-rig-hover="off"></div>
       <div class="rig" id="kid" data-rig="../../assets/rigs/kid/manifest.json" data-rig-hover="off"></div>
       <div class="actor" id="doc" aria-label="Dentist"></div>
       <img class="held" id="held" src="media/brush-paste.webp" width="640" height="199" alt="">
