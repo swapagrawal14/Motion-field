@@ -292,4 +292,4 @@ scene, a rig for the star.
 
 ---
 
-Crafted by Dr. Swapnil Agrawal. Made with Motion Field.
+Crafted by Dr. Swapnil Agrawal, BDS. Made with Motion Field.

@@ -91,4 +91,4 @@ Layer backends: `ming-space` (the public Hugging Face Space, ZeroGPU), `sglang` 
 (the official `infer.py` on an 80 GB GPU) or `chroma` (offline: crop + key a flat background). See
 [`docs/guides/portfolio-3d-how-it-was-made.md`](../../docs/guides/portfolio-3d-how-it-was-made.md) for the full story.
 
-Crafted by Dr. Swapnil Agrawal.
+Crafted by Dr. Swapnil Agrawal, BDS.

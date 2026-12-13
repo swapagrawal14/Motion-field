@@ -10,7 +10,7 @@ Here you start from **one finished picture** of the screen, the way an art direc
 Then you take that picture apart and make every piece of it live. The code serves the picture, never the other
 way round.
 
-Crafted by Dr. Swapnil Agrawal.
+Crafted by Dr. Swapnil Agrawal, BDS.
 
 ---
 

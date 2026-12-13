@@ -351,7 +351,7 @@ pinned sections shorter on mobile, menu works.
 - **When the human gives a reference, match the reference's visual system** (palette, type, spacing, motion
   language). Never reskin their old look with new colours and call it done. If they want both, ask which wins.
 - When editing an existing site: keep its stack, components and content; add, don't redesign, unless asked.
-- Credit exactly as the owner specifies (e.g. "Dr. Swapnil Agrawal").
+- Credit exactly as the owner specifies (e.g. "Dr. Swapnil Agrawal, BDS").
 - Real content only: never invent testimonials, client logos, stats or prices. Use clearly marked placeholders.
 - Don't commit secrets, other people's reference images, or unoptimised source art.
 - Motion is never the only way to get information, and nothing traps the scroll.
@@ -397,4 +397,4 @@ assets/ui-sound.js  procedural WebAudio sound kit, muted by default
 index.html, app.js, styles.css, assets/   the Motion Field showcase site itself
 ```
 
-Crafted by Dr. Swapnil Agrawal.
+Crafted by Dr. Swapnil Agrawal, BDS.

@@ -36,7 +36,7 @@ Magnetic **Write to Dr. Swapnil** CTA, UI sounds muted by default (toggle in the
 - **Reduced motion**: no parallax, no bob, no entrance, no idle wave; the sheet appears without sliding.
 - **Offscreen / hidden tab**: the parallax loop and the rig loop stop.
 - **Touch**: no pointer parallax, no hover-only meaning (every prop is a button with a label).
-- Credit is "Dr. Swapnil Agrawal" everywhere.
+- Credit is "Dr. Swapnil Agrawal, BDS" everywhere.
 
 ## Swap in your own image
 Run `python3 tools/animate_image.py plan your-cover.png --name you` and follow the generated `ANIMATE.md`; it

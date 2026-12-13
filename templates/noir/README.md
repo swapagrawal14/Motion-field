@@ -67,4 +67,4 @@ Torch, whispers, grain cadence and the diya are adapted from Swapnil Agrawal's
   `role="meter"` with a live status line. Keyboard: stills and whisper words take focus.
 - Works at 390 px: the torch idles and moves on tap, the stills stack.
 
-Crafted by Dr. Swapnil Agrawal.
+Crafted by Dr. Swapnil Agrawal, BDS.

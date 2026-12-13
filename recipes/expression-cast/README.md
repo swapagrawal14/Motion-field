@@ -138,4 +138,4 @@ the fold are `loading="lazy"`. One IntersectionObserver, no scroll listener, tra
 - Uses `assets/cast-expr/` (the five-character cast), `assets/ui-sound.js`, `assets/fonts/` (Titan One and
   Baloo 2, SIL OFL 1.1, licences alongside).
 
-Crafted by Dr. Swapnil Agrawal.
+Crafted by Dr. Swapnil Agrawal, BDS.

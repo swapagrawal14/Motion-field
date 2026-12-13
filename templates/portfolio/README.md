@@ -54,4 +54,4 @@ and switched off under reduced motion.
 - The horizontal gallery becomes a native swipe row under 760 px.
 - No fonts beyond two families, no JavaScript libraries: ~30 KB of HTML/CSS/JS plus ~95 KB of generated rasters (stroke, map, three thumbnails, noise plate). Serve over http(s): canvas/WebGL read the rasters.
 
-Crafted by Dr. Swapnil Agrawal.
+Crafted by Dr. Swapnil Agrawal, BDS.

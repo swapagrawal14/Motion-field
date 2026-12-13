@@ -453,7 +453,7 @@ def cmd_align(a) -> int:
         **({"sequences": sequences} if sequences else {}),
         "hints": {"blinkEvery": [2.6, 6.0], "blinkMs": 120, "talkHoldMs": 90, "react": next(
             (r for r in ("surprised", "smile", "sing") if r in frames), "neutral")},
-        "credits": "Frame-set rig by tools/rig.py (Motion Field), technique after Rigpop by Swapnil Agrawal.",
+        "credits": "Frame-set rig by tools/rig.py (Motion Field), technique after Rigpop by Dr. Swapnil Agrawal, BDS.",
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
     check_sheet(out, frames, out / "check.png")
@@ -626,7 +626,7 @@ def cmd_parts(a) -> int:
     Image.fromarray(np.clip(body, 0, 255).astype(np.uint8), "RGBA").save(out / bfn, "WEBP", quality=a.quality, method=6)
     man = {"version": 1, "name": name, "w": W, "h": H, "mode": "parts", "base": bfn, "frames": {"neutral": bfn},
            "parts": parts, "hints": {"note": "keep swings small (<= 10 deg); big moves need drawn pose frames"},
-           "credits": "Part rig by tools/rig.py (Motion Field), technique after Rigpop by Swapnil Agrawal."}
+           "credits": "Part rig by tools/rig.py (Motion Field), technique after Rigpop by Dr. Swapnil Agrawal, BDS."}
     (out / "manifest.json").write_text(json.dumps(man, indent=2))
     prev = Image.new("RGBA", (W, H), (246, 239, 227, 255))
     prev.alpha_composite(Image.open(out / bfn))

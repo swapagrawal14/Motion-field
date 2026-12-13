@@ -544,7 +544,7 @@ def main() -> int:
     b.add_argument("--radius", type=int, default=32, help="max offset search in px (source)")
     b.add_argument("--bleed", default="", help="edges the art is cut by: left,right,top,bottom")
     b.add_argument("--bg", default="#a3bccf")
-    b.add_argument("--author", default="Swapnil Agrawal")
+    b.add_argument("--author", default="Dr. Swapnil Agrawal, BDS")
     b.add_argument("--style", default="flat pastel cartoon, thick near-black outline, coral blush cheeks")
     b.add_argument("--sheet", help="write a contact sheet of every composed face")
     q = sub.add_parser("qa", help="Forge QA rules on one or more packs")

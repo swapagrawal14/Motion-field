@@ -81,4 +81,4 @@ Step 2: build it picture-first, with layered generated cutouts and real interact
 Step 3: show desktop + mobile screenshots and a short promo video.
 ```
 
-Crafted by Dr. Swapnil Agrawal.
+Crafted by Dr. Swapnil Agrawal, BDS.

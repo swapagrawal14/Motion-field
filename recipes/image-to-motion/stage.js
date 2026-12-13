@@ -13,7 +13,7 @@
  *                               parts wave; presets hair-sway · blink · breathe · arm-wave pivot on --o
  * Reduced motion: no parallax, particles, idle wave or entrance; the sheet appears without sliding.
  * Offscreen or hidden tab: the parallax and particle loops stop. Pointer effects are off on touch.
- * Credit: Dr. Swapnil Agrawal · Motion Field (tools/animate_image.py builds pages on this contract).
+ * Credit: Dr. Swapnil Agrawal, BDS · Motion Field (tools/animate_image.py builds pages on this contract).
  */
 (() => {
   "use strict";

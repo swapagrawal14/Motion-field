@@ -92,7 +92,7 @@ shows the end state. Actors that warp must be wrapper divs. Raster FX kit in `as
 - **Guide: [how Portfolio 3D was made](docs/guides/portfolio-3d-how-it-was-made.md)** — source render, layer plan,
   chroma-green generations, keying, rigging, letters, parallax, rooms, QA gates and the promo, step by step.
 - **`promo.py --cursor`** — a visible pointer glides to every hover/click target and pulses on click.
-- Credit line everywhere is now **Dr. Swapnil Agrawal**.
+- Credit line everywhere is now **Dr. Swapnil Agrawal, BDS**.
 
 **Licence note.** Ming-Image-0.2-Design-Layer and the inclusionAI/Ming-Image code are **MIT**-licensed (released
 1 December 2026). Motion Field calls the model (Space, SGLang or your local copy); it does not bundle its weights.
@@ -293,8 +293,8 @@ python3 -m http.server 8080   # then open http://localhost:8080
 
 ---
 
-Crafted by Dr. Swapnil Agrawal.
+Crafted by Dr. Swapnil Agrawal, BDS.
 
 ## License
 
-[MIT](LICENSE) © 2026 Dr. Swapnil Agrawal. Free to use, fork and modify; keep the copyright notice.
+[MIT](LICENSE) © 2026 Dr. Swapnil Agrawal, BDS. Free to use, fork and modify; keep the copyright notice.

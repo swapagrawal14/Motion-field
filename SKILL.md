@@ -1,7 +1,7 @@
 ---
 name: motion-field-web
 description: Build outstanding interactive websites and web apps with purposeful motion (scroll-linked scenes, pinned heroes, horizontal sections, 3D card walls, shaders, three.js objects, micro-interactions, storybook character scenes), one consistent art direction, and hard QA gates for performance, accessibility and taste. Use when someone asks for a "landing page", "portfolio", "website like <reference>", "animated site", "interactive web app", "make it feel premium", or a playful brand with a mascot, kids app or pet product.
-author: Dr. Swapnil Agrawal
+author: Dr. Swapnil Agrawal, BDS
 ---
 
 > **NO SVG. EVER. (owner's hard rule, applies to every page, app, game, reel and asset from this repo.)**
@@ -146,6 +146,6 @@ in the art's own colour, clicks that open real content. Rebuild big type as HTML
 ## Workflow rules
 - Show art direction + first section screenshots before building everything.
 - Never deploy or publish in the person's name without asking.
-- Credit line exactly as the person specifies (e.g. "Dr. Swapnil Agrawal").
+- Credit line exactly as the person specifies (e.g. "Dr. Swapnil Agrawal, BDS").
 
-Crafted by Dr. Swapnil Agrawal.
+Crafted by Dr. Swapnil Agrawal, BDS.

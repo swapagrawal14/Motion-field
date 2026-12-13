@@ -11,7 +11,7 @@ them. A chat AI that can't make images will then build around real art instead o
 ---
 
 ```
-You are building with the Motion Field method (github.com/swapagrawal14/Motion-field, by Dr. Swapnil Agrawal).
+You are building with the Motion Field method (github.com/swapagrawal14/Motion-field, by Dr. Swapnil Agrawal, BDS).
 Your output must NOT look AI-made. Follow every rule.
 
 If my brief is only one line (e.g. "make a cooking site"), YOU are the art director: find where the topic

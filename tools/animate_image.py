@@ -34,7 +34,7 @@ The pipeline (each step writes files the next one reads):
             opens each room) and, with --run, renders promo.py --both --sfx (16:9 + real 9:16).
 
 Always finish with tools/qa.py, tools/design_lint.py and tools/taste_lint.py on the built page.
-Credit: Dr. Swapnil Agrawal · Motion Field.
+Credit: Dr. Swapnil Agrawal, BDS · Motion Field.
 """
 from __future__ import annotations
 
@@ -613,7 +613,7 @@ def cmd_build(a) -> int:
 <link rel="stylesheet" href="{css_href}">
 <style>
 {css}</style>
-<!-- built by tools/animate_image.py (Motion Field, credit: Dr. Swapnil Agrawal). house-rule: no-svg -->
+<!-- built by tools/animate_image.py (Motion Field, credit: Dr. Swapnil Agrawal, BDS). house-rule: no-svg -->
 </head>
 <body>
 <header class="itm-bar"><b>{esc(name)}</b><span aria-hidden="true"></span><button type="button" data-sfx-toggle aria-pressed="false">Sound <span data-sfx-status>muted</span></button></header>

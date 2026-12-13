@@ -1,7 +1,7 @@
 /* Motion Field · image-to-motion stage (stage.css + stage.js)
  * A flat image rebuilt as layers: letters, cutouts, a rigged character, particles. No SVG.
  * Positions are % of the stage: --x --y (top-left of the layer), --w (width), optional mobile --mx --my --mw.
- * Credit: Dr. Swapnil Agrawal · Motion Field. */
+ * Credit: Dr. Swapnil Agrawal, BDS · Motion Field. */
 .itm-stage { --itm-ease: cubic-bezier(.2, .8, .2, 1); --itm-spring: cubic-bezier(.34, 1.56, .64, 1);
   position: relative; height: 100svh; min-height: 560px; overflow: clip; perspective: 1400px;
   background: var(--itm-bg, radial-gradient(120% 80% at 50% 38%, #F4F1EA 0%, #ECE8DE 55%, #E2DDD0 100%)); }

@@ -53,4 +53,4 @@ after the date passes (it clamps at 00).
 - FAQ uses native `<details>` — no JS, no ARIA wiring needed.
 - No libraries: ~35 KB of HTML/CSS/JS plus one ~65 KB brush-stroke raster and its reveal map.
 
-Crafted by Dr. Swapnil Agrawal.
+Crafted by Dr. Swapnil Agrawal, BDS.
