@@ -95,6 +95,7 @@ a { color: inherit; text-decoration: none; }
   border: 2px solid rgba(245,245,242,.35); transition: background .4s, border-color .4s, transform .4s; }
 .path-node span { position: absolute; left: 0; top: 18px; transform: translateX(-50%); white-space: nowrap; color: var(--faint); font: 500 14px var(--mono); transition: color .4s; }
 .path-node--up span { top: auto; bottom: 18px; }
+.path-node--start span { left: auto; right: 18px; top: -10px; transform: none; }
 .path-node.is-on i { background: var(--accent); border-color: var(--accent); transform: scale(1.3); }
 .path-node.is-on span { color: var(--ink); }
 .schedule__list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 6px; }
