@@ -106,15 +106,15 @@ const library = [
   { id: "04", title: "Letters in the wind", category: "type", preview: { kind: "image", src: "assets/thumbs/study-type.webp" }, desc: "A headline gives the breeze a shape. Each letter eases into place with enough space to read, then enough time to stay.", tags: ["letter stagger", "headline"], level: "Medium", pop: 84, added: 4, badge: "Free",
     code: "const letters = document.querySelectorAll('.letter');\nletters.forEach((letter, index) => {\n  letter.style.setProperty('--delay', (index * 42) + 'ms');\n});\n\n/* Pair with a reduced-motion fallback. */" },
   { id: "05", title: "The long way round", category: "scroll", preview: { kind: "image", src: "assets/thumbs/study-path.webp" }, desc: "A hand-drawn path traces a small detour. Connect two ideas and make the transition part of the story.", tags: ["path draw", "scroll-linked"], level: "Medium", pop: 79, added: 5, badge: "Free",
-    code: "const path = document.querySelector('.draw-path');\nconst length = path.getTotalLength();\npath.style.strokeDasharray = length;\npath.style.strokeDashoffset = length;\n\n// As progress moves from 0 to 1:\npath.style.strokeDashoffset = length * (1 - progress);" },
+    code: "// A painted stroke (generated WebP) + a grayscale reveal map: 0 = start, 255 = end\nconst line = await MFStroke.mount(canvas, { src: 'stroke.webp', map: 'stroke.map.png' });\n\n// As progress moves from 0 to 1:\nline.set(progress);\nconst [x, y] = line.head(progress); // brush tip, 0..1 of the box" },
   { id: "06", title: "A page with a pulse", category: "micro", preview: { kind: "image", src: "assets/thumbs/study-pulse.webp" }, desc: "A small breath on hover and focus. A tactile signal for something you can actually interact with, never just decoration.", tags: ["micro-interaction", "hover + focus"], level: "Gentle", pop: 81, added: 6, badge: "Free",
     code: ".pulse-card {\n  transition: transform 360ms cubic-bezier(.2,.8,.2,1);\n}\n.pulse-card:hover,\n.pulse-card:focus-visible {\n  transform: translateY(-4px) rotate(-.4deg);\n}\n@media (prefers-reduced-motion: reduce) {\n  .pulse-card { transition: none; }\n}" },
   { id: "07", title: "Halftone tide", category: "shader", preview: { kind: "shader", mode: "halftone", palette: "#0a1330,#3d6bff,#d5ff3f" }, desc: "A grid of dots swells and settles like water over sand. Print texture, made to move.", tags: ["WebGL", "fragment shader"], level: "Bold", pop: 97, added: 12, badge: "Signature", code: shaderSnippet("halftone") },
   { id: "08", title: "Aurora veil", category: "shader", preview: { kind: "shader", mode: "aurora", palette: "#04060c,#21d4a2,#8a5cff" }, desc: "Soft bands of light bend across a night sky. A background that breathes without stealing the headline.", tags: ["WebGL", "noise"], level: "Medium", pop: 90, added: 13, badge: "Signature", code: shaderSnippet("aurora") },
   { id: "09", title: "Magnetic pull", category: "micro", preview: { kind: "css", html: `<div class="pv pv--magnet"><span class="c-magnet" data-comp="magnet"><span>Pull me</span></span></div>` }, desc: "A call to action that leans toward the cursor, then springs home. It tells the hand: yes, this one.", tags: ["pointer", "spring"], level: "Gentle", pop: 94, added: 9, badge: "Free",
     code: "btn.addEventListener('pointermove', (e) => {\n  const r = btn.getBoundingClientRect();\n  const x = (e.clientX - r.left - r.width / 2) * 0.35;\n  const y = (e.clientY - r.top - r.height / 2) * 0.35;\n  btn.style.transform = `translate(${x}px, ${y}px)`;\n});\nbtn.addEventListener('pointerleave', () => {\n  btn.style.transform = '';  // CSS transition springs it back\n});" },
-  { id: "10", title: "Ink line draw", category: "scroll", preview: { kind: "css", html: `<div class="pv pv--ink"><svg viewBox="0 0 400 240" aria-hidden="true"><path class="pv-ink__path" d="M20 190 C 90 40, 150 40, 190 120 S 290 220, 380 50"/><circle class="pv-ink__dot" r="7" cx="380" cy="50"/></svg><span class="pv-ink__label">from here → to there</span></div>` }, desc: "One continuous line draws itself as the reader scrolls, tying two sections together like a thread.", tags: ["SVG", "stroke-dashoffset"], level: "Gentle", pop: 76, added: 10, badge: "Free",
-    code: "const path = document.querySelector('.ink');\nconst len = path.getTotalLength();\npath.style.strokeDasharray = len;\nconst draw = () => {\n  const r = path.closest('section').getBoundingClientRect();\n  const p = Math.min(1, Math.max(0, 1 - r.bottom / (innerHeight + r.height)));\n  path.style.strokeDashoffset = len * (1 - p);\n};\naddEventListener('scroll', draw, { passive: true });" },
+  { id: "10", title: "Ink line draw", category: "scroll", preview: { kind: "css", html: `<div class="pv pv--ink"><span class="pv-ink__stroke" aria-hidden="true"><img src="assets/home/stroke/stroke.webp" alt="" loading="lazy"></span><span class="pv-ink__label">from here → to there</span></div>` }, desc: "One continuous painted line draws itself as the reader scrolls, tying two sections together like a thread. A raster brush stroke and a reveal map, no SVG.", tags: ["raster stroke", "canvas"], level: "Gentle", pop: 76, added: 10, badge: "Free",
+    code: "// <canvas class=\"ink\"></canvas> + assets/stroke-reveal.js\n// stroke.webp: a generated brush stroke keyed off green; stroke.map.png from tools/stroke_map.py\nconst ink = document.querySelector('.ink');\nconst line = await MFStroke.mount(ink, {\n  src: 'art/stroke.webp', map: 'art/stroke.map.png', color: '#0b0c0a'\n});\nconst draw = () => {\n  const r = ink.getBoundingClientRect();\n  line.set(Math.min(1, Math.max(0, (innerHeight * .9 - r.top) / (innerHeight * .7))));\n};\naddEventListener('scroll', draw, { passive: true }); draw();" },
   { id: "11", title: "Kinetic headline", category: "type", preview: { kind: "css", html: `<div class="pv pv--kinetic"><div class="pv-k__row"><span>Move with meaning ✦ Move with meaning ✦ </span><span>Move with meaning ✦ Move with meaning ✦ </span></div><div class="pv-k__row pv-k__row--rev"><em>small moves big feeling ✦ small moves big feeling ✦ </em><em>small moves big feeling ✦ small moves big feeling ✦ </em></div><div class="pv-k__row"><span>Scroll ✦ Drift ✦ Reveal ✦ Scroll ✦ Drift ✦ Reveal ✦ </span><span>Scroll ✦ Drift ✦ Reveal ✦ Scroll ✦ Drift ✦ Reveal ✦ </span></div></div>` }, desc: "Oversized type in counter-moving rows. The page feels alive before anyone reads a word.", tags: ["marquee", "CSS keyframes"], level: "Bold", pop: 86, added: 11, badge: "Free",
     code: ".row { display: flex; width: max-content;\n  animation: slide 22s linear infinite; }\n.row--rev { animation-direction: reverse; }\n@keyframes slide { to { transform: translateX(-50%); } }\n@media (prefers-reduced-motion: reduce) {\n  .row { animation: none; }\n}" },
   { id: "12", title: "Depth stack", category: "3d", preview: { kind: "css", html: `<div class="pv pv--stack" data-comp="stack"><div class="pv-stack__scene"><i style="--z:0"></i><i style="--z:1"></i><i style="--z:2"></i><b>✦</b></div></div>` }, desc: "Three layers of glass pull apart in perspective as the pointer moves. Depth without a 3D engine.", tags: ["CSS 3D", "perspective"], level: "Medium", pop: 83, added: 14, badge: "Signature",
@@ -177,7 +177,7 @@ const screensData = [
   { title: "Motion Analytics", cat: "Dashboard", desc: "Bars that grow in on arrival and a number that counts up, nothing more.", tags: ["count-up", "stagger"], mock: "analytics" },
   { title: "Night Wallet", cat: "Finance", desc: "A card with a living shader surface and a balance that settles in.", tags: ["WebGL", "card"], mock: "wallet" },
   { title: "Field Radio", cat: "Media", desc: "A player whose waveform dances only while it plays.", tags: ["state-driven motion"], mock: "player" },
-  { title: "Daily Rings", cat: "Health", desc: "Progress rings that close with an easing you can feel.", tags: ["SVG", "stroke"], mock: "rings" },
+  { title: "Daily Rings", cat: "Health", desc: "Progress rings that close with an easing you can feel.", tags: ["conic-gradient", "CSS"], mock: "rings" },
   { title: "Drift Board", cat: "Projects", desc: "A kanban board where cards glide between columns.", tags: ["FLIP", "layout"], mock: "kanban" }
 ];
 [...sectionsData, ...screensData].forEach((s) => {
@@ -322,7 +322,7 @@ const MOCKS = {
   analytics: `<div class="mk mk--analytics"><div class="mk-head"><span class="mono">Scroll depth</span><b>74%</b></div><div class="mk-bars">${[42, 60, 38, 72, 55, 88, 64, 92, 70].map((h, i) => `<i style="--h:${h}%;--i:${i}"></i>`).join("")}</div></div>`,
   wallet: `<div class="mk mk--wallet"><div class="mk-card"><canvas class="shader-canvas" data-shader="swirl" data-palette="#12051f,#8a5cff,#ffb3e6"></canvas><span class="mono">Night wallet</span><b>₹ 48,250</b><small>•••• 1411</small></div><div class="mk-rows"><i></i><i></i><i></i></div></div>`,
   player: `<div class="mk mk--player"><img src="assets/thumbs/study-tide.webp" alt="" loading="lazy"><div class="mk-pl"><b>Tide, side B</b><span class="mono">Field radio</span><div class="mk-wave">${Array.from({ length: 24 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div></div></div>`,
-  rings: `<div class="mk mk--rings"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="r r1" cx="60" cy="60" r="50"/><circle class="r r2" cx="60" cy="60" r="38"/><circle class="r r3" cx="60" cy="60" r="26"/></svg><div class="mk-rings__k"><span><i style="background:#d5ff3f"></i>Move</span><span><i style="background:#f45d3e"></i>Focus</span><span><i style="background:#6d8bff"></i>Rest</span></div></div>`,
+  rings: `<div class="mk mk--rings"><div class="mk-rings__dial" aria-hidden="true"><i class="q q1"></i><i class="q q2"></i><i class="q q3"></i></div><div class="mk-rings__k"><span><i style="background:#d5ff3f"></i>Move</span><span><i style="background:#f45d3e"></i>Focus</span><span><i style="background:#6d8bff"></i>Rest</span></div></div>`,
   kanban: `<div class="mk mk--kanban"><div class="mk-col"><span class="mono">To do</span><i></i><i></i></div><div class="mk-col"><span class="mono">Doing</span><i></i><i class="mk-move"></i></div><div class="mk-col"><span class="mono">Done</span><i></i></div></div>`
 };
 
@@ -614,14 +614,23 @@ document.addEventListener("click", (e) => {
   else smoothTo(el);
 });
 
-const hero = $("#hero"), heroMedia = $("#hero-media"), heroContent = $("#hero-content"), heroStatement = $("#hero-statement"), heroAside = $("#hero-aside");
 const nav = $(".nav"), bar = $("#progress-bar");
 const workflow = $("#workflow"), steps = $$(".step"), wfFill = $("#workflow-fill"), wfLabel = $("#workflow-step");
 const parallaxEls = $$("[data-speed]");
 const driftEls = $$("[data-drift]");
-const labPath = $("#lab-path-line"), labHead = $("#lab-path-head"), labPct = $("#lab-path-pct");
-const pathLen = labPath ? labPath.getTotalLength() : 0;
-if (labPath) { labPath.style.strokeDasharray = pathLen; labPath.style.strokeDashoffset = pathLen; }
+// Study 05: a generated raster brush stroke + reveal map (assets/stroke-reveal.js), no SVG
+const labCanvas = $("#lab-path-canvas"), labHead = $("#lab-path-head"), labPct = $("#lab-path-pct");
+let labLine = null;
+function mountLabLine() {
+  if (!labCanvas || !window.MFStroke || labLine) return;
+  labLine = { pending: true };
+  window.MFStroke.mount(labCanvas, { src: "assets/home/stroke/stroke.webp", map: "assets/home/stroke/stroke.map.png", color: "#16130f" })
+    .then((l) => { labLine = l; onScroll(); }).catch(() => { labLine = null; });
+}
+if (labCanvas && "IntersectionObserver" in window) {
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); mountLabLine(); } }, { rootMargin: "400px 0px" });
+  io.observe(labCanvas);
+} else if (labCanvas) addEventListener("load", mountLabLine);
 let ticking = false;
 function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
 function update() {
@@ -630,18 +639,6 @@ function update() {
   const max = document.documentElement.scrollHeight - vh;
   bar.style.transform = `scaleX(${max > 0 ? clamp(y / max) : 0})`;
   nav.classList.toggle("is-scrolled", y > 30);
-
-  // Hero: pinned; video frame tucks into a card while copy lifts away
-  const hr = hero.getBoundingClientRect();
-  const span = Math.max(1, hr.height - vh);
-  const p = reducedMotion ? 0 : clamp(-hr.top / span);
-  hero.style.setProperty("--p", p.toFixed(4));
-  heroContent.style.opacity = clamp(1 - p * 2.1).toFixed(3);
-  hero.style.setProperty("--cy", (-p * 140).toFixed(1) + "px");
-  heroAside.style.opacity = clamp(1 - p * 3).toFixed(3);
-  const s = clamp((p - 0.42) / 0.38);
-  heroStatement.style.opacity = s.toFixed(3);
-  heroStatement.style.transform = `translate3d(-50%, calc(-50% + ${((1 - s) * 40).toFixed(1)}px), 0)`;
 
   // Workflow: rail fill + active step
   const wr = workflow.getBoundingClientRect();
@@ -660,15 +657,15 @@ function update() {
     el.style.transform = `translate3d(${(reducedMotion ? 0 : (prog - 0.5) * parseFloat(el.dataset.drift)).toFixed(2)}vw, 0, 0)`;
   });
 
-  // Study 05: path draws with scroll
-  if (labPath) {
-    const r = labPath.closest(".lab-path").getBoundingClientRect();
+  // Study 05: the painted stroke draws with scroll
+  if (labLine && labLine.set) {
+    const panel = labCanvas.closest(".lab-path"), r = panel.getBoundingClientRect();
     const prog = reducedMotion ? 1 : clamp((vh * 0.92 - r.top) / (vh * 0.75));
-    labPath.style.strokeDashoffset = (pathLen * (1 - prog)).toFixed(1);
-    const pt = labPath.getPointAtLength(pathLen * prog);
-    labHead.setAttribute("cx", pt.x.toFixed(1)); labHead.setAttribute("cy", pt.y.toFixed(1));
+    labLine.set(prog);
+    const [hx, hy] = labLine.head(prog);
+    labHead.style.left = (hx * 100).toFixed(2) + "%"; labHead.style.top = (hy * 100).toFixed(2) + "%";
     labPct.textContent = Math.round(prog * 100) + "%";
-    labPath.closest(".lab-path").classList.toggle("is-done", prog > 0.995);
+    panel.classList.toggle("is-done", prog > 0.995);
   }
 
   // Parallax
@@ -750,10 +747,6 @@ form.addEventListener("submit", (e) => {
 });
 email.addEventListener("input", () => form.classList.remove("is-error"));
 
-/* Hero video: pause when offscreen, respect reduced motion */
-const video = $(".hero__video");
-if (reducedMotion) { video.removeAttribute("autoplay"); video.pause(); }
-else if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { e.isIntersecting ? video.play().catch(() => {}) : video.pause(); }).observe(video);
 reduceMQ.addEventListener && reduceMQ.addEventListener("change", (e) => { reducedMotion = e.matches; });
 
 
@@ -821,29 +814,6 @@ stage.addEventListener("pointermove", (e) => {
 stage.addEventListener("pointerleave", () => ["--pointer-x", "--pointer-y", "--pointer-light-x", "--pointer-light-y"].forEach((v) => stage.style.removeProperty(v)));
 
 /* ------------------------------------------------------------------ */
-/* Hero pointer depth: video, copy and light move at different depths  */
-/* ------------------------------------------------------------------ */
-(() => {
-  const sticky = $(".hero__sticky");
-  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
-  const loop = () => {
-    x += (tx - x) * 0.08; y += (ty - y) * 0.08;
-    hero.style.setProperty("--hx", x.toFixed(3)); hero.style.setProperty("--hy", y.toFixed(3));
-    raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(loop) : 0;
-  };
-  const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
-  sticky.addEventListener("pointermove", (e) => {
-    if (reducedMotion || e.pointerType === "touch") return;
-    const r = sticky.getBoundingClientRect();
-    tx = ((e.clientX - r.left) / r.width - 0.5) * 2; ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
-    hero.style.setProperty("--lx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
-    hero.style.setProperty("--ly", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
-    hero.classList.add("is-pointer"); kick();
-  }, { passive: true });
-  sticky.addEventListener("pointerleave", () => { tx = 0; ty = 0; hero.classList.remove("is-pointer"); kick(); });
-})();
-
-/* ------------------------------------------------------------------ */
 /* Field-marker cursor: orbiting star + colour-seed trail (desktop)    */
 /* ------------------------------------------------------------------ */
 function setupFieldCursor() {
@@ -866,7 +836,7 @@ function setupFieldCursor() {
     if (t.closest(".tile__stage")) return { mode: "play", label: "PLAY WITH IT" };
     if (t.closest(".tile__shader,.tile__mock")) return { mode: "study", label: "OPEN ↗" };
     if (t.closest("a,button,[role='button'],summary,input[type=range]")) return { mode: "action", label: "FOLLOW ↗" };
-    if (t.closest(".hero__sticky")) return { mode: "hero", label: "FOLLOW THE LIGHT" };
+    if (t.closest(".show")) return { mode: "hero", label: "TAP THE CAST" };
     if (t.closest(".strip")) return { mode: "roam", label: "DRAG ↔" };
     return { mode: "roam", label: "FIELD MARK" };
   }

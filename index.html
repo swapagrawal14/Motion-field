@@ -3,97 +3,659 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0c0a">
-  <meta name="description" content="Motion Field is a free library of web motion studies: scroll cues, reveals, live shaders and micro-interactions, each with a copy-ready AI prompt and plain vanilla code.">
-  <title>Motion Field: a library of web motion studies</title>
+  <meta name="theme-color" content="#f4ecda">
+  <meta name="description" content="Motion Field is a free, open library for websites that move: live recipes, templates, rigged characters and the tools that make them (rigging, image to motion, promo videos), each with a copy-ready AI prompt and plain vanilla code.">
+  <title>Motion Field: recipes, templates and tools for websites that move</title>
   <meta property="og:title" content="Motion Field: make the scroll feel something">
-  <meta property="og:description" content="Live motion studies, shaders and components with copy-ready prompts and vanilla code.">
-  <meta property="og:image" content="assets/thumbs/hero-poster.webp">
+  <meta property="og:description" content="Live recipes, templates, a rigged cast and the tools behind them, with copy-ready prompts and vanilla code.">
+  <meta property="og:image" content="assets/home/pf3d-poster.webp">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/home/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/titan-one-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/rigs/frog/frog-neutral.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/home/hill.webp" as="image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="assets/thumbs/hero-poster.webp">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="home.css">
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="assets/ui-sound.js" defer></script>
+  <script src="assets/rig-player.js" defer></script>
+  <script src="assets/stroke-reveal.js" defer></script>
+  <script src="assets/limb-rig.js" defer></script>
+  <script src="home.js" defer></script>
   <script src="app.js" defer></script>
+  <!-- house-rule: no-svg. Every picture on this page is a generated raster (WebP/PNG); lines, dots and rings are CSS. -->
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
 
-  <div class="announce" role="region" aria-label="Announcement">
-    <span class="announce__tag">Issue 02</span>
-    <span class="announce__text">New live shader studies and copy-ready prompts, free while the field grows.</span>
-    <a class="announce__link" href="#shaders">See what's new <span aria-hidden="true">→</span></a>
-  </div>
-
   <header class="nav" id="top">
     <div class="nav__inner">
       <a class="brand" href="#main" aria-label="Motion Field home">
-        <span class="brand__mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <img class="brand__frog" src="favicon.png" width="64" height="64" alt="">
         <span class="brand__name">Motion<b>Field</b></span>
       </a>
       <nav class="nav__links" id="nav-links" aria-label="Main">
-        <a href="#library">Library</a>
+        <a href="#new">New</a>
+        <a href="#kit">Recipes</a>
+        <a href="#workshop">Tools</a>
+        <a href="#library">Studies</a>
         <a href="#lab">Live lab</a>
         <a href="#components">Components</a>
         <a href="#shaders">Shaders</a>
-        <a href="#sections">Sections</a>
-        <a href="#screens">UI</a>
-        <a href="#workflow">Workflow</a>
         <a href="#faq">FAQ</a>
       </nav>
       <div class="nav__end">
-        <a class="pill pill--lime pill--sm magnetic" href="#library"><span>Get the prompts</span> <i aria-hidden="true">→</i></a>
+        <button class="sound" type="button" data-sfx-toggle aria-pressed="false"><span class="sound__dot" aria-hidden="true"></span><span>Sound <span data-sfx-status>off</span></span></button>
         <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span></span><span></span></button>
       </div>
     </div>
   </header>
 
   <main id="main">
-    <!-- HERO: pinned, video shrinks into a card as you scroll -->
-    <section class="hero" id="hero" aria-labelledby="hero-title">
-      <div class="hero__sticky">
-        <div class="hero__media" id="hero-media">
-          <video class="hero__video" autoplay muted loop playsinline preload="auto" poster="assets/thumbs/hero-poster.webp" aria-hidden="true">
-            <source src="assets/hero-loop-web.mp4" type="video/mp4">
-          </video>
-          <div class="hero__shade"></div>
-          <div class="hero__grain"></div>
-        </div>
-        <div class="hero__light" aria-hidden="true"></div>
-        <div class="hero__content" id="hero-content">
-          <a class="hero__badge" href="#shaders" data-hero-in style="--d:0"><span class="dot"></span> Fresh studies every issue <span aria-hidden="true">→</span></a>
-          <h1 id="hero-title" class="hero__title">
-            <span class="line"><span data-hero-in style="--d:1">Make the scroll</span></span>
-            <span class="line"><em data-hero-in style="--d:2">feel something.</em></span>
+    <!-- HERO: a cast performs around the extruded title. Every picture is a generated raster. -->
+    <section class="show" id="show" aria-labelledby="show-title">
+      <div class="show__grain" aria-hidden="true"></div>
+
+      <div class="dp dp--cloud1" style="--d:.35;--sy:-60px" aria-hidden="true"><img class="drift" src="assets/home/cloud.webp" width="520" height="343" alt=""></div>
+      <div class="dp dp--cloud2" style="--d:.2;--sy:-30px" aria-hidden="true"><img class="drift drift--slow" src="assets/home/cloud.webp" width="520" height="343" alt=""></div>
+
+      <div class="show__inner">
+        <p class="show__kicker"><span class="dotlive" aria-hidden="true"></span>Issue 03 · a field guide to web motion</p>
+
+        <div class="stage" data-stage>
+          <h1 class="mega" id="show-title" aria-label="Motion Field">
+            <span class="mega__row mega__row--a" aria-hidden="true"><span class="l" data-l="M" style="--i:0;--sx:-2.5">M</span><span class="l" data-l="O" style="--i:1;--sx:-1.5">O</span><span class="l" data-l="T" style="--i:2;--sx:-.5">T</span><span class="l" data-l="I" style="--i:3;--sx:.5">I</span><span class="l" data-l="O" style="--i:4;--sx:1.5">O</span><span class="l" data-l="N" style="--i:5;--sx:2.5">N</span></span>
+            <span class="mega__row mega__row--b" aria-hidden="true"><span class="l" data-l="F" style="--i:6;--sx:-2">F</span><span class="l" data-l="I" style="--i:7;--sx:-1">I</span><span class="l" data-l="E" style="--i:8;--sx:0">E</span><span class="l" data-l="L" style="--i:9;--sx:1">L</span><span class="l" data-l="D" style="--i:10;--sx:2">D</span></span>
           </h1>
-          <p class="hero__sub" data-hero-in style="--d:3">A field guide of web motion studies, live shaders and micro-interactions. Each one comes with a copy-ready AI prompt and plain vanilla code. Paste it, tune it, ship it.</p>
-          <div class="hero__ctas" data-hero-in style="--d:4">
-            <a class="pill pill--lime magnetic" href="#library"><span>Browse the library</span> <i aria-hidden="true">→</i></a>
-            <a class="pill pill--ghost magnetic" href="#lab"><span>See it running live</span></a>
+
+          <!-- perched cast: sizes and places in em of the title, so they sit on the letters at every width -->
+          <div class="dp actor actor--frog" style="--d:.5;--sy:-150px;--e:2" data-actor>
+            <div class="pop"><div class="rig" data-rig="assets/rigs/frog/manifest.json" data-rig-bob="4" data-rig-group="cast" role="img" aria-label="Frog sitting on the M. Tap to startle" tabindex="0"><img class="rig-ph" src="assets/rigs/frog/frog-neutral.webp" width="279" height="366" alt="" fetchpriority="high"></div></div>
           </div>
-          <div class="hero__proof" data-hero-in style="--d:5">
-            <span class="avatars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <span>Made for designers, developers &amp; vibe-coders. <b>No build step. No lock-in.</b></span>
+          <div class="dp actor actor--bird" style="--d:.7;--sy:-220px;--e:4" data-actor>
+            <div class="pop"><div class="rig" data-rig="assets/rigs/bird/manifest.json" data-rig-bob="5" data-rig-group="cast" role="img" aria-label="Purple bird perched on the I. Tap to startle" tabindex="0"><img class="rig-ph" src="assets/rigs/bird/bird-neutral.webp" width="303" height="364" alt=""></div></div>
           </div>
+          <span class="bubble" id="bubble" aria-hidden="true">psst… scroll!</span>
         </div>
-        <div class="hero__aside" id="hero-aside" aria-hidden="true">
-          <span class="mono">Study 00 / Kinetic still life</span>
-          <span class="mono">Scroll <b class="hero__scrollcue"></b></span>
+
+        <p class="show__sub">Recipes, templates, a rigged cast and the tools that make them. Every piece ships with a <b>copy-ready AI prompt</b> and plain vanilla code. Paste it, tune it, ship it.</p>
+        <div class="show__ctas">
+          <a class="btn btn--ink magnetic" href="#kit" data-sfx="pop"><span>Open the recipes</span> <i aria-hidden="true">→</i></a>
+          <button class="btn btn--paper magnetic" type="button" data-sing data-sfx="chime"><span>Make them sing</span> <i aria-hidden="true">♪</i></button>
         </div>
-        <p class="hero__statement" id="hero-statement"><span class="mono">Motion is a material</span>Small moves. <em>Big feeling.</em></p>
       </div>
+
+      <!-- floating props: each one is a door into a section -->
+      <div class="dp prop prop--clapper" style="--d:.9;--sy:-90px"><a class="bob" href="#new" data-sfx="pop" aria-label="Clapperboard: see what is new" style="--bob-s:5.2s;--bob-d:-1s"><img src="assets/home/clapper.webp" width="500" height="520" alt=""><span class="tip">What's new</span></a></div>
+      <div class="dp prop prop--camera" style="--d:1.1;--sy:-120px"><a class="bob" href="#workshop" data-sfx="whoosh" aria-label="Movie camera: the promo video maker and other tools" style="--bob-s:6s;--bob-d:-2.4s"><img src="assets/home/camera.webp" width="520" height="429" alt=""><span class="tip">The workshop</span></a></div>
+      <div class="dp prop prop--cursor" style="--d:1.4;--sy:-60px"><a class="bob" href="#kit" data-sfx="tick" aria-label="Cursor: browse every recipe and template" style="--bob-s:4.4s;--bob-d:-.6s"><img src="assets/home/cursor.webp" width="401" height="520" alt=""><span class="tip">Every recipe</span></a></div>
+      <div class="dp prop prop--spring" style="--d:.8;--sy:-40px"><a class="bob bob--boing" href="#lab" data-sfx="boing" aria-label="Spring: the live lab" style="--bob-s:3.6s;--bob-d:-1.7s"><img src="assets/home/spring.webp" width="348" height="520" alt=""><span class="tip">Live lab</span></a></div>
+
+      <!-- the meadow: ground cast stands on the hill -->
+      <div class="meadow" aria-hidden="false">
+        <img class="meadow__hill" src="assets/home/hill.webp" width="1368" height="449" alt="" aria-hidden="true">
+        <div class="dp ground ground--hamster" style="--d:.3;--gx:-90px;--e:3" data-actor>
+          <div class="pop"><div class="rig" data-rig="assets/rigs/hamster/manifest.json" data-rig-bob="5" data-rig-group="cast" role="img" aria-label="Hamster standing on the meadow. Tap to startle" tabindex="0"><img class="rig-ph" src="assets/rigs/hamster/hamster-neutral.webp" width="264" height="376" alt=""></div></div>
+        </div>
+        <div class="dp ground ground--cat" style="--d:.4;--gx:110px;--e:5" data-actor>
+          <div class="pop"><div class="rig" data-rig="assets/rigs/cat/manifest.json" data-rig-bob="4" data-rig-group="cast" role="img" aria-label="Orange cat standing on the meadow. Tap to startle" tabindex="0"><img class="rig-ph" src="assets/rigs/cat/cat-neutral.webp" width="258" height="381" alt=""></div></div>
+        </div>
+        <div class="dp ground ground--kid" style="--d:.35;--gx:-60px;--e:4" data-actor data-gag="kid">
+          <div class="pop"><div class="rig" data-rig="assets/rigs/kid/manifest.json" data-rig-bob="3" data-rig-group="gag" data-rig-hover="off" data-rig-react="neutral" role="button" aria-label="A kid on the meadow. Tap: he jumps and stomps the whole stage" tabindex="0"><img class="rig-ph" src="assets/rigs/kid/kid-neutral.webp" width="383" height="460" alt=""></div></div>
+        </div>
+        <div class="dp ground ground--hen" style="--d:.45;--gx:70px;--e:5" data-actor data-gag="hen">
+          <div class="pop"><div class="rig" data-rig="assets/rigs/hen/manifest.json" data-rig-bob="3" data-rig-group="gag" data-rig-hover="off" data-rig-react="neutral" role="button" aria-label="A hen on the meadow. Tap: she lays an egg" tabindex="0"><img class="rig-ph" src="assets/rigs/hen/hen-neutral.webp" width="394" height="460" alt=""></div></div>
+        </div>
+        <div class="ground ground--snail" id="snail" style="--e:6" data-actor>
+          <div class="pop"><div class="rig" data-rig="assets/rigs/snail/manifest.json" data-rig-bob="2" data-rig-group="cast" role="img" aria-label="Snail crawling along the meadow as you scroll. Tap to startle" tabindex="0"><img class="rig-ph" src="assets/rigs/snail/snail-neutral.webp" width="299" height="211" alt=""></div></div>
+        </div>
+      </div>
+      <p class="show__hint" aria-hidden="true"><span></span>Tap the cast · scroll to send them flying</p>
     </section>
 
     <!-- MARQUEE -->
-    <div class="marquee" aria-label="Works with HTML, CSS, vanilla JavaScript, GSAP, Lenis, WebGL, GLSL, Canvas, SVG, Three.js and the View Transitions API">
+    <div class="marquee" aria-label="Works with HTML, CSS, vanilla JavaScript, GSAP, Lenis, WebGL, GLSL, Canvas, WebP rigs, Three.js and the View Transitions API">
       <div class="marquee__track" aria-hidden="true">
-        <div class="marquee__group"><span>HTML</span><i>✦</i><span>CSS</span><i>✦</i><span>Vanilla JS</span><i>✦</i><span>GSAP</span><i>✦</i><span>Lenis</span><i>✦</i><span>WebGL</span><i>✦</i><span>GLSL</span><i>✦</i><span>Canvas</span><i>✦</i><span>SVG</span><i>✦</i><span>Three.js</span><i>✦</i><span>View Transitions</span><i>✦</i><span>IntersectionObserver</span><i>✦</i></div>
-        <div class="marquee__group"><span>HTML</span><i>✦</i><span>CSS</span><i>✦</i><span>Vanilla JS</span><i>✦</i><span>GSAP</span><i>✦</i><span>Lenis</span><i>✦</i><span>WebGL</span><i>✦</i><span>GLSL</span><i>✦</i><span>Canvas</span><i>✦</i><span>SVG</span><i>✦</i><span>Three.js</span><i>✦</i><span>View Transitions</span><i>✦</i><span>IntersectionObserver</span><i>✦</i></div>
+        <div class="marquee__group"><span>HTML</span><i>✦</i><span>CSS</span><i>✦</i><span>Vanilla JS</span><i>✦</i><span>Rigged casts</span><i>✦</i><span>Lenis</span><i>✦</i><span>WebGL</span><i>✦</i><span>GLSL</span><i>✦</i><span>Canvas</span><i>✦</i><span>WebP cutouts</span><i>✦</i><span>Three.js</span><i>✦</i><span>Promo videos</span><i>✦</i><span>View Transitions</span><i>✦</i></div>
+        <div class="marquee__group"><span>HTML</span><i>✦</i><span>CSS</span><i>✦</i><span>Vanilla JS</span><i>✦</i><span>Rigged casts</span><i>✦</i><span>Lenis</span><i>✦</i><span>WebGL</span><i>✦</i><span>GLSL</span><i>✦</i><span>Canvas</span><i>✦</i><span>WebP cutouts</span><i>✦</i><span>Three.js</span><i>✦</i><span>Promo videos</span><i>✦</i><span>View Transitions</span><i>✦</i></div>
       </div>
     </div>
+
+    <!-- NEW: the newest pieces, big -->
+    <section class="fresh" id="new" aria-labelledby="new-title">
+      <div class="wrap">
+        <div class="fhead" data-reveal>
+          <p class="tagline"><span class="tagline__n">01</span>Fresh from the field</p>
+          <h2 id="new-title" class="display">Things that <span class="hl hl--coral">act</span>, not just animate.</h2>
+          <p class="fhead__lede">The newest pages in the library: characters that blink and wave, flat images rebuilt as scenes you can touch, stories told by the scroll. Open one, or copy its prompt and make it yours.</p>
+        </div>
+        <div class="bento">
+          <article class="tile tile--hero" data-tilt data-reveal>
+            <div class="tile__media tile__media--video">
+              <video class="tile__video" data-lazy-video muted loop playsinline preload="none" poster="assets/home/pf3d-poster.webp" aria-label="Portfolio 3D promo: the PORTFOLIO letters rise and the character waves from a giant molar" width="800" height="450">
+                <source data-src="assets/home/pf3d-loop.mp4" type="video/mp4">
+              </video>
+              <span class="tile__badge">Template · her favourite</span>
+            </div>
+            <div class="tile__body">
+              <p class="tile__kicker">templates/portfolio-3d</p>
+              <h3>Portfolio 3D</h3>
+              <p>One flat 3D cover render turned into a page you can touch: springy extruded letters, a rigged character who blinks and waves, floating props that open rooms. The worked example for image → motion.</p>
+              <div class="tile__acts"><a class="chipbtn chipbtn--solid" href="templates/portfolio-3d/">Open template</a><button class="chipbtn" type="button" data-prompt="templates/portfolio-3d/README.md" data-title="Portfolio 3D" data-sfx="pop">Copy brief</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/docs/guides/portfolio-3d-how-it-was-made.md" target="_blank" rel="noopener">How it was made</a><a class="chipbtn chipbtn--ghost" href="templates/portfolio-3d/media/promo_16x9.mp4">Watch the promo</a></div>
+            </div>
+          </article>
+          <article class="tile tile--choir" data-tilt data-reveal>
+            <a class="tile__media" href="recipes/rigged-cast/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__rigged-cast.webp" width="640" height="400" alt="" loading="lazy"></a>
+            <div class="tile__body"><p class="tile__kicker">recipes/rigged-cast</p><h3>The Puddle Choir</h3><p>Five frame-set rigs breathe, blink, gasp on tap and sing a staggered chorus.</p>
+              <div class="tile__acts"><a class="chipbtn chipbtn--solid" href="recipes/rigged-cast/">Open</a><button class="chipbtn" type="button" data-prompt="recipes/rigged-cast/prompt.md" data-title="The Puddle Choir" data-sfx="pop">Copy prompt</button></div></div>
+          </article>
+          <article class="tile tile--chai" data-tilt data-reveal>
+            <a class="tile__media" href="recipes/expression-cast/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__expression-cast.webp" width="640" height="400" alt="" loading="lazy"></a>
+            <div class="tile__body"><p class="tile__kicker">recipes/expression-cast</p><h3>Chai Chalo</h3><p>A desi chai stall that sings: the kettle whistles, the cast gasps, the kulhad gets poured.</p>
+              <div class="tile__acts"><a class="chipbtn chipbtn--solid" href="recipes/expression-cast/">Open</a><button class="chipbtn" type="button" data-prompt="recipes/expression-cast/prompt.md" data-title="Chai Chalo" data-sfx="pop">Copy prompt</button></div></div>
+          </article>
+          <article class="tile tile--itm" data-tilt data-reveal>
+            <a class="tile__media" href="recipes/image-to-motion/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__image-to-motion.webp" width="640" height="400" alt="" loading="lazy"></a>
+            <div class="tile__body"><p class="tile__kicker">recipes/image-to-motion</p><h3>Image → motion</h3><p>Any flat image rebuilt as layers: parallax cutouts, a waving rig, room sheets, a promo reel.</p>
+              <div class="tile__acts"><a class="chipbtn chipbtn--solid" href="recipes/image-to-motion/">Open</a><button class="chipbtn" type="button" data-prompt="recipes/image-to-motion/prompt.md" data-title="Image to motion" data-sfx="pop">Copy prompt</button></div></div>
+          </article>
+          <article class="tile tile--ballet" data-tilt data-reveal>
+            <a class="tile__media" href="recipes/ingredient-ballet/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__ingredient-ballet.webp" width="640" height="400" alt="" loading="lazy"></a>
+            <div class="tile__body"><p class="tile__kicker">recipes/ingredient-ballet</p><h3>Ingredient ballet</h3><p>Masala chai unravels into a ribbon, seven spices burst out, then everything falls back into the cup.</p>
+              <div class="tile__acts"><a class="chipbtn chipbtn--solid" href="recipes/ingredient-ballet/">Open</a><button class="chipbtn" type="button" data-prompt="recipes/ingredient-ballet/prompt.md" data-title="Ingredient ballet" data-sfx="pop">Copy prompt</button></div></div>
+          </article>
+          <article class="tile tile--noir tile--wide" data-tilt data-reveal>
+            <a class="tile__media" href="templates/noir/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/templates__noir.webp" width="640" height="400" alt="" loading="lazy"></a>
+            <div class="tile__body"><p class="tile__kicker">templates/noir</p><h3>Noir</h3><p>A cinematic landing in the dread register: near-black, bone ink, one blood accent, a haveli ghost story.</p>
+              <div class="tile__acts"><a class="chipbtn chipbtn--solid" href="templates/noir/">Open</a><button class="chipbtn" type="button" data-prompt="templates/noir/README.md" data-title="Noir" data-sfx="pop">Copy brief</button></div></div>
+          </article>
+          <article class="tile tile--store tile--wide" data-tilt data-reveal>
+            <a class="tile__media" href="templates/store/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/templates__store.webp" width="640" height="400" alt="" loading="lazy"></a>
+            <div class="tile__body"><p class="tile__kicker">templates/store</p><h3>Store</h3><p>A storefront that behaves like a shop: filter, sort, quick view, a bag that remembers, a checkout that validates.</p>
+              <div class="tile__acts"><a class="chipbtn chipbtn--solid" href="templates/store/">Open</a><button class="chipbtn" type="button" data-prompt="templates/store/README.md" data-title="Store" data-sfx="pop">Copy brief</button></div></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSHOP: the tools that make the moves -->
+    <section class="workshop" id="workshop" aria-labelledby="workshop-title">
+      <div class="wrap">
+        <div class="whead" data-reveal>
+          <div>
+            <p class="tagline tagline--dark"><span class="tagline__n">02</span>The workshop</p>
+            <h2 id="workshop-title" class="display display--light">The tools behind <span class="hl hl--lime">the tricks.</span></h2>
+            <p class="whead__lede">Small Python tools in <code>tools/</code> that turn a generated image into a cutout, a cutout into a rig, any picture into a scene, and the finished page into a launch video.</p>
+          </div>
+          <img class="whead__box" src="assets/home/toolbox.webp" width="513" height="520" alt="" loading="lazy">
+        </div>
+
+        <div class="bench">
+          <article class="bench__card bench__card--promo" data-reveal>
+            <div class="bench__art bench__art--promo" aria-hidden="true">
+              <img class="b-clap" src="assets/home/clapper.webp" width="500" height="520" alt="" loading="lazy">
+              <img class="b-cam" src="assets/home/camera.webp" width="520" height="429" alt="" loading="lazy">
+              <span class="reel"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+            <p class="bench__file">tools/promo.py · tools/trailer.py</p>
+            <h3>Launch videos from the page itself</h3>
+            <p>Cold open on the page's own entrance, captioned beats (scroll, zoom, hover, click, type), a cursor that glides and pulses, synced sound effects, an end card. 16:9 and true 9:16 phone in one run.</p>
+            <div class="cmd"><code>python3 tools/promo.py site/ --both --sfx --cursor --out promo.mp4</code><button type="button" class="cmd__copy" data-cmd="python3 tools/promo.py site/ --both --sfx --cursor --out promo.mp4" data-sfx="pop">Copy</button></div>
+          </article>
+
+          <article class="bench__card bench__card--rig" data-reveal>
+            <div class="bench__art bench__art--rig" aria-hidden="true">
+              <div class="flip" data-flip>
+                <img src="assets/rigs/frog/frog-neutral.webp" width="279" height="366" alt="" loading="lazy">
+                <img src="assets/rigs/frog/frog-blink.webp" width="279" height="366" alt="" loading="lazy">
+                <img src="assets/rigs/frog/frog-sing.webp" width="279" height="366" alt="" loading="lazy">
+                <img src="assets/rigs/frog/frog-surprised.webp" width="279" height="366" alt="" loading="lazy">
+                <img src="assets/rigs/frog/frog-wave.webp" width="279" height="366" alt="" loading="lazy">
+              </div>
+              <ol class="flip__labels"><li>neutral</li><li>blink</li><li>sing</li><li>gasp</li><li>wave</li></ol>
+            </div>
+            <p class="bench__file">tools/rig.py · assets/rig-player.js</p>
+            <h3>2D rigging: one drawing, many faces</h3>
+            <p>Generate a neutral on green, edit it for blink, sing, gasp and wave, then align every frame onto the neutral. The player adds a breathing bob, random blinks and tap reactions.</p>
+            <div class="cmd"><code>python3 tools/rig.py align src/otter-neutral-green.png src/otter-*.png --name otter --out assets/rigs/otter</code><button type="button" class="cmd__copy" data-cmd="python3 tools/rig.py align src/otter-neutral-green.png src/otter-*.png --name otter --out assets/rigs/otter" data-sfx="pop">Copy</button></div>
+          </article>
+
+          <article class="bench__card bench__card--itm" data-reveal>
+            <div class="bench__art bench__art--itm" aria-hidden="true">
+              <img class="itm-a" src="recipes/image-to-motion/preview.webp" alt="" loading="lazy">
+              <span class="itm-layer itm-layer--1"></span><span class="itm-layer itm-layer--2"></span><span class="itm-layer itm-layer--3"></span>
+            </div>
+            <p class="bench__file">tools/animate_image.py · tools/ming_layers.py</p>
+            <h3>Any image → a page that moves</h3>
+            <p>Split a cover, poster or render into layers (Ming-Image or a chroma cut), build the stage with parallax, bob, glow and a waving rig, then render the reel. One command.</p>
+            <div class="cmd"><code>python3 tools/animate_image.py auto my-cover.png --backend ming-space --mode design --layers 6 --out sites/mine --reel</code><button type="button" class="cmd__copy" data-cmd="python3 tools/animate_image.py auto my-cover.png --backend ming-space --mode design --layers 6 --out sites/mine --reel" data-sfx="pop">Copy</button></div>
+          </article>
+
+          <article class="bench__card bench__card--seq" data-reveal>
+            <div class="bench__art bench__art--seq">
+              <div class="seq-floor" aria-hidden="true"></div>
+              <div class="rig seq-kid" data-rig="assets/rigs/kid/manifest.json" data-rig-group="bench" data-rig-hover="off" data-rig-react="neutral" data-rig-bob="2" data-seq-loop="jump" role="button" aria-label="Kid action sequence: crouch, launch, air, stomp, squash, recover. Tap to replay" tabindex="0"><img class="rig-ph" src="assets/rigs/kid/kid-neutral.webp" width="383" height="460" alt="" loading="lazy"></div>
+              <div class="rig seq-hen" data-rig="assets/rigs/hen/manifest.json" data-rig-group="bench" data-rig-hover="off" data-rig-react="neutral" data-rig-bob="2" data-seq-loop="lay-egg" data-seq-delay="1300" role="button" aria-label="Hen action sequence: squat, strain, egg out, proud. Tap to replay" tabindex="0"><img class="rig-ph" src="assets/rigs/hen/hen-neutral.webp" width="394" height="460" alt="" loading="lazy"></div>
+              <span class="seq-label" aria-hidden="true" data-seq-label>jump · 12 fps</span>
+            </div>
+            <p class="bench__file">tools/rig.py seq-prompts · align --seq · player.play(name)</p>
+            <h3>Action sequences: jump, stomp, lay an egg</h3>
+            <p>Keyframes generated from one neutral drawing, registered at the feet, played as a sequence with holds on the big frames. <code>play("jump")</code> returns a promise, so gags chain.</p>
+            <div class="bench__links"><a class="chipbtn chipbtn--solid" href="tools/examples/seq-demo.html">Open the demo</a></div>
+            <div class="cmd"><code>python3 tools/rig.py align src/kid-neutral.png src/kid-{crouch,launch,air,stomp,squash,recover}.png --name kid --anchor feet --frame-anchor air=canvas --seq jump:12:0 --hold stomp=140 --out assets/rigs/kid</code><button type="button" class="cmd__copy" data-cmd="python3 tools/rig.py align src/kid-neutral.png src/kid-{crouch,launch,air,stomp,squash,recover}.png --name kid --anchor feet --frame-anchor air=canvas --seq jump:12:0 --hold stomp=140 --out assets/rigs/kid" data-sfx="pop">Copy</button></div>
+          </article>
+
+          <article class="bench__card bench__card--limb" data-reveal>
+            <div class="bench__art bench__art--limb">
+              <div class="limb-doc" data-limb-rig="assets/rigs/doc-parts/manifest.json" data-limb-action="idle" role="button" tabindex="0" aria-label="A dentist built from ten raster parts. Tap and she waves"></div>
+              <span class="seq-label" aria-hidden="true">tap: wave</span>
+            </div>
+            <p class="bench__file">tools/limb_rig.py · assets/limb-rig.js</p>
+            <h3>Limb rigs: ten parts, no seams</h3>
+            <p>Torso, head, arms and legs generated as separate rasters with round joint caps, posed on a canvas: wave, walk, nod, point. The doctor here is the house mascot.</p>
+            <div class="bench__links"><a class="chipbtn chipbtn--solid" href="tools/examples/limb-demo.html">Open the demo</a></div>
+            <div class="cmd"><code>python3 tools/limb_rig.py build --src parts/ --name doc --out assets/rigs/doc-parts</code><button type="button" class="cmd__copy" data-cmd="python3 tools/limb_rig.py build --src parts/ --name doc --out assets/rigs/doc-parts" data-sfx="pop">Copy</button></div>
+          </article>
+
+          <article class="bench__card bench__card--key" data-reveal>
+            <div class="bench__art bench__art--key" data-keyer>
+              <div class="key__green" aria-hidden="true"><img src="assets/home/cloud.webp" width="520" height="343" alt="" loading="lazy"></div>
+              <div class="key__clean" aria-hidden="true"><img src="assets/home/cloud.webp" width="520" height="343" alt="" loading="lazy"></div>
+              <span class="key__bar" aria-hidden="true"></span>
+              <label class="key__range"><span class="sr-only">Drag to key out the green</span><input type="range" min="0" max="100" value="58" data-key-range></label>
+            </div>
+            <p class="bench__file">tools/cast_cut.py</p>
+            <h3>Chroma-green cutouts, no fringe</h3>
+            <p>Image models paint on flat green reliably. cast_cut keys it, unmixes the edge, crops and writes a WebP. Drag the bar to see the key.</p>
+            <div class="cmd"><code>python3 tools/cast_cut.py raw/*.png --key auto --despill all --out assets/cast</code><button type="button" class="cmd__copy" data-cmd="python3 tools/cast_cut.py raw/*.png --key auto --despill all --out assets/cast" data-sfx="pop">Copy</button></div>
+          </article>
+
+          <article class="bench__card bench__card--qa" data-reveal>
+            <div class="gates" aria-hidden="true">
+              <span class="gate"><b>qa.py</b><i>console · overflow · LCP · weight</i></span>
+              <span class="gate"><b>design_lint.py</b><i>accent · pinned · durations</i></span>
+              <span class="gate"><b>taste_lint.py</b><i>type · tokens · motion · depth</i></span>
+            </div>
+            <p class="bench__file">tools/qa.py · design_lint.py · taste_lint.py</p>
+            <h3>Three gates before anyone sees it</h3>
+            <p>Screenshots at 390 and 1440, reduced motion, console errors, the accent budget and a taste check that fails the page that is fine and forgettable.</p>
+            <div class="cmd"><code>python3 tools/qa.py site/ &amp;&amp; python3 tools/design_lint.py site/ &amp;&amp; python3 tools/taste_lint.py site/</code><button type="button" class="cmd__copy" data-cmd="python3 tools/qa.py site/ && python3 tools/design_lint.py site/ && python3 tools/taste_lint.py site/" data-sfx="pop">Copy</button></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- KIT: every recipe and template, each with demo, prompt and README -->
+    <section class="kitsec" id="kit" aria-labelledby="kit-title">
+      <div class="wrap">
+        <div class="fhead fhead--row" data-reveal>
+          <div>
+            <p class="tagline"><span class="tagline__n">03</span>Recipes &amp; templates</p>
+            <h2 id="kit-title" class="display">Every move, <span class="hl hl--cobalt">ready to paste.</span></h2>
+          </div>
+          <p class="fhead__lede">Each recipe is one folder: a live demo, a README with the knobs, and a prompt that rebuilds it in your stack. Templates are whole pages that combine them.</p>
+        </div>
+        <div class="kitbar" data-reveal>
+          <div class="kitchips" role="group" aria-label="Filter recipes and templates">
+            <button type="button" class="kchip is-on" data-kit="all" aria-pressed="true">All <b data-kit-count="all"></b></button>
+            <button type="button" class="kchip" data-kit="tpl" aria-pressed="false">Templates <b data-kit-count="tpl"></b></button>
+            <button type="button" class="kchip" data-kit="cast" aria-pressed="false">Characters <b data-kit-count="cast"></b></button>
+            <button type="button" class="kchip" data-kit="scroll" aria-pressed="false">Scroll &amp; entrances <b data-kit-count="scroll"></b></button>
+            <button type="button" class="kchip" data-kit="micro" aria-pressed="false">Micro &amp; backgrounds <b data-kit-count="micro"></b></button>
+            <button type="button" class="kchip" data-kit="big" aria-pressed="false">Big moments <b data-kit-count="big"></b></button>
+          </div>
+          <label class="kitsearch"><span class="sr-only">Search recipes and templates</span><input type="search" id="kit-search" placeholder="Search: marquee, rig, scroll…" autocomplete="off"></label>
+        </div>
+        <ul class="kitgrid" id="kit-grid">
+<li class="kit" data-group="tpl" data-q="landing product / launch page lenis smooth scroll, pinned hero shrink, word stagger, tide canvas, marquee, staggered reveals, 3d card wall, progress rail, magnetic cta">
+  <a class="kit__shot" href="templates/landing/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/templates__landing.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Template</span></p>
+    <h3 class="kit__title"><a href="templates/landing/">Landing</a></h3>
+    <p class="kit__best">product / launch page</p>
+    <p class="kit__what">Lenis smooth scroll, pinned hero shrink, word stagger, tide canvas, marquee, staggered reveals, 3D card wall, progress rail, magnetic CTA</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="templates/landing/">Open demo</a><button class="chipbtn" type="button" data-prompt="templates/landing/README.md" data-title="Landing" data-sfx="pop">Copy brief</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/templates/landing/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="tpl" data-q="portfolio creative portfolio letter stagger, infinite marquee, pinned horizontal work gallery, card tilt, count-up stats, drawn process path, hover distortion, magnetic cta">
+  <a class="kit__shot" href="templates/portfolio/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/templates__portfolio.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Template</span></p>
+    <h3 class="kit__title"><a href="templates/portfolio/">Portfolio</a></h3>
+    <p class="kit__best">creative portfolio</p>
+    <p class="kit__what">letter stagger, infinite marquee, pinned horizontal work gallery, card tilt, count-up stats, drawn process path, hover distortion, magnetic CTA</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="templates/portfolio/">Open demo</a><button class="chipbtn" type="button" data-prompt="templates/portfolio/README.md" data-title="Portfolio" data-sfx="pop">Copy brief</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/templates/portfolio/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="tpl" data-q="event event / invite page letter stagger, countdown, lime marquee, card tilt lineup, drawn schedule path, css map with pulsing pin, magnetic ticket cta, native faq accordions">
+  <a class="kit__shot" href="templates/event/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/templates__event.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Template</span></p>
+    <h3 class="kit__title"><a href="templates/event/">Event</a></h3>
+    <p class="kit__best">event / invite page</p>
+    <p class="kit__what">letter stagger, countdown, lime marquee, card tilt lineup, drawn schedule path, CSS map with pulsing pin, magnetic ticket CTA, native FAQ accordions</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="templates/event/">Open demo</a><button class="chipbtn" type="button" data-prompt="templates/event/README.md" data-title="Event" data-sfx="pop">Copy brief</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/templates/event/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="tpl" data-q="product launch product launch / waitlist page letter stagger, count-up stats, floating spec chips, css device mock, sticky three-stop tour, drawn link graph, spec tab switcher, timeline, waitlist form">
+  <a class="kit__shot" href="templates/product-launch/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/templates__product-launch.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Template</span></p>
+    <h3 class="kit__title"><a href="templates/product-launch/">Product launch</a></h3>
+    <p class="kit__best">product launch / waitlist page</p>
+    <p class="kit__what">letter stagger, count-up stats, floating spec chips, CSS device mock, sticky three-stop tour, drawn link graph, spec tab switcher, timeline, waitlist form</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="templates/product-launch/">Open demo</a><button class="chipbtn" type="button" data-prompt="templates/product-launch/README.md" data-title="Product launch" data-sfx="pop">Copy brief</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/templates/product-launch/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="tpl" data-q="gallery image board / portfolio wall masonry reveal, six hover treatments (zoom, desaturate, blur, caption, tilt, glare), custom cursor, floating hover preview, pinned horizontal strip, micro-interaction lab">
+  <a class="kit__shot" href="templates/gallery/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/templates__gallery.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Template</span></p>
+    <h3 class="kit__title"><a href="templates/gallery/">Gallery</a></h3>
+    <p class="kit__best">image board / portfolio wall</p>
+    <p class="kit__what">masonry reveal, six hover treatments (zoom, desaturate, blur, caption, tilt, glare), custom cursor, floating hover preview, pinned horizontal strip, micro-interaction lab</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="templates/gallery/">Open demo</a><button class="chipbtn" type="button" data-prompt="templates/gallery/README.md" data-title="Gallery" data-sfx="pop">Copy brief</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/templates/gallery/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="tpl" data-q="portfolio 3d a 3d cover image turned into a living portfolio html extruded letters that spring, rigged cutout that blinks and waves (rig-player.js), floating props with pointer parallax that open rooms in a bottom sheet, magnetic cta, muted ui sounds; no svg. worked example for tools/animate_image.py">
+  <a class="kit__shot" href="templates/portfolio-3d/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/templates__portfolio-3d.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Template</span></p>
+    <h3 class="kit__title"><a href="templates/portfolio-3d/">Portfolio 3D</a></h3>
+    <p class="kit__best">a 3D cover image turned into a living portfolio</p>
+    <p class="kit__what">HTML extruded letters that spring, rigged cutout that blinks and waves (rig-player.js), floating props with pointer parallax that open rooms in a bottom sheet, magnetic CTA, muted UI sounds; no SVG. Worked example for tools/animate_image.py</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="templates/portfolio-3d/">Open demo</a><button class="chipbtn" type="button" data-prompt="templates/portfolio-3d/README.md" data-title="Portfolio 3D" data-sfx="pop">Copy brief</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/templates/portfolio-3d/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="tpl" data-q="noir horror, thriller, true crime or film landing cinematic dread register: near-black, bone ink, one blood accent, self-hosted im fell english + courier prime, five generated webp stills, no svg">
+  <a class="kit__shot" href="templates/noir/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/templates__noir.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Template</span></p>
+    <h3 class="kit__title"><a href="templates/noir/">Noir</a></h3>
+    <p class="kit__best">horror, thriller, true crime or film landing</p>
+    <p class="kit__what">cinematic dread register: near-black, bone ink, one blood accent, self-hosted IM Fell English + Courier Prime, five generated WebP stills, no SVG</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="templates/noir/">Open demo</a><button class="chipbtn" type="button" data-prompt="templates/noir/README.md" data-title="Noir" data-sfx="pop">Copy brief</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/templates/noir/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="tpl" data-q="store a one-page storefront that behaves like a shop filter, sort, quick view, a bag that remembers itself and a validating checkout; ivory linen, deep green, jharokha arch motif, six generated product shots">
+  <a class="kit__shot" href="templates/store/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/templates__store.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Template</span></p>
+    <h3 class="kit__title"><a href="templates/store/">Store</a></h3>
+    <p class="kit__best">a one-page storefront that behaves like a shop</p>
+    <p class="kit__what">filter, sort, quick view, a bag that remembers itself and a validating checkout; ivory linen, deep green, jharokha arch motif, six generated product shots</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="templates/store/">Open demo</a><button class="chipbtn" type="button" data-prompt="templates/store/README.md" data-title="Store" data-sfx="pop">Copy brief</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/templates/store/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="scroll" data-q="scroll drift story / chapter break rows of type and images slide sideways as the page scrolls down; manifesto lines, proof strips">
+  <a class="kit__shot" href="recipes/scroll-drift/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__scroll-drift.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Scroll & entrance</span> · tiny</p>
+    <h3 class="kit__title"><a href="recipes/scroll-drift/">Scroll drift</a></h3>
+    <p class="kit__best">Story / chapter break</p>
+    <p class="kit__what">rows of type and images slide sideways as the page scrolls down; manifesto lines, proof strips</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/scroll-drift/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/scroll-drift/prompt.md" data-title="Scroll drift" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/scroll-drift/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="scroll" data-q="pointer parallax (orbit) interactive toy / hero bodies at 3 depths follow the pointer with lerp, idle drift on touch">
+  <a class="kit__shot" href="recipes/pointer-parallax/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__pointer-parallax.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Scroll & entrance</span> · tiny</p>
+    <h3 class="kit__title"><a href="recipes/pointer-parallax/">Pointer parallax (orbit)</a></h3>
+    <p class="kit__best">Interactive toy / hero</p>
+    <p class="kit__what">bodies at 3 depths follow the pointer with lerp, idle drift on touch</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/pointer-parallax/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/pointer-parallax/prompt.md" data-title="Pointer parallax (orbit)" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/pointer-parallax/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="scroll" data-q="soft-focus reveal features / any entrance blur → clear + short lift when a block enters view">
+  <a class="kit__shot" href="recipes/blur-reveal/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__blur-reveal.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Scroll & entrance</span> · tiny</p>
+    <h3 class="kit__title"><a href="recipes/blur-reveal/">Soft-focus reveal</a></h3>
+    <p class="kit__best">Features / any entrance</p>
+    <p class="kit__what">blur → clear + short lift when a block enters view</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/blur-reveal/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/blur-reveal/prompt.md" data-title="Soft-focus reveal" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/blur-reveal/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="scroll" data-q="letter stagger hero / section titles headline letters ease in one by one, replay on hover">
+  <a class="kit__shot" href="recipes/letter-stagger/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__letter-stagger.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Scroll & entrance</span> · tiny</p>
+    <h3 class="kit__title"><a href="recipes/letter-stagger/">Letter stagger</a></h3>
+    <p class="kit__best">Hero / section titles</p>
+    <p class="kit__what">headline letters ease in one by one, replay on hover</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/letter-stagger/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/letter-stagger/prompt.md" data-title="Letter stagger" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/letter-stagger/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="scroll" data-q="hover pulse features / pricing cards cards lift, glow and pulse a ring on hover and keyboard focus">
+  <a class="kit__shot" href="recipes/hover-pulse/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__hover-pulse.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Scroll & entrance</span> · tiny</p>
+    <h3 class="kit__title"><a href="recipes/hover-pulse/">Hover pulse</a></h3>
+    <p class="kit__best">Features / pricing cards</p>
+    <p class="kit__what">cards lift, glow and pulse a ring on hover and keyboard focus</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/hover-pulse/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/hover-pulse/prompt.md" data-title="Hover pulse" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/hover-pulse/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="micro" data-q="field cursor site-wide custom ring + dot cursor with a label per target (&quot;view&quot;, &quot;drag&quot;); desktop only">
+  <a class="kit__shot" href="recipes/field-cursor/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__field-cursor.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Micro & background</span> · small</p>
+    <h3 class="kit__title"><a href="recipes/field-cursor/">Field cursor</a></h3>
+    <p class="kit__best">Site-wide</p>
+    <p class="kit__what">custom ring + dot cursor with a label per target (&quot;View&quot;, &quot;Drag&quot;); desktop only</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/field-cursor/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/field-cursor/prompt.md" data-title="Field cursor" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/field-cursor/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="micro" data-q="magnetic button cta / pricing primary cta pulls toward the pointer and springs home">
+  <a class="kit__shot" href="recipes/magnetic-button/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__magnetic-button.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Micro & background</span> · tiny</p>
+    <h3 class="kit__title"><a href="recipes/magnetic-button/">Magnetic button</a></h3>
+    <p class="kit__best">CTA / pricing</p>
+    <p class="kit__what">primary CTA pulls toward the pointer and springs home</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/magnetic-button/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/magnetic-button/prompt.md" data-title="Magnetic button" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/magnetic-button/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="micro" data-q="card tilt + glare features / showcase cards tilt in 3d under the pointer with a moving highlight">
+  <a class="kit__shot" href="recipes/card-tilt/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__card-tilt.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Micro & background</span> · tiny</p>
+    <h3 class="kit__title"><a href="recipes/card-tilt/">Card tilt + glare</a></h3>
+    <p class="kit__best">Features / showcase</p>
+    <p class="kit__what">cards tilt in 3D under the pointer with a moving highlight</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/card-tilt/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/card-tilt/prompt.md" data-title="Card tilt + glare" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/card-tilt/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="micro" data-q="text scramble (cipher) hero / labels / nav characters scramble then resolve into the real word">
+  <a class="kit__shot" href="recipes/text-scramble/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__text-scramble.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Micro & background</span> · tiny</p>
+    <h3 class="kit__title"><a href="recipes/text-scramble/">Text scramble (Cipher)</a></h3>
+    <p class="kit__best">Hero / labels / nav</p>
+    <p class="kit__what">characters scramble then resolve into the real word</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/text-scramble/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/text-scramble/prompt.md" data-title="Text scramble (Cipher)" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/text-scramble/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="micro" data-q="webgl shader background hero / cta backdrop full-bleed animated gradient/noise behind a hero; pauses offscreen, still frame on reduced motion">
+  <a class="kit__shot" href="recipes/shader-background/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__shader-background.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Micro & background</span> · small</p>
+    <h3 class="kit__title"><a href="recipes/shader-background/">WebGL shader background</a></h3>
+    <p class="kit__best">Hero / CTA backdrop</p>
+    <p class="kit__what">full-bleed animated gradient/noise behind a hero; pauses offscreen, still frame on reduced motion</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/shader-background/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/shader-background/prompt.md" data-title="WebGL shader background" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/shader-background/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="micro" data-q="ui sound kit nav / cta / forms procedural webaudio pops, ticks, whooshes and chimes; muted by default">
+  <a class="kit__shot" href="recipes/ui-sound/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__ui-sound.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Micro & background</span> · tiny</p>
+    <h3 class="kit__title"><a href="recipes/ui-sound/">UI sound kit</a></h3>
+    <p class="kit__best">Nav / CTA / forms</p>
+    <p class="kit__what">procedural WebAudio pops, ticks, whooshes and chimes; muted by default</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/ui-sound/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/ui-sound/prompt.md" data-title="UI sound kit" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/ui-sound/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="micro" data-q="character scene hero / kids / pets / brand mascot a cast of illustrated characters takes the stage one by one (spring + 85 ms stagger), typewriter headline, ambient bob + blink, poke reaction on hover">
+  <a class="kit__shot" href="recipes/character-scene/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__character-scene.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Micro & background</span> · small</p>
+    <h3 class="kit__title"><a href="recipes/character-scene/">Character scene</a></h3>
+    <p class="kit__best">Hero / kids / pets / brand mascot</p>
+    <p class="kit__what">a cast of illustrated characters takes the stage one by one (spring + 85 ms stagger), typewriter headline, ambient bob + blink, poke reaction on hover</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/character-scene/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/character-scene/prompt.md" data-title="Character scene" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/character-scene/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="big" data-q="pinned hero shrink hero full-bleed hero media pins, then shrinks into a rounded card as the headline lifts away">
+  <a class="kit__shot" href="recipes/pinned-hero-shrink/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__pinned-hero-shrink.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Big moment</span> · small</p>
+    <h3 class="kit__title"><a href="recipes/pinned-hero-shrink/">Pinned hero shrink</a></h3>
+    <p class="kit__best">Hero</p>
+    <p class="kit__what">full-bleed hero media pins, then shrinks into a rounded card as the headline lifts away</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/pinned-hero-shrink/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/pinned-hero-shrink/prompt.md" data-title="Pinned hero shrink" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/pinned-hero-shrink/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="big" data-q="horizontal scroll section showcase / work vertical scroll drives a sideways gallery; native swipe row on mobile / reduced motion">
+  <a class="kit__shot" href="recipes/horizontal-scroll/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__horizontal-scroll.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Big moment</span> · small</p>
+    <h3 class="kit__title"><a href="recipes/horizontal-scroll/">Horizontal scroll section</a></h3>
+    <p class="kit__best">Showcase / work</p>
+    <p class="kit__what">vertical scroll drives a sideways gallery; native swipe row on mobile / reduced motion</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/horizontal-scroll/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/horizontal-scroll/prompt.md" data-title="Horizontal scroll section" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/horizontal-scroll/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="big" data-q="3d tilted card wall showcase / hero backdrop a perspective-tilted wall of preview cards drifting in columns">
+  <a class="kit__shot" href="recipes/card-wall-3d/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__card-wall-3d.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Big moment</span> · small–medium (images)</p>
+    <h3 class="kit__title"><a href="recipes/card-wall-3d/">3D tilted card wall</a></h3>
+    <p class="kit__best">Showcase / hero backdrop</p>
+    <p class="kit__what">a perspective-tilted wall of preview cards drifting in columns</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/card-wall-3d/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/card-wall-3d/prompt.md" data-title="3D tilted card wall" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/card-wall-3d/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="big" data-q="three.js hero object hero a lit 3d object that turns with the pointer and scroll; css fallback">
+  <a class="kit__shot" href="recipes/threejs-hero/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__threejs-hero.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Big moment</span> · heavy (~150 KB gz three.js)</p>
+    <h3 class="kit__title"><a href="recipes/threejs-hero/">three.js hero object</a></h3>
+    <p class="kit__best">Hero</p>
+    <p class="kit__what">a lit 3D object that turns with the pointer and scroll; CSS fallback</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/threejs-hero/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/threejs-hero/prompt.md" data-title="three.js hero object" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/threejs-hero/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="big" data-q="image hover distortion showcase / work list images ripple/displace under the pointer; displacement filter (webgl upgrade path)">
+  <a class="kit__shot" href="recipes/image-hover-distortion/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__image-hover-distortion.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Big moment</span> · small</p>
+    <h3 class="kit__title"><a href="recipes/image-hover-distortion/">Image hover distortion</a></h3>
+    <p class="kit__best">Showcase / work list</p>
+    <p class="kit__what">images ripple/displace under the pointer; SVG filter (WebGL upgrade path)</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/image-hover-distortion/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/image-hover-distortion/prompt.md" data-title="Image hover distortion" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/image-hover-distortion/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="big" data-q="infinite marquee logos / proof seamless looping strip of logos or words; static row on reduced motion">
+  <a class="kit__shot" href="recipes/marquee/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__marquee.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Big moment</span> · tiny</p>
+    <h3 class="kit__title"><a href="recipes/marquee/">Infinite marquee</a></h3>
+    <p class="kit__best">Logos / proof</p>
+    <p class="kit__what">seamless looping strip of logos or words; static row on reduced motion</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/marquee/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/marquee/prompt.md" data-title="Infinite marquee" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/marquee/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="big" data-q="page transition between pages a wipe covers the old page and reveals the next; view transitions api with curtain fallback">
+  <a class="kit__shot" href="recipes/page-transition/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__page-transition.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Big moment</span> · tiny</p>
+    <h3 class="kit__title"><a href="recipes/page-transition/">Page transition</a></h3>
+    <p class="kit__best">Between pages</p>
+    <p class="kit__what">a wipe covers the old page and reveals the next; View Transitions API with curtain fallback</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/page-transition/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/page-transition/prompt.md" data-title="Page transition" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/page-transition/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="big" data-q="scroll-scrub video hero hero a webp frame sequence on canvas; scroll position picks the frame (apple-style)">
+  <a class="kit__shot" href="recipes/scroll-scrub-hero/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__scroll-scrub-hero.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Big moment</span> · medium (frames)</p>
+    <h3 class="kit__title"><a href="recipes/scroll-scrub-hero/">Scroll-scrub video hero</a></h3>
+    <p class="kit__best">Hero</p>
+    <p class="kit__what">a WebP frame sequence on canvas; scroll position picks the frame (Apple-style)</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/scroll-scrub-hero/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/scroll-scrub-hero/prompt.md" data-title="Scroll-scrub video hero" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/scroll-scrub-hero/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="cast" data-q="acting mascot guide / explainer a painted-cutout mascot changes pose per section: idle, read, surprised, wave">
+  <a class="kit__shot" href="recipes/acting-mascot/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__acting-mascot.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Characters</span> · small</p>
+    <h3 class="kit__title"><a href="recipes/acting-mascot/">Acting mascot</a></h3>
+    <p class="kit__best">Guide / explainer</p>
+    <p class="kit__what">a painted-cutout mascot changes pose per section: idle, read, surprised, wave</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/acting-mascot/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/acting-mascot/prompt.md" data-title="Acting mascot" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/acting-mascot/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="cast" data-q="expression cast (chai chalo) hero / brand mascots / storybook sites a cast of cutout characters blinks, sings and gasps by swapping aligned face patches (rigpop-forge packs); kettle-whistle chorus, cta gasp, pour; directed trailer via promo.py">
+  <a class="kit__shot" href="recipes/expression-cast/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__expression-cast.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Characters</span> · small (~560 KB art + fonts)</p>
+    <h3 class="kit__title"><a href="recipes/expression-cast/">Expression cast (Chai Chalo)</a></h3>
+    <p class="kit__best">Hero / brand mascots / storybook sites</p>
+    <p class="kit__what">a cast of cutout characters blinks, sings and gasps by swapping aligned face patches (rigpop-forge packs); kettle-whistle chorus, CTA gasp, pour; directed trailer via promo.py</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/expression-cast/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/expression-cast/prompt.md" data-title="Expression cast (Chai Chalo)" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/expression-cast/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="cast" data-q="rigged cast (the puddle choir) hero / kids / mascots / onboarding five frame-set rigs (tools/rig.py + assets/rig-player.js) breathe, blink, gasp on tap and sing a staggered chorus; in-page motion switch">
+  <a class="kit__shot" href="recipes/rigged-cast/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__rigged-cast.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Characters</span> · small (~320 KB art + fonts)</p>
+    <h3 class="kit__title"><a href="recipes/rigged-cast/">Rigged cast (The Puddle Choir)</a></h3>
+    <p class="kit__best">Hero / kids / mascots / onboarding</p>
+    <p class="kit__what">five frame-set rigs (tools/rig.py + assets/rig-player.js) breathe, blink, gasp on tap and sing a staggered chorus; in-page motion switch</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/rigged-cast/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/rigged-cast/prompt.md" data-title="Rigged cast (The Puddle Choir)" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/rigged-cast/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="cast" data-q="image to motion covers / posters / 3d renders / any image someone made any flat image rebuilt as layers by tools/animate_image.py (ming-image layer split or chroma cut): springy extruded html title, parallax cutouts, per-layer effects (bob, glow colour, tilt, hair-sway, blink, arm-wave), a waving rig, particles, room sheets, promo reel. story: how it was made">
+  <a class="kit__shot" href="recipes/image-to-motion/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__image-to-motion.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Characters</span> · small (~330 KB with art + fonts)</p>
+    <h3 class="kit__title"><a href="recipes/image-to-motion/">Image to motion</a></h3>
+    <p class="kit__best">Covers / posters / 3D renders / any image someone made</p>
+    <p class="kit__what">any flat image rebuilt as layers by tools/animate_image.py (Ming-Image layer split or chroma cut): springy extruded HTML title, parallax cutouts, per-layer effects (bob, glow colour, tilt, hair-sway, blink, arm-wave), a waving rig, particles, room sheets, promo reel. Story: how it was made</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/image-to-motion/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/image-to-motion/prompt.md" data-title="Image to motion" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/image-to-motion/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+<li class="kit" data-group="big" data-q="ingredient ballet (masala chai) product story / food / drinks photoreal cutouts: the chai unravels into a spiral ribbon, seven spices burst out with leader-line labels, then everything falls back into the cup under one cta">
+  <a class="kit__shot" href="recipes/ingredient-ballet/" tabindex="-1" aria-hidden="true"><img src="assets/home/shots/recipes__ingredient-ballet.webp" width="640" height="400" alt="" loading="lazy" decoding="async"></a>
+  <div class="kit__body">
+    <p class="kit__tag"><span>Big moment</span> · medium (art)</p>
+    <h3 class="kit__title"><a href="recipes/ingredient-ballet/">Ingredient ballet (Masala Chai)</a></h3>
+    <p class="kit__best">Product story / food / drinks</p>
+    <p class="kit__what">photoreal cutouts: the chai unravels into a spiral ribbon, seven spices burst out with leader-line labels, then everything falls back into the cup under one CTA</p>
+    <div class="kit__acts"><a class="chipbtn chipbtn--solid" href="recipes/ingredient-ballet/">Open demo</a><button class="chipbtn" type="button" data-prompt="recipes/ingredient-ballet/prompt.md" data-title="Ingredient ballet (Masala Chai)" data-sfx="pop">Copy prompt</button><a class="chipbtn chipbtn--ghost" href="https://github.com/swapagrawal14/Motion-field/blob/main/recipes/ingredient-ballet/README.md" target="_blank" rel="noopener">README</a></div>
+  </div>
+</li>
+        </ul>
+        <p class="kit-empty" id="kit-empty" hidden>Nothing matches that yet. <button type="button" class="chipbtn" id="kit-clear">Show everything</button></p>
+      </div>
+    </section>
+
+    <dialog class="sheet" id="sheet" aria-labelledby="sheet-title" data-lenis-prevent>
+      <div class="sheet__shell">
+        <div class="sheet__head">
+          <div><p class="sheet__kicker" id="sheet-kicker">Prompt</p><h2 class="sheet__title" id="sheet-title">Prompt</h2></div>
+          <button type="button" class="sheet__close" data-sheet-close aria-label="Close">Close</button>
+        </div>
+        <pre class="sheet__text" id="sheet-text" tabindex="0">Loading…</pre>
+        <div class="sheet__acts"><button type="button" class="btn btn--ink" id="sheet-copy" data-sfx="success"><span>Copy all</span></button><a class="chipbtn chipbtn--ghost" id="sheet-raw" href="#" target="_blank" rel="noopener">Open the file</a></div>
+      </div>
+    </dialog>
 
     <!-- LIBRARY -->
     <section class="section library" id="library" aria-labelledby="library-title">
@@ -183,19 +745,15 @@
           <div class="lab-panel__meta"><span class="mono">Study 04 · Type</span><h3>Letters <em>in the wind</em></h3><p>Each letter eases in on its own beat. Hover the words to send the breeze again.</p></div>
         </article>
 
-        <!-- Study 05: the long way round (SVG path draw on scroll) -->
+        <!-- Study 05: the long way round (a generated raster brush stroke paints itself with scroll; no SVG) -->
         <article class="lab-panel lab-path" id="lab-05">
           <div class="lab-path__stage">
-            <svg viewBox="0 0 600 340" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
-              <path class="lab-path__ghost" d="M40 280 C 120 60, 230 40, 280 170 S 420 330, 470 160 S 540 40, 565 70"/>
-              <path class="lab-path__line" id="lab-path-line" d="M40 280 C 120 60, 230 40, 280 170 S 420 330, 470 160 S 540 40, 565 70"/>
-              <circle class="lab-path__start" cx="40" cy="280" r="9"/>
-              <circle class="lab-path__head" id="lab-path-head" cx="40" cy="280" r="11"/>
-            </svg>
+            <canvas class="lab-path__line" id="lab-path-canvas" width="1200" height="586" aria-hidden="true"></canvas>
+            <span class="lab-path__head" id="lab-path-head" aria-hidden="true"></span>
             <span class="lab-path__a">idea one</span><span class="lab-path__b">idea two</span>
             <span class="lab-path__pct mono" id="lab-path-pct">0%</span>
           </div>
-          <div class="lab-panel__meta"><span class="mono">Study 05 · Scroll</span><h3>The long <em>way round</em></h3><p>The line draws itself as you scroll past. Scroll back and it retraces.</p></div>
+          <div class="lab-panel__meta"><span class="mono">Study 05 · Scroll</span><h3>The long <em>way round</em></h3><p>A painted brush stroke draws itself as you scroll past. Scroll back and it retraces.</p></div>
         </article>
 
         <!-- Study 06: a page with a pulse (hover + focus breath) -->
@@ -368,7 +926,7 @@
   <footer class="footer">
     <div class="wrap footer__top">
       <div class="footer__brand">
-        <a class="brand" href="#main"><span class="brand__mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand__name">Motion<b>Field</b></span></a>
+        <a class="brand" href="#main"><img class="brand__frog" src="favicon.png" width="64" height="64" alt="" loading="lazy"><span class="brand__name">Motion<b>Field</b></span></a>
         <p>A field guide of web motion studies and prompts. Copy, paste, make it yours.</p>
         <div class="socials">
           <a href="https://github.com/swapagrawal14" target="_blank" rel="noopener" aria-label="GitHub">GH</a>
@@ -377,11 +935,12 @@
         </div>
       </div>
       <div class="footer__col"><h4>Library</h4><a href="#library">All studies</a><a href="#library" data-jump-filter="scroll">Scroll cues</a><a href="#library" data-jump-filter="reveal">Reveals</a><a href="#library" data-jump-filter="type">Type play</a></div>
+      <div class="footer__col"><h4>Make</h4><a href="#new">New pieces</a><a href="#kit">Recipes &amp; templates</a><a href="#workshop">Tools</a><a href="templates/portfolio-3d/">Portfolio 3D</a></div>
       <div class="footer__col"><h4>Explore</h4><a href="#components">Components</a><a href="#shaders">Shaders</a><a href="#sections">Sections</a><a href="#screens">UI screens</a></div>
       <div class="footer__col"><h4>Field notes</h4><a href="#lab">Live lab</a><a href="#playground">Playground</a><a href="#workflow">Workflow</a><a href="#faq">FAQ</a><a href="#join">Newsletter</a><a href="https://github.com/swapagrawal14/Motion-field" target="_blank" rel="noopener">Source on GitHub</a></div>
     </div>
     <div class="footer__word" aria-hidden="true"><span data-speed="-0.08">Motion<em>Field</em></span></div>
-    <div class="wrap footer__bottom"><span>© 2026 Motion Field. Crafted by Dr. Swapnil Agrawal.</span><span>Made for people who care how things move.</span></div>
+    <div class="wrap footer__bottom"><span>© 2026 Motion Field · MIT. Crafted by Dr. Swapnil Agrawal, BDS.</span><span>Made for people who care how things move.</span></div>
   </footer>
 
   <dialog class="modal" id="modal" aria-labelledby="modal-title" data-lenis-prevent>
