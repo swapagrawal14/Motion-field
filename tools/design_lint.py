@@ -13,8 +13,9 @@ Checks (each is a FAIL unless noted):
   will-change WARN when more than 8 elements declare will-change at once
   svg         HARD RULE, no SVG anywhere: inline <svg>, .svg files or refs, image/svg data URIs, the SVG
               namespace (2000/svg, createElementNS), filter url(#…), <fe…> filter tags, SVG path animation
-              (getTotalLength / getPointAtLength / pathLength). Scans every text file of a local target
-              (html, css, js, json, md, …) or the page, stylesheets and scripts of a URL.
+              (getTotalLength / getPointAtLength / pathLength), <mask>/<clipPath>. Patterns come from
+              tools/no_svg.py (same check, same result). Scans every shipped text file of a local target
+              (html, css, js, json, …; docs skipped) or the page, stylesheets and scripts of a URL.
 
     python3 tools/design_lint.py --svg-only recipes/ templates/      # fast static gate, no browser
 
@@ -29,48 +30,13 @@ import re
 import sys
 from pathlib import Path
 
-SVG_RES = [
-    ("inline <svg>", re.compile(r"<\s*svg\b", re.I)),
-    (".svg file/ref", re.compile(r"\.svg\b", re.I)),
-    ("svg data URI", re.compile(r"image/svg|%3Csvg", re.I)),
-    ("svg namespace", re.compile(r"2000/svg", re.I)),
-    ("createElementNS", re.compile(r"createElementNS")),
-    ("filter url(#)", re.compile(r"url\(\s*['\"]?(?:#|%23)", re.I)),
-    ("<fe…> filter tag", re.compile(r"<\s*fe[A-Z]\w*")),
-    ("svg path animation", re.compile(r"getTotalLength|getPointAtLength|\bpathLength\s*=")),
-]
-TEXT_EXT = {".html", ".htm", ".css", ".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx", ".json", ".md", ".txt", ".xml", ".vue", ".svelte"}
-SKIP_DIRS = {".git", "node_modules", "__pycache__", "qa", ".venv"}
-
-
-def svg_hits_in_text(text: str, where: str) -> list[str]:
-    hits = []
-    for n, line in enumerate(text.splitlines(), 1):
-        for label, rx in SVG_RES:
-            if rx.search(line):
-                hits.append(f"{where}:{n}: {label}: {line.strip()[:90]}")
-    return hits
+# One source of truth for the No-SVG patterns: tools/no_svg.py (design_lint and no_svg can never disagree).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from no_svg import SVG_RES, hits_in_text as svg_hits_in_text, scan as _no_svg_scan  # noqa: E402
 
 
 def svg_scan_paths(paths) -> list[str]:
-    hits = []
-    for root in paths:
-        root = Path(root)
-        files = [root] if root.is_file() else sorted(p for p in root.rglob("*") if p.is_file())
-        for p in files:
-            if any(part in SKIP_DIRS for part in p.parts):
-                continue
-            if p.suffix.lower() == ".svg":
-                hits.append(f"{p}: .svg file")
-                continue
-            if p.suffix.lower() not in TEXT_EXT:
-                continue
-            try:
-                text = p.read_text(encoding="utf-8", errors="ignore")
-            except OSError:
-                continue
-            hits += svg_hits_in_text(text, str(p))
-    return hits
+    return [h for root in paths for h in _no_svg_scan(root)]
 
 
 def svg_only(targets) -> None:
