@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gag lab · MFScene demo · Motion Field</title>
+<meta name="description" content="Every MFScene step type on raster rigs and the raster FX kit: drop, squash, squeeze, arc, attach, FX streams, scroll scrub.">
+<link rel="icon" href="../../assets/fx/sparkle.webp" type="image/webp">
+<link rel="preload" href="../../assets/fonts/titan-one-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Titan One"; src: url(../../assets/fonts/titan-one-latin.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Baloo 2"; src: url(../../assets/fonts/baloo2-var-latin.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+:root {
+  --paper: #fff6e6; --ink: #2b1d14; --ink-soft: #6e5644; --floor: #f1c98f; --floor-deep: #d9a566;
+  --mint: #2fb8a0; --tomato: #ff5a3c; --sky: #cfe9f7; --radius: 22px;
+  --display: "Titan One", "Baloo 2", system-ui, sans-serif; --body: "Baloo 2", system-ui, sans-serif;
+  --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); font: 400 18px/1.5 var(--body); }
+body { margin: 0; }
+a { color: inherit; }
+header { padding: clamp(28px, 6vw, 72px) clamp(18px, 5vw, 64px) 12px; max-width: 1180px; margin: 0 auto; }
+h1 { font: 400 clamp(40px, 7vw, 86px)/.95 var(--display); margin: 0 0 14px; letter-spacing: -.01em; }
+h1 em { font-style: normal; color: var(--tomato); }
+h2 { font: 400 clamp(26px, 3.4vw, 40px)/1 var(--display); margin: 0 0 6px; }
+.lede { max-width: 58ch; color: var(--ink-soft); margin: 0; font-size: 19px; }
+main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 64px) 40px; }
+section { margin: clamp(26px, 5vw, 56px) 0; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 20px; margin-bottom: 14px; }
+.sec-head p { margin: 0; color: var(--ink-soft); max-width: 52ch; }
+.stage {
+  position: relative; overflow: hidden; border-radius: var(--radius); aspect-ratio: 16 / 9;
+  background: linear-gradient(180deg, var(--sky) 0 72%, var(--floor) 72% 100%);
+  box-shadow: 0 1px 0 #fff inset, 0 18px 40px -22px rgba(80, 40, 10, .45);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.stage::after { content: ""; position: absolute; left: 0; right: 0; top: 72%; height: 10px; background: var(--floor-deep); opacity: .45; z-index: 0; }
+.stage--warm { background: linear-gradient(180deg, #ffe9c9 0 70%, #f4b98a 70% 100%); }
+.stage--night { background: linear-gradient(180deg, #24324a 0 70%, #3b2f3f 70% 100%); }
+.stage--night::after { background: #19121c; }
+@media (max-width: 640px) { .stage { aspect-ratio: 4 / 5; } }
+.actor { width: 16%; }
+.actor img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+.rig { width: 15%; }
+.hint { position: absolute; left: 14px; bottom: 10px; z-index: 70; font: 600 14px/1 var(--body); color: var(--ink); background: rgba(255,255,255,.72); padding: 7px 11px; border-radius: 999px; pointer-events: none; }
+.stage--night .hint { background: rgba(0,0,0,.4); color: #fff; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+button {
+  font: 700 16px/1 var(--body); color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 999px;
+  padding: 11px 18px; min-height: 44px; cursor: pointer; transition: transform .25s var(--ease-pop), background-color .2s;
+}
+button:hover, button:focus-visible { transform: translateY(-2px) rotate(-1.5deg); background: #fff1d6; }
+button:focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--mint); color: #fff; border-color: var(--mint); }
+label.scrub { display: flex; align-items: center; gap: 10px; flex: 1 1 260px; font-weight: 700; }
+input[type=range] { flex: 1; accent-color: var(--tomato); min-height: 44px; }
+output { font: 600 14px/1.4 ui-monospace, monospace; color: var(--ink-soft); }
+.scroll-wrap { height: 220vh; position: relative; }
+.scroll-wrap .stage { position: sticky; top: 8vh; }
+footer { max-width: 1180px; margin: 0 auto; padding: 24px clamp(18px, 5vw, 64px) 60px; color: var(--ink-soft); font-size: 15px; }
+code { font: 600 .9em ui-monospace, monospace; background: #fbe6c4; padding: 1px 6px; border-radius: 6px; }
+@keyframes wiggle { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+h1 em { display: inline-block; animation: wiggle 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { h1 em { animation: none; } button { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Gag <em>lab</em></h1>
+  <p class="lede">Every step type of <code>assets/scene.js</code> on raster rigs and the raster FX kit. Tap a stage to replay it; the last one scrubs with your scroll.</p>
+</header>
+<main>
+  <section aria-labelledby="s1">
+    <div class="sec-head"><h2 id="s1">Drop, bounce, squash</h2><p>Spawn, arc, drop with bounces, squash, frames, a sequence, attach and hand-off, shake, FX bursts and streams.</p></div>
+    <div class="stage" id="lab" role="img" aria-label="A bird drops and bounces, a cat leaps over, a frog gets a surprise, sparkles fly" tabindex="0">
+      <div class="rig" id="frog" data-rig="../../assets/rigs/frog/manifest.json" data-rig-hover="off"></div>
+      <div class="rig" id="cat" data-rig="../../assets/rigs/cat/manifest.json" data-rig-hover="off"></div>
+      <div class="rig" id="bird" data-rig="../../assets/rigs/bird/manifest.json" data-rig-hover="off"></div>
+      <div class="actor" id="shell"><img src="../../assets/fx/shell.webp" width="256" height="108" alt=""></div>
+      <span class="hint">Tap to replay</span>
+    </div>
+    <div class="controls">
+      <button type="button" id="replay1">Replay</button>
+      <button type="button" id="pause1">Pause</button>
+      <button type="button" id="sound" aria-pressed="false">Sound off</button>
+      <label class="scrub">Scrub <input type="range" id="scrub1" min="0" max="1000" value="0" aria-label="Scrub the drop scene"></label>
+    </div>
+    <output id="stats1" aria-live="off">…</output>
+  </section>
+
+  <section aria-labelledby="s2">
+    <div class="sec-head"><h2 id="s2">Toothpaste squeeze</h2><p>The hamster lands on the tube, a pinch front runs nozzle-ward, a raster ribbon streams along a path and piles up, then splats.</p></div>
+    <div class="stage stage--warm" id="paste" role="img" aria-label="A hamster stomps a toothpaste tube and paste ribbon shoots out" tabindex="0">
+      <div class="actor" id="tube" style="width:34%"><img src="../../assets/fx/prop-tube.webp" width="420" height="197" alt=""></div>
+      <div class="rig" id="hamster" data-rig="../../assets/rigs/hamster/manifest.json" data-rig-hover="off" style="width:13%"></div>
+      <span class="hint">Tap to replay</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="s3">
+    <div class="sec-head"><h2 id="s3">Scroll scrub</h2><p>Same engine, driven by scroll progress. Scroll back and every particle rewinds exactly.</p></div>
+    <div class="scroll-wrap" id="scrollwrap">
+      <div class="stage stage--night" id="night" role="img" aria-label="A snail crosses at night while steam rises and an egg cracks">
+        <div class="rig" id="snail" data-rig="../../assets/rigs/snail/manifest.json" data-rig-hover="off" style="width:18%"></div>
+        <div class="actor" id="yolk" style="width:14%"><img src="../../assets/fx/yolk.webp" width="256" height="163" alt=""></div>
+        <span class="hint">Scroll to scrub</span>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>Raster only: rigs from <code>tools/rig.py</code>, FX from <code>assets/fx/manifest.json</code>. Motion Field, crafted by Dr. Swapnil Agrawal, BDS.</footer>
+
+<script src="../../assets/rig-player.js" defer></script>
+<script src="../../assets/scene.js" defer></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const fired = (window.__fired = {});
+  const track = (name, sc) => {
+    fired[name] = { steps: new Set(), lands: 0, ends: 0, total: 0 };
+    sc.on("step", (d) => fired[name].steps.add(d.index));
+    sc.on("land", () => fired[name].lands++);
+    sc.on("end", () => fired[name].ends++);
+    sc.ready.then(() => { fired[name].total = sc.steps.length; });
+    return sc;
+  };
+
+  // 1 · drop, bounce, squash — every step type
+  const lab = track("lab", MFScene.create("#lab", {
+    seed: 11,
+    triggers: ["inview", "tap"],
+    actors: {
+      frog: { el: "#frog", at: [20, 80], w: 15 },
+      cat: { el: "#cat", at: [80, 80], w: 14 },
+      bird: { el: "#bird", at: [52, -30], w: 13 },
+      shell: { el: "#shell", at: [52, -10], w: 7, hidden: true, anchor: [0.5, 0.5], z: 12 },
+    },
+    timeline: [
+      { actor: "frog", do: "spawn", at: [20, 80], ms: 380, label: "intro", sfx: "pop" },
+      { actor: "cat", do: "show", with: "prev" },
+      { actor: "bird", do: "drop", to: [52, 80], gravity: 300, bounce: 0.42, label: "drop", sfx: "whoosh" },
+      { do: "fx", sprite: "dust", at: [52, 80], emit: "burst", count: 6, spread: 70, dir: -90, speed: [10, 22], gravity: 20,
+        size: [6, 10], life: 700, layer: "back", with: "drop.land" },
+      { do: "fx", sprite: "impact", at: [52, 74], emit: "burst", count: 1, speed: 0, gravity: 0, size: 14, life: 380, with: "prev" },
+      { do: "shake", px: 7, ms: 320, with: "prev" },
+      { do: "sfx", name: "thud", with: "prev" },
+      { actor: "frog", do: "frame", id: "surprised", ms: 900, with: "prev" },
+      { actor: "frog", do: "squash", amount: 0.28, ms: 460, with: "prev", delay: 60 },
+      { actor: "cat", do: "arc", to: [34, 80], height: 34, ms: 760, spin: 0, after: "drop", label: "leap" },
+      { actor: "cat", do: "squash", amount: 0.34, ms: 420 },
+      { actor: "cat", do: "play", seq: "land-stomp", fallback: "sing", ms: 700, with: "prev" },
+      { actor: "bird", do: "squash", amount: -0.18, axis: "y", ms: 420, with: "prev" },
+      { actor: "shell", do: "show", at: [52, 52], after: "leap" },
+      { actor: "shell", do: "attach", to: "bird", offset: [0, -28] },
+      { actor: "bird", do: "move", to: [70, 80], ms: 520, ease: "inOut" },
+      { actor: "shell", do: "detach" },
+      { actor: "shell", do: "rotate", deg: 20, ms: 200 },
+      { actor: "shell", do: "drop", to: "cat", offset: [12, -2], gravity: 360, bounce: 0, label: "shell", with: "prev" },
+      { do: "fx", sprite: "shell-sheet", at: [46, 78], emit: "burst", count: 7, spread: 120, dir: -90, speed: [22, 40], gravity: 220,
+        size: [3, 5], spin: [120, 360], life: 1000 },
+      { actor: "shell", do: "hide", with: "prev" },
+      { do: "fx", sprite: "sparkle-sheet", at: [34, 46], emit: "stream", count: 14, ms: 900, spread: 160, dir: -90, speed: [8, 20],
+        gravity: -6, size: [3, 6], life: 1100, with: "prev" },
+      { actor: "frog", do: "fade", to: 0.55, ms: 240, with: "prev" },
+      { actor: "frog", do: "fade", to: 1, ms: 240 },
+      { do: "wait", ms: 200 },
+      { do: "call", fn: (s) => s.root.setAttribute("data-done", "1") },
+    ],
+  }));
+
+  // 2 · toothpaste squeeze
+  const paste = track("paste", MFScene.create("#paste", {
+    seed: 3,
+    triggers: ["inview", "tap"],
+    actors: {
+      tube: { el: "#tube", at: [36, 84], w: 34 },
+      hamster: { el: "#hamster", at: [26, -40], w: 13 },
+    },
+    timeline: [
+      { actor: "hamster", do: "drop", to: [26, 70], gravity: 320, bounce: 0.25, maxBounces: 1, squash: 0.36, label: "stomp" },
+      { actor: "tube", do: "squash", amount: 0.22, ms: 260, with: "stomp.land" },
+      { actor: "tube", do: "squeeze", from: "left", amount: 0.62, reach: 0.78, ms: 900, ease: "out", with: "prev", label: "sq", sfx: "squish" },
+      { do: "fx", sprite: "splat", at: [70, 86], emit: "burst", count: 1, speed: 0, gravity: 0, size: 13, life: 2600,
+        stick: true, layer: "back", with: "sq", delay: 640, sfx: "pop" },
+      { do: "fx", sprite: "ribbon", emit: "stream", count: 30, ms: 780, with: "sq", delay: 160,
+        path: [[53, 79], [60, 66], [66, 70], [69, 82]], pathMs: 480, stick: true, pile: [0.62, -0.04], orient: true,
+        size: [4.6, 5.2], layer: "front", label: "ribbon" },
+      { do: "fx", sprite: "sparkle", at: [80, 74], emit: "burst", count: 5, spread: 140, speed: [14, 26], gravity: 30, size: [2.5, 4],
+        life: 800, after: "ribbon" },
+      { actor: "hamster", do: "arc", to: [12, 84], height: 18, ms: 600, with: "prev" },
+    ],
+  }));
+
+  // 3 · scroll scrub
+  const night = track("night", MFScene.create("#night", {
+    seed: 5,
+    triggers: ["scroll"],
+    scroll: { el: "#scrollwrap", start: 0.6, end: 1.0 },
+    actors: {
+      snail: { el: "#snail", at: [-12, 80], w: 18 },
+      yolk: { el: "#yolk", at: [70, 82], w: 14, hidden: true },
+    },
+    timeline: [
+      { actor: "snail", do: "move", to: [48, 80], ms: 1600, ease: "linear", label: "crawl" },
+      { do: "fx", sprite: "steam", at: [70, 70], emit: "stream", count: 10, ms: 1400, dir: -90, spread: 24, speed: [5, 9],
+        gravity: -4, size: [8, 12], grow: 0.6, life: 1300, layer: "back", with: "crawl" },
+      { do: "fx", sprite: "shell-sheet", at: [70, 50], emit: "burst", count: 6, spread: 90, dir: -90, speed: [16, 30], gravity: 200,
+        size: [3, 4.5], spin: 240, life: 900, after: "crawl" },
+      { actor: "yolk", do: "spawn", at: [70, 82], ms: 300, with: "prev" },
+      { actor: "snail", do: "frame", id: "surprised", with: "prev" },
+      { actor: "yolk", do: "squash", amount: 0.3, ms: 380 },
+      { actor: "snail", do: "move", to: [112, 80], ms: 1200, ease: "in" },
+    ],
+  }));
+
+  window.__scenes = { lab, paste, night };
+
+  const scrub = document.getElementById("scrub1"), stats = document.getElementById("stats1");
+  scrub.addEventListener("input", () => { lab.pause(); lab.progress(scrub.value / 1000); });
+  lab.on("frame", () => { scrub.value = Math.round(lab.progress() * 1000); });
+  document.getElementById("replay1").addEventListener("click", () => lab.replay());
+  document.getElementById("pause1").addEventListener("click", () => (lab.playing ? lab.pause() : lab.play()));
+  const snd = document.getElementById("sound");
+  snd.addEventListener("click", () => {
+    const on = MFScene.sound(!MFScene.sound());
+    snd.setAttribute("aria-pressed", String(on)); snd.textContent = on ? "Sound on" : "Sound off";
+  });
+  setInterval(() => {
+    const s = lab.stats();
+    stats.textContent = `t ${s.t}/${s.duration} ms · ${s.steps} steps · frame ${s.avgFrameMs} ms · render ${s.avgRenderMs} ms (max ${s.maxRenderMs}) · ${s.particles} particles · ${s.triangles} warp tris`;
+  }, 400);
+});
+</script>
+</body>
+</html>

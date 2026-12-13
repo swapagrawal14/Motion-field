@@ -56,6 +56,15 @@ walk or point never opens a seam. `assets/limb-rig.js` (`MFLimb.mount(el, url)` 
 
 <p align="center"><img src="assets/rigs/doc-parts/poses.webp" alt="Limb rig: cartoon dentist waving, walking and pointing, joints closed at every angle" width="640"></p>
 
+**Scene engine (MFScene)** — `assets/scene.js` chains gags on one timeline: a kid drops onto a toothpaste tube,
+the tube squeezes (mesh warp), a raster paste ribbon streams onto a brush. `MFScene.create(root, {actors, timeline,
+triggers, seed, scroll, fx})` with steps `move`, `arc`, `rotate`, `fade`, `shake`, `drop`, `squash`, `squeeze`,
+`play`, `frame`, `spawn`, `show`, `hide`, `attach`, `detach`, `fx`, `sfx`, `wait`, `call`; timing via
+`with`/`after`/`label`/`.land`; triggers `load`, `inview`, `tap`, `scroll` (deterministic scrub); methods `play`,
+`pause`, `replay`, `seek`, `progress`, `on`, `stateAt`, `stats`, `destroy`; `MFScene.sound(true)`; reduced motion
+shows the end state. Actors that warp must be wrapper divs. Raster FX kit in `assets/fx/`, no SVG. Demo
+[`tools/examples/scene-demo.html`](tools/examples/scene-demo.html); full API in [AGENTS.md](AGENTS.md). By Dr. Swapnil Agrawal, BDS.
+
 **Latest: animate any image (Portfolio 3D + image-to-motion)**
 
 <p align="center"><a href="templates/portfolio-3d/media/promo_16x9.mp4"><img src="templates/portfolio-3d/media/promo-preview.gif" alt="Portfolio 3D: Dr. Swapnil Agrawal's 3D cover rebuilt as a living page; letters spring, she waves, props open rooms" width="640"></a><br><sub><b>Portfolio 3D.</b> <a href="templates/portfolio-3d/media/promo_16x9.mp4">▶ Watch the promo with sound</a> · <a href="docs/guides/portfolio-3d-how-it-was-made.md">How it was made</a></sub></p>
@@ -208,6 +217,9 @@ tools/expressions.py  rigpop-forge face-patch packs (build, bundle, qa, export/i
 assets/rig-player.js  plays rig.py frame-sets: bob, blinks, tap reactions, chorus, talk, wave, play(name) sequences (no SVG)
 tools/limb_rig.py     human limb rigs v2: per-part prompt pack + build (round joint caps -> seamless wave/walk/point)
 assets/limb-rig.js    MFLimb canvas player for limb rigs: pose, wave, walk, nod, point, idle (no SVG)
+assets/scene.js       MFScene gag engine: actors + timeline steps, load/inview/tap/scroll triggers, seeded raster FX (no SVG)
+assets/fx/            raster FX kit for scene.js + manifest.json
+tools/examples/scene-demo.html  MFScene demo (stomp -> squeeze -> paste ribbon)
 assets/rigs/          five ready rigs: frog, cat, bird, hamster, snail
 tools/trailer.py      15 s site trailer: cold open (--intro cold|kinetic|card|none) + scroll-through + end card (MP4 with ffmpeg)
 tools/promo.py        launch/promo video: cold open + captioned beats (scroll/zoom/hover/click/type) + CTA card, 16:9 + 9:16

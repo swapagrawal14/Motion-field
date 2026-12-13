@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Raster FX kit for assets/scene.js. Generated with an image model on flat #00FF00 / #FF00FF (magenta for mint/yellow art so the key cannot eat it), keyed by tools/cast_cut.py. No SVG.",
+  "note": "Raster FX kit for assets/scene.js. Generated with an image model on flat #00FF00 / #FF00FF (magenta for mint/yellow art so the key cannot eat it), keyed by tools/cast_cut.py. Raster only, no vector files.",
   "fx": {
     "ribbon": {
       "src": "ribbon.webp",

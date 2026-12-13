@@ -195,6 +195,50 @@ point, use **limb rigs v2** — entry point `python3 tools/limb_rig.py` (separat
    `limb_rig.py world()`, z-sorted; reduced motion snaps to key poses; pauses offscreen / hidden tab.
    Demo: [`tools/examples/limb-demo.html`](tools/examples/limb-demo.html) (rig: `assets/rigs/doc-parts/`).
 
+### Scene engine: chained gags (MFScene)
+For a Rube-Goldberg beat (a kid stomps a tube, paste ribbons onto a brush; a hen lays an egg that arcs into a pan)
+use **`assets/scene.js`** — global `MFScene`, vanilla, one shared rAF, raster only (NO SVG: actors and FX are
+generated WebP cutouts; canvas only composites and warps them). Raster FX kit: `assets/fx/` (ribbon, splat, yolk,
+shell + sheet, steam, dust, sparkle + sheet, impact, prop-tube; names in `assets/fx/manifest.json`).
+
+```js
+const scene = MFScene.create(rootEl, {        // root: position:relative, an aspect-ratio box
+  actors: { kid: { el: "#kid", at: [20, 30], w: 18 }, tube: { el: "#tube", at: [55, 88], w: 30 } },
+  timeline: [ /* steps, below */ ],
+  triggers: ["inview", "tap", "scroll"],       // or "load", "tap:<actorId>"
+  seed: 7,                                     // FX randomness is seeded, so scrubbing is deterministic
+  scroll: { el: rootEl, start: 0.9, end: 0.35 }, // scroll-scrub window (viewport fractions)
+  fx: "assets/fx/manifest.json",               // FX manifest (default: next to scene.js)
+});
+```
+
+- **Actors**: `{ el, at: [x,y] (% of root), w (% of root width), anchor: [0.5, 1], z, rig?, sprite? }`. An actor with
+  `data-rig` is mounted with `RigPlayer` (so `play`/`frame` steps drive its rig). **An actor that squashes or
+  squeezes must be a wrapper `<div>`** (with the `<img>` or rig inside): the warp canvas is drawn inside it. A bare
+  `<img>` actor cannot host a canvas and falls back to a plain scale.
+- **Step types (`do`)**: `move {to:[x,y]|actorId, offset, ms, ease}` · `arc {to, height, ms, spin}` ·
+  `rotate {deg, ms}` · `fade {to, ms}` · `shake {px, ms, actor?}` · `drop {to, gravity, bounce, maxBounces, squash}`
+  (fires `land`, auto squash) · `squash {amount, axis:"y"|"x", base, ms}` · `squeeze {from:"left"|"right"|"top"|"bottom",
+  amount, reach, ms, release}` (mesh warp, for tubes) · `play {seq, ms, fallback}` (rig sequence) · `frame {id}` ·
+  `spawn {at, ms}` / `show` / `hide {ms}` · `attach {to, offset}` / `detach` (prop handoff) ·
+  `fx {sprite, at | actor+offset, emit:"burst"|"stream", count, ms, life, spread, dir, speed, gravity, size, spin,
+  fade, grow, layer, path, pathMs, stick, pile, orient}` · `sfx {name}` · `wait {ms}` · `call {fn}`.
+- **Timing**: `{ at: ms }` absolute · `{ after: "prev" | label }` (default `"prev"`) · `{ with: "prev" | label }`
+  (start together) · `{ with: "label.land" }` / `"prev.land2"` (a drop's 1st / Nth impact) · `{ delay: ms }` on any
+  of them · `{ label: "name" }` names a step.
+- **Triggers**: `load` (play at once) · `inview` (play when 30% visible) · `tap` / `tap:<actorId>` (click or
+  Enter/Space replays) · `scroll` (progress 0..1 scrubbed over the root; a tap takes over until the next scroll).
+- **Methods**: `scene.play()`, `pause()`, `replay()`, `seek(ms)`, `progress(p)`, `on(evt, fn)` / `off`,
+  `stateAt(ms)` (pure state snapshot), `stats()` (fps / render cost / particles / triangles), `destroy()`;
+  `scene.ready` (Promise), `scene.duration`, `scene.steps`. Events: `ready`, `start`, `step`, `land`, `end`,
+  `frame` (also dispatched on the root as `mfscene:<evt>`).
+- `MFScene.sound(true)` enables `sfx` steps (off by default; uses `UIsound` when present).
+- The timeline compiles to absolute times, so `seek`/`progress` are pure functions of time: scrubbing back and
+  forth always shows the same frame. **prefers-reduced-motion**: every scene shows its END state and triggers jump
+  there. Offscreen or hidden tab: nothing ticks.
+- Demo: [`tools/examples/scene-demo.html`](tools/examples/scene-demo.html) (live:
+  https://motion-field-nine.vercel.app/tools/examples/scene-demo.html). Scene engine by Dr. Swapnil Agrawal, BDS.
+
 ### Animate ANY image (image → layers → page → reel)
 
 When someone hands you an image they made (a cover, a poster, a 3D render, a character sheet) and says "make it
@@ -340,6 +384,8 @@ tools/expressions.py rigpop-forge face-patch packs (build / bundle / qa / export
 assets/rig-player.js plays rig.py frame-sets: bob, blinks, reactions, chorus, talk, wave, play(name) sequences; no SVG
 tools/limb_rig.py   human limb rigs v2: per-part prompts + build (round joint caps, pivots, manifest, check.png)
 assets/limb-rig.js  MFLimb canvas player for limb rigs: pose / wave / walk / nod / point / idle; no SVG
+assets/scene.js     MFScene gag engine: actors + timeline (move/arc/drop/squash/squeeze/play/fx/attach...), load/inview/tap/scroll triggers; no SVG
+assets/fx/          raster FX kit for scene.js (ribbon, splat, yolk, shell, steam, dust, sparkle, impact, prop-tube) + manifest.json
 tools/trailer.py     15 s site trailer: cold open (--intro cold|kinetic|card|none) + scroll-through + end card (MP4 with ffmpeg)
 tools/promo.py      launch/promo video: cold open (--intro), captioned beats (scroll/zoom/hover/click/type), end card + CTA, --both 16:9 + 9:16, --sfx, --cursor
 tools/examples/     promo-shots.json, the promo.py --script example
