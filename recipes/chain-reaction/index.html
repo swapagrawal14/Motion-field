@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chain Reaction · a cartoon short on MFScene · Motion Field</title>
+<meta name="description" content="A three-beat cartoon short on one timeline: a kid stomps a toothpaste tube onto a brush, a hen lays an egg straight into a pan, and the doctor collects the brush. Tap to replay, scroll to scrub.">
+<meta name="theme-color" content="#fff1dc">
+<link rel="icon" href="../../assets/fx/sparkle.webp" type="image/webp">
+<link rel="preload" href="../../assets/fonts/titan-one-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="media/set-wide.webp" as="image" media="(min-width: 641px)">
+<link rel="preload" href="media/set-tall.webp" as="image" media="(max-width: 640px)">
+<style>
+@font-face { font-family: "Titan One"; src: url(../../assets/fonts/titan-one-latin.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Baloo 2"; src: url(../../assets/fonts/baloo2-var-latin.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+:root {
+  --paper: #fff1dc; --paper-2: #fbe3bf; --ink: #2b1d14; --ink-soft: #6b4f3a; --tomato: #e8452c; --mint: #2f9e86;
+  --wood: #c97b3c; --radius: 26px;
+  --display: "Titan One", "Baloo 2", system-ui, sans-serif; --body: "Baloo 2", system-ui, sans-serif;
+  --pop: cubic-bezier(.34, 1.56, .64, 1);
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); font: 400 18px/1.5 var(--body); }
+body { margin: 0; overflow-x: clip; }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { color: var(--tomato); }
+:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
+
+/* ---------- the theatre: a sticky screen inside a tall scrub track ---------- */
+.track { position: relative; height: 330vh; }
+.screen {
+  position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px; padding: 14px clamp(12px, 3vw, 40px) 18px;
+}
+.bar { width: min(100%, var(--stage-w)); display: flex; align-items: end; justify-content: space-between; gap: 12px 18px; flex-wrap: wrap; }
+.kicker { margin: 0; font: 700 13px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+h1 { margin: 4px 0 0; font: 400 clamp(34px, 4.6vw, 64px)/.92 var(--display); letter-spacing: -.01em; }
+h1 .pop { color: var(--tomato); display: inline-block; transform-origin: 50% 80%; }
+.tools { display: flex; gap: 8px; }
+button {
+  font: 700 15px/1 var(--body); color: var(--ink); background: #fffaf2; border: 2px solid var(--ink); border-radius: 999px;
+  padding: 10px 16px; min-height: 44px; cursor: pointer; transition: transform .25s var(--pop), background-color .2s;
+  box-shadow: 0 3px 0 var(--ink);
+}
+button:hover { transform: translateY(-2px) rotate(-1.5deg); background: #fff; }
+button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+button[aria-pressed="true"] { background: var(--mint); color: #fff; }
+
+:root { --stage-w: min(100%, calc((100svh - 190px) * 16 / 9), 1400px); }
+.stage {
+  position: relative; width: var(--stage-w); aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius);
+  border: 3px solid var(--ink); box-shadow: 0 8px 0 var(--ink), 0 30px 60px -30px rgba(80, 40, 10, .55);
+  background: #f6d9a8; touch-action: pan-y; -webkit-tap-highlight-color: transparent; isolation: isolate;
+}
+.set { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; user-select: none; pointer-events: none; }
+.actor img, .held { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.rig { width: 10%; }
+.fried img { transform: scaleY(.84); }
+.held { position: absolute; left: 0; top: 0; z-index: 30; visibility: hidden; will-change: transform; }
+.vignette { position: absolute; inset: 0; z-index: 70; pointer-events: none; border-radius: inherit;
+  box-shadow: inset 0 0 90px rgba(90, 45, 10, .28); }
+.hint {
+  position: absolute; right: 14px; top: 12px; z-index: 80; font: 700 14px/1 var(--body); background: rgba(255, 250, 240, .9);
+  border: 2px solid var(--ink); padding: 8px 12px; border-radius: 999px; pointer-events: none;
+}
+.card {
+  position: absolute; left: 50%; bottom: 14px; z-index: 80; transform: translateX(-50%); white-space: nowrap;
+  font: 400 clamp(15px, 1.6vw, 22px)/1 var(--display); color: #fffaf0; background: var(--ink); padding: 9px 16px 8px;
+  border-radius: 12px; letter-spacing: .02em; pointer-events: none; transition: opacity .25s;
+}
+.card b { color: #ffcf4a; font-weight: 400; margin-right: .4em; }
+.reel { width: var(--stage-w); height: 6px; border-radius: 9px; background: var(--paper-2); overflow: hidden; }
+.reel i { display: block; height: 100%; width: 100%; background: var(--tomato); transform-origin: 0 50%; transform: scaleX(0); }
+
+@media (max-width: 640px) {
+  :root { --stage-w: min(100%, calc((100svh - 210px) * 3 / 4)); }
+  .stage { aspect-ratio: 3 / 4; border-radius: 20px; box-shadow: 0 6px 0 var(--ink); }
+  .track { height: 300vh; }
+  .hint { font-size: 12px; right: 10px; top: 10px; padding: 6px 10px; }
+  .card { bottom: 10px; }
+  button { padding: 10px 13px; font-size: 14px; }
+}
+
+/* ---------- below the theatre: the shot list ---------- */
+.notes { max-width: 1120px; margin: 0 auto; padding: clamp(40px, 7vw, 90px) clamp(18px, 5vw, 56px) 30px; }
+.notes h2 { font: 400 clamp(28px, 3.6vw, 46px)/1 var(--display); margin: 0 0 10px; }
+.notes > p { max-width: 62ch; color: var(--ink-soft); margin: 0 0 28px; }
+.strip {
+  list-style: none; margin: 0; padding: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;
+  background: var(--ink); border-radius: 18px; position: relative;
+  background-image: radial-gradient(circle at 50% 50%, var(--paper) 0 5px, transparent 6px);
+  background-size: 34px 18px; background-repeat: repeat-x; background-position: 8px 0, 8px 100%;
+}
+.strip li { background: var(--paper); border-radius: 10px; padding: 16px 18px 18px; }
+.strip li:nth-child(2) { transform: rotate(.6deg); }
+.strip li:nth-child(3) { transform: rotate(-.5deg); }
+.strip .no { font: 400 34px/1 var(--display); color: var(--tomato); }
+.strip h3 { font: 800 20px/1.15 var(--body); margin: 6px 0 6px; }
+.strip p { margin: 0; color: var(--ink-soft); font-size: 16px; }
+.strip code, .notes code { font: 600 .86em ui-monospace, monospace; background: var(--paper-2); padding: 1px 6px; border-radius: 6px; }
+pre { background: #2b1d14; color: #ffe9c8; border-radius: 16px; padding: 18px 20px; overflow: auto; font: 500 14px/1.55 ui-monospace, monospace; margin: 26px 0 0; }
+.links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 22px 0 0; font-weight: 700; }
+footer { max-width: 1120px; margin: 0 auto; padding: 20px clamp(18px, 5vw, 56px) 60px; color: var(--ink-soft); font-size: 15px; }
+@media (prefers-reduced-motion: reduce) {
+  button, .card { transition: none; }
+  .track { height: auto; }
+  .screen { position: relative; height: auto; min-height: 100svh; }
+}
+</style>
+</head>
+<body>
+<div class="track" id="track">
+  <div class="screen">
+    <div class="bar">
+      <div>
+        <p class="kicker">Motion Field · recipe · a cartoon short</p>
+        <h1>Chain <span class="pop" id="pop">Reaction</span></h1>
+      </div>
+      <div class="tools">
+        <button type="button" id="replay">Replay</button>
+        <button type="button" id="sound" aria-pressed="false">Sound off</button>
+      </div>
+    </div>
+
+    <div class="stage" id="stage" tabindex="0" role="img"
+      aria-label="Cartoon short on a kitchen counter: a kid jumps on a toothpaste tube and the paste lands on a toothbrush; a hen lays an egg that flies into a frying pan and fries sunny side up; a dentist walks in, points at the kid and lifts the brush like a trophy.">
+      <picture>
+        <source media="(max-width: 640px)" srcset="media/set-tall.webp" width="896" height="1200">
+        <img class="set" src="media/set-wide.webp" width="1376" height="768" alt="">
+      </picture>
+      <div class="actor" id="tube"><img src="../../assets/fx/prop-tube.webp" width="420" height="197" alt=""></div>
+      <div class="actor" id="dish"><img src="media/dish.webp" width="640" height="258" alt=""></div>
+      <div class="actor" id="brush"><img src="media/brush.webp" width="640" height="151" alt=""></div>
+      <div class="actor" id="brushP"><img src="media/brush-paste.webp" width="640" height="199" alt=""></div>
+      <div class="actor" id="pan"><img src="media/pan.webp" width="640" height="211" alt=""></div>
+      <div class="actor fried" id="fried"><img src="media/fried-egg.webp" width="640" height="346" alt=""></div>
+      <div class="actor" id="egg"><img src="media/egg.webp" width="365" height="482" alt=""></div>
+      <div class="rig" id="hen" data-rig="../../assets/rigs/hen/manifest.json" data-rig-hover="off"></div>
+      <div class="rig" id="kid" data-rig="../../assets/rigs/kid/manifest.json" data-rig-hover="off"></div>
+      <div class="actor" id="doc" aria-label="Dentist"></div>
+      <img class="held" id="held" src="media/brush-paste.webp" width="640" height="199" alt="">
+      <div class="vignette"></div>
+      <span class="hint" id="hint">Tap to replay · scroll to scrub</span>
+      <span class="card" id="card" aria-live="polite"><b>1</b>The stomp</span>
+    </div>
+    <div class="reel" aria-hidden="true"><i id="reel"></i></div>
+  </div>
+</div>
+
+<section class="notes" aria-labelledby="how">
+  <h2 id="how">Three beats, one timeline</h2>
+  <p>Every move below is one step on a single <code>MFScene</code> timeline, compiled to absolute times, so the scroll
+    scrub rewinds every particle exactly. All art is generated raster: the set, the brush, the pan, the egg and the
+    cast are WebP cutouts keyed off flat chroma green or magenta. Canvas only composites and warps them.</p>
+  <ol class="strip">
+    <li><span class="no">01</span><h3>The stomp</h3><p>Crouch hold, launch stretch, an arc, then <code>stomp</code> lands on the tube. The tube <code>squeeze</code>s from the stomp side and a ribbon streams along a path, piling neatly on the bristles before the brush swaps to its baked, pasted twin.</p></li>
+    <li><span class="no">02</span><h3>Breakfast, direct</h3><p>The hen plays <code>lay-egg</code> (squat, strain, egg out, proud). The egg spins in an <code>arc</code> that ends inside the pan; shell shards burst, the fried egg pops in, steam and sparkle stream up.</p></li>
+    <li><span class="no">03</span><h3>Doctor's orders</h3><p>The limb-rig dentist walks in, does a double take at the egg, points at the kid, then takes the brush from the dish and holds it up. His poses are a pure function of scene time, so they scrub too.</p></li>
+  </ol>
+<pre><code>MFScene.create(stage, {
+  triggers: ["inview", "tap", "scroll"], scroll: { el: "#track", start: 0, end: 1 },
+  actors: { kid: { el: "#kid", at: [7, 79], w: 9 }, tube: { el: "#tube", at: [24, 79.5], w: 22 }, … },
+  timeline: [
+    { actor: "kid", do: "arc", to: [20, 66.5], height: 26, ms: 560, label: "jump" },
+    { actor: "tube", do: "squeeze", from: "left", amount: 0.6, with: "jump.end" },
+    { do: "fx", sprite: "ribbon", emit: "stream", path: [nozzle, apex, bristles], stick: true, pile: [0.11, 0], clear: 1220 },
+    { actor: "hen", do: "play", seq: "lay-egg" },
+    { actor: "egg", do: "arc", to: panCentre, height: 30, spin: 540 },
+    …
+  ],
+});</code></pre>
+  <p class="links"><a href="README.md">README</a> <a href="prompt.md">Prompt</a> <a href="../../tools/examples/scene-demo.html">Scene engine demo</a> <a href="../INDEX.md">All recipes</a></p>
+</section>
+<footer>Raster only, no vector files: rigs from <code>tools/rig.py</code> and <code>tools/limb_rig.py</code>, FX from <code>assets/fx/</code>, set and props generated for this recipe. Motion Field, crafted by Dr. Swapnil Agrawal, BDS.</footer>
+
+<script src="../../assets/rig-player.js" defer></script>
+<script src="../../assets/limb-rig.js" defer></script>
+<script src="../../assets/scene.js" defer></script>
+<script src="chain.js" defer></script>
+</body>
+</html>

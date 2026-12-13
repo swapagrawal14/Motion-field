@@ -34,7 +34,7 @@
  *   shake {px, ms, actor?} · sfx {name} · wait {ms} · call {fn} · rotate {deg, ms} · fade {to, ms}
  * fx: {sprite: manifest name | url, at:[x,y] | actor+offset, emit:"burst"|"stream", count, ms, life,
  *   spread (deg), dir (deg, -90 = up), speed [min,max] (%W/s), gravity (%H/s²), size [min,max] (%W),
- *   spin (deg/s), fade, grow, layer:"front"|"back", path:[[x,y]...], pathMs, stick, pile:[dx,dy], orient}
+ *   spin (deg/s), fade, grow, layer:"front"|"back", path:[[x,y]...], pathMs, stick, pile:[dx,dy], orient, clear (ms: remove the FX, e.g. swap stuck paste for a baked prop)}
  * API: scene.play() pause() replay() seek(ms) progress(p) on(evt, fn) off(evt, fn) stateAt(ms) stats()
  *   scene.duration scene.steps (t0, t1, snapshot) scene.ready (Promise) scene.destroy()
  *   events: ready, start, step {index, step}, land {actor, bounce}, end, frame {t}
@@ -640,7 +640,8 @@
       }
       const fx = { rec, step, sp, origin, ps, life, path, pathMs, layer: step.layer || "front", t0: rec.t0,
         gravity: step.gravity == null ? (path ? 0 : 60) : step.gravity, stick: !!step.stick, pile: step.pile || null,
-        fade: step.fade !== false, grow: step.grow || 0, orient: !!step.orient };
+        fade: step.fade !== false, grow: step.grow || 0, orient: !!step.orient,
+        clearAt: step.clear == null ? null : rec.t0 + step.clear };   // clear: ms after the step starts, stuck particles vanish (prop swapped for a baked raster)
       const lastSpawn = Math.max(...ps.map((p) => p.ts), 0);
       fx.end = rec.t0 + lastSpawn + (fx.stick ? (path ? pathMs : life) : life);
       this.fx.push(fx);
@@ -895,7 +896,7 @@
       const sx = st.stage.sx * dpr, sy = st.stage.sy * dpr;
       let live = 0;
       for (const fx of this.fx) {
-        if (this.t < fx.t0) continue;
+        if (this.t < fx.t0 || (fx.clearAt != null && this.t >= fx.clearAt)) continue;
         const ctx = fx.layer === "back" ? this.bctx : this.fctx, img = fx.sp.img;
         if (!img) continue;
         const sheet = fx.sp.sheet, fw = sheet ? img.naturalWidth / (sheet.cols || sheet.frames) : img.naturalWidth;

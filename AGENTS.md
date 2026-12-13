@@ -222,7 +222,7 @@ const scene = MFScene.create(rootEl, {        // root: position:relative, an asp
   amount, reach, ms, release}` (mesh warp, for tubes) · `play {seq, ms, fallback}` (rig sequence) · `frame {id}` ·
   `spawn {at, ms}` / `show` / `hide {ms}` · `attach {to, offset}` / `detach` (prop handoff) ·
   `fx {sprite, at | actor+offset, emit:"burst"|"stream", count, ms, life, spread, dir, speed, gravity, size, spin,
-  fade, grow, layer, path, pathMs, stick, pile, orient}` · `sfx {name}` · `wait {ms}` · `call {fn}`.
+  fade, grow, layer, path, pathMs, stick, pile, orient, clear}` · `sfx {name}` · `wait {ms}` · `call {fn}`.
 - **Timing**: `{ at: ms }` absolute · `{ after: "prev" | label }` (default `"prev"`) · `{ with: "prev" | label }`
   (start together) · `{ with: "label.land" }` / `"prev.land2"` (a drop's 1st / Nth impact) · `{ delay: ms }` on any
   of them · `{ label: "name" }` names a step.
