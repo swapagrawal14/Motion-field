@@ -49,7 +49,8 @@
     var(--cream);
 }
 .show__grain { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .09; mix-blend-mode: multiply; background: url("assets/home/grain.webp") 0 0 / 256px 256px repeat; }
-.show__inner { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; padding-inline: var(--pad); }
+.show__inner > * { pointer-events: auto; }
+.show__inner { pointer-events: none; position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; padding-inline: var(--pad); }
 .show__kicker { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px; background: var(--card-cream); border: 2px solid var(--brown); font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 3px 0 var(--brown); }
 .dotlive { width: 9px; height: 9px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 0 rgba(255, 90, 54, .5); animation: live 1.3s ease-out infinite; }
 @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(255, 90, 54, .5); } 100% { box-shadow: 0 0 0 10px rgba(255, 90, 54, 0); } }
@@ -129,7 +130,7 @@
 .bob:hover .tip, .bob:focus-visible .tip { opacity: 1; transform: none; }
 .prop--clapper { width: clamp(70px, 8.4vw, 136px); left: 5%; top: 27%; }
 .prop--camera { width: clamp(80px, 9.6vw, 156px); right: 4.5%; top: 21%; }
-.prop--cursor { width: clamp(40px, 4.4vw, 70px); right: 19%; top: 61%; }
+.prop--cursor { width: clamp(40px, 4.4vw, 70px); right: 12%; top: 42%; }
 .prop--spring { width: clamp(36px, 3.6vw, 58px); left: 22%; top: 47%; z-index: 2; }
 
 /* clouds behind everything */
@@ -385,6 +386,9 @@
   .ftile--wide { flex-direction: column; }
   .ftile--wide .ftile__media { flex: none; aspect-ratio: 16 / 10; min-height: 0; border-right: 0; border-bottom: 2.5px solid var(--brown); }
   .kitsearch, .kitsearch input { width: 100%; flex-basis: 100%; }
+  .kitchips { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--pad) * -1); padding: 2px var(--pad) 6px; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .kitchips::-webkit-scrollbar { display: none; }
+  .kchip { flex: 0 0 auto; scroll-snap-align: start; }
   .sound > span:last-child { font-size: 12.5px; }
   .sound [data-sfx-status] { display: none; }
   .sound { height: 36px; padding: 0 11px; }
