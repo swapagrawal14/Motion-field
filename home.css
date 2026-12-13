@@ -196,26 +196,27 @@
 
 /* ---------- 01 fresh: bento ---------- */
 .bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 1.6vw, 24px); }
-.tile { --rx: 0deg; --ry: 0deg; position: relative; display: flex; flex-direction: column; background: var(--card-cream); border: 2.5px solid var(--brown); border-radius: 26px; overflow: hidden; box-shadow: 0 8px 0 var(--brown);
+.ftile { --rx: 0deg; --ry: 0deg; position: relative; display: flex; flex-direction: column; background: var(--card-cream); border: 2.5px solid var(--brown); border-radius: 26px; overflow: hidden; box-shadow: 0 8px 0 var(--brown);
   transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .5s var(--ease-out), translate .35s var(--spring2), box-shadow .35s; }
-.tile.is-in { transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)); }
-.tile:hover { translate: 0 -5px; box-shadow: 0 13px 0 var(--brown); }
-.tile--hero { grid-column: span 2; grid-row: span 2; }
-.tile--wide { grid-column: span 2; }
-.tile__media { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 2.5px solid var(--brown); background: var(--brown); }
-.tile__media img, .tile__video { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease-out); }
-.tile:hover .tile__media img { transform: scale(1.05); }
-.tile--hero .tile__media { aspect-ratio: 16 / 9; }
-.tile--wide { flex-direction: row; }
-.tile--wide .tile__media { flex: 0 0 48%; aspect-ratio: auto; min-height: 220px; border-bottom: 0; border-right: 2.5px solid var(--brown); }
-.tile__badge { position: absolute; left: 14px; top: 14px; padding: 6px 12px; border-radius: 999px; background: var(--sun); border: 2px solid var(--brown); font-weight: 700; font-size: 12.5px; color: var(--brown); }
-.tile__body { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 20px; flex: 1; }
-.tile__kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--coral-d); }
-.tile h3 { font-family: var(--display); font-weight: 400; font-size: clamp(22px, 1.9vw, 28px); line-height: 1.05; }
-.tile--hero h3 { font-size: clamp(30px, 3vw, 46px); }
-.tile p { font-size: 15px; line-height: 1.5; color: rgba(36, 26, 19, .76); }
-.tile--hero .tile__body > p:not(.tile__kicker) { font-size: 16.5px; max-width: 56ch; }
-.tile__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
+.ftile.is-in { transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)); }
+.ftile:hover { translate: 0 -5px; box-shadow: 0 13px 0 var(--brown); }
+.ftile--hero { grid-column: span 2; grid-row: span 2; }
+.ftile--wide { grid-column: span 2; }
+.ftile__media { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 2.5px solid var(--brown); background: var(--brown); }
+.ftile__media img, .ftile__video { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease-out); }
+.ftile:hover .ftile__media img { transform: scale(1.05); }
+.ftile--hero .ftile__media { aspect-ratio: auto; flex: 1 1 auto; min-height: 320px; }
+.ftile--hero .ftile__body { flex: 0 0 auto; }
+.ftile--wide { flex-direction: row; }
+.ftile--wide .ftile__media { flex: 0 0 48%; aspect-ratio: auto; min-height: 220px; border-bottom: 0; border-right: 2.5px solid var(--brown); }
+.ftile__badge { position: absolute; left: 14px; top: 14px; padding: 6px 12px; border-radius: 999px; background: var(--sun); border: 2px solid var(--brown); font-weight: 700; font-size: 12.5px; color: var(--brown); }
+.ftile__body { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 20px; flex: 1; }
+.ftile__kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--coral-d); }
+.ftile h3 { font-family: var(--display); font-weight: 400; font-size: clamp(22px, 1.9vw, 28px); line-height: 1.05; }
+.ftile--hero h3 { font-size: clamp(30px, 3vw, 46px); }
+.ftile p { font-size: 15px; line-height: 1.5; color: rgba(36, 26, 19, .76); }
+.ftile--hero .ftile__body > p:not(.ftile__kicker) { font-size: 16.5px; max-width: 56ch; }
+.ftile__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
 
 /* ---------- 02 workshop ---------- */
 .workshop { position: relative; background: #17120e; color: var(--cream); padding: clamp(80px, 11vw, 150px) 0; overflow: clip; }
@@ -347,8 +348,9 @@
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tile--hero { grid-column: span 2; grid-row: auto; }
-  .tile--wide { grid-column: span 2; }
+  .ftile--hero { grid-column: span 2; grid-row: auto; }
+  .ftile--hero .ftile__media { aspect-ratio: 16 / 9; min-height: 0; flex: none; }
+  .ftile--wide { grid-column: span 2; }
   .bench { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bench__card, .bench__card--key, .bench__card--qa, .bench__card--seq, .bench__card--limb { grid-column: span 1; }
   .bench__card--qa { grid-column: span 2; }
@@ -379,9 +381,9 @@
   .fhead--row, .whead { grid-template-columns: 1fr; }
   .whead__box { justify-self: start; width: 120px; }
   .bento, .bench { grid-template-columns: 1fr; }
-  .tile--hero, .tile--wide, .bench__card, .bench__card--key, .bench__card--qa, .bench__card--seq, .bench__card--limb { grid-column: auto; }
-  .tile--wide { flex-direction: column; }
-  .tile--wide .tile__media { flex: none; aspect-ratio: 16 / 10; min-height: 0; border-right: 0; border-bottom: 2.5px solid var(--brown); }
+  .ftile--hero, .ftile--wide, .bench__card, .bench__card--key, .bench__card--qa, .bench__card--seq, .bench__card--limb { grid-column: auto; }
+  .ftile--wide { flex-direction: column; }
+  .ftile--wide .ftile__media { flex: none; aspect-ratio: 16 / 10; min-height: 0; border-right: 0; border-bottom: 2.5px solid var(--brown); }
   .kitsearch, .kitsearch input { width: 100%; flex-basis: 100%; }
   .sound > span:last-child { font-size: 12.5px; }
   .sound [data-sfx-status] { display: none; }
@@ -393,7 +395,7 @@
   .l, .pop, .prop .bob, .drift, .whead__box, .b-clap, .b-cam, .reel, .dotlive, .show__hint span, .egg, .show.is-stomped .stage { animation: none !important; }
   .l, .dp, .meadow__hill, .ground--snail { translate: none !important; rotate: none !important; }
   .show.is-singing .l { animation: none !important; }
-  .tile, .kit, .chipbtn, .btn { transition: none; }
+  .ftile, .kit, .chipbtn, .btn { transition: none; }
 }
 html.reduce-motion .l, html.reduce-motion .pop, html.reduce-motion .prop .bob, html.reduce-motion .drift { animation: none !important; }
 html.reduce-motion .dp, html.reduce-motion .l { translate: none !important; rotate: none !important; }
