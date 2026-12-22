@@ -173,6 +173,15 @@ drawing plus edits of that same drawing**; the body never moves, so a face swap 
    resolves at once. Old `p.play([{ at, frame, for }])` timelines still work. Demo + Playwright check:
    `tools/examples/seq-demo.html`, `python3 tools/examples/seq_demo_check.py --sheet sheet.png`. Ready
    sequence rigs: `assets/rigs/kid` (jump) and `assets/rigs/hen` (lay-egg).
+7. **Smooth rig from a video (optional, more frames for free).** Animate the neutral with an image-to-video model,
+   then key the clip: `ffmpeg -i kid.mp4 -vf fps=24 frames/f%04d.png` and
+   `python3 tools/video_to_rig.py frames --name kid-smooth --out assets/rigs/kid-smooth --seq idle:0-46:loop
+   --seq wave:46-94 --seq jump:108-210 --seq dance:228-318:loop --height 360 --quality 64 --same 1.2 --drop-shadow`
+   (ranges are 0-based source frames; clips animated on twos keep every 2nd frame at 12 fps; aim < 1.5 MB).
+   Prompt recipe for the clip: "locked-off static camera, no zoom or pan; flat solid chroma-green background,
+   no gradient or texture; the character stays the same size on the same floor line the whole time; <action beats
+   with rough timings>; ends exactly on the starting pose." Check a contact sheet for green fringe, leftover
+   shadow and jitter. Demo: `tools/examples/video-rig-demo.html`.
 
 ### Human limb rigs (big poses: wave, walk, point)
 `rig.py parts` cuts rectangles out of one drawing, so joints open past ~10°. For a HUMAN that must wave, walk or
@@ -375,6 +384,7 @@ tools/treatments.py five art directions (A/B/C/D/E) as DESIGN.md files
 tools/cast_cut.py   generated character -> transparent WebP (magenta or chroma-green key, --key auto)
 tools/rig.py        rigging: prompts (edit-prompt pack), seq-prompts (action keyframes), align (frames -> WebP + manifest,
                     --anchor/--seq/--hold sequences), parts (pivot layers)
+tools/video_to_rig.py image-to-video clip on green -> smooth 12 fps rig-player frame-set (key, shadow, specks)
 tools/expressions.py rigpop-forge face-patch packs (build / bundle / qa / export / import)
 assets/rig-player.js plays rig.py frame-sets: bob, blinks, reactions, chorus, talk, wave, play(name) sequences; no SVG
 tools/limb_rig.py   human limb rigs v2: per-part prompts + build (round joint caps, pivots, manifest, check.png)

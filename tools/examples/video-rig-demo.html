@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion Field · smooth video rig demo</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light; --ink: #3b2a1e; --paper: #f6efe3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; text-align: center; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { margin: 0 auto 16px; opacity: .8; max-width: 52ch; }
+  .card { background: #fffaf2; border-radius: 18px; padding: 16px; box-shadow: 0 2px 10px rgba(59, 42, 30, .08); }
+  .rig { width: min(70vw, 260px); margin: 0 auto; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+  button { font: inherit; border: 0; border-radius: 999px; padding: 8px 16px; background: var(--ink); color: #fff; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  output { display: block; font: 12px ui-monospace, monospace; min-height: 1.5em; margin-top: 8px; }
+  footer { margin-top: 20px; font-size: 13px; opacity: .7; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Smooth kid: a whole video, keyed into a rig</h1>
+  <p>A 15 s image-to-video clip on green, cut by <code>tools/video_to_rig.py</code> into 12 fps WebP drawings and
+     played by <code>assets/rig-player.js</code>. Pick a move.</p>
+  <section class="card">
+    <div id="kid" class="rig" data-rig="../../assets/rigs/kid-smooth/manifest.json" data-rig-hover="off" data-rig-react="neutral" role="img" aria-label="A cartoon kid in a yellow t-shirt" tabindex="0"></div>
+    <div class="row">
+      <button data-seq="idle">Idle</button>
+      <button data-seq="wave">Wave</button>
+      <button data-seq="jump">Jump</button>
+      <button data-seq="dance">Dance</button>
+      <button class="ghost" data-seq="stop">Stop</button>
+    </div>
+    <output id="out"></output>
+  </section>
+  <footer>Motion Field · video rig technique by Dr. Swapnil Agrawal, BDS</footer>
+</main>
+<script src="../../assets/rig-player.js"></script>
+<script>
+  const out = document.getElementById("out");
+  const ready = window.RigPlayer.mount(document.getElementById("kid"));
+  document.querySelectorAll("[data-seq]").forEach((b) => b.addEventListener("click", async () => {
+    const pl = await ready, name = b.dataset.seq;
+    if (name === "stop") { pl.stop(); out.textContent = "stopped"; return; }
+    out.textContent = "playing " + name + "…";
+    const r = await pl.play(name, { end: "neutral" });
+    if (r && r.completed) out.textContent = name + " done";
+  }));
+  window.__ready = ready;
+</script>
+</body>
+</html>

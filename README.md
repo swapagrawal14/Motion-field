@@ -47,6 +47,8 @@ magnetic buttons. Every move is plain vanilla HTML/CSS/JS with a reduced-motion 
 
 ## What's new in this update
 
+**Smooth video rigs.** `tools/video_to_rig.py` turns one image-to-video clip of a character on green into a 12 fps rig-player frame-set (adaptive key, ground-shadow removal, dust cleanup, one feet-anchored crop): see the smooth kid idle, wave, jump and dance in [tools/examples/video-rig-demo.html](tools/examples/video-rig-demo.html) (`assets/rigs/kid-smooth`, ~1.5 MB). Technique by Dr. Swapnil Agrawal, BDS.
+
 **Latest: No SVG, anywhere.** Every recipe and template is now raster + CSS + canvas/WebGL. `svg-path-draw` became
 **[stroke reveal](recipes/stroke-reveal/)** (a generated brush stroke paints itself along its own path:
 `tools/stroke_map.py` + `assets/stroke-reveal.js`), the image warp is a tiny WebGL pass over generated pictures
